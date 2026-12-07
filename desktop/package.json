@@ -1,0 +1,8 @@
+{
+  "name": "@admissions/desktop",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": { "start": "electron ." },
+  "devDependencies": { "electron": "42.3.3", "playwright": "1.59.1" }
+}

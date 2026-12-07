@@ -1,0 +1,12 @@
+{
+  "name": "admissions-assistant",
+  "private": true,
+  "engines": { "node": ">=22.13.0" },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build:desktop": "pnpm --filter @admissions/pilotdeck-ui build",
+    "desktop": "pnpm run build:desktop && pnpm --filter @admissions/desktop start",
+    "test:desktop": "node --test desktop/tests/*.test.mjs frontend/pilotdeck/tests/*.test.mjs",
+    "test:desktop-e2e": "node desktop/tests/e2e.mjs"
+  }
+}

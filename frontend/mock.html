@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模拟志愿填报站</title>
+  <link rel="stylesheet" href="/assets/mock.css">
+  <script src="/assets/mock.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="tag">模拟填报</span>
+      <h1>高考志愿表</h1>
+      <p>使用虚构院校和规则。请按意向顺序选择院校和专业。</p>
+    </header>
+    <form id="application">
+      <input type="hidden" id="approval">
+      <div class="rows">
+        <div class="row labels" aria-hidden="true"><span>顺序</span><span>院校</span><span>专业</span></div>
+        <div id="choices"></div>
+      </div>
+      <button id="submit-choices" type="submit" disabled>提交模拟志愿</button>
+      <div id="form-result" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+</body>
+</html>

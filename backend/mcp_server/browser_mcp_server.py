@@ -30,6 +30,7 @@ HUMAN_VERIFY_MARKER = "🛑 需要人工验证"
 
 # 全局维护浏览器实例（实际生产可按 session_id 隔离）
 _playwright = None
+_browser_lock = asyncio.Lock()
 _browser: Optional[Browser] = None
 _page: Optional[Page] = None
 
@@ -55,6 +56,20 @@ async def reset_browser() -> None:
         pass
 
 
+async def get_browser() -> Browser:
+    """Share the browser process while allowing callers to isolate contexts."""
+    global _playwright, _browser
+
+    async with _browser_lock:
+        if _browser is not None and not _browser.is_connected():
+            await reset_browser()
+        if _playwright is None:
+            _playwright = await async_playwright().start()
+        if _browser is None:
+            _browser = await _playwright.chromium.launch(headless=HEADLESS)
+        return _browser
+
+
 async def get_page() -> Page:
     """懒加载获取浏览器页面；页面被关闭或浏览器断开时自动重建，避免 TargetClosedError"""
     global _playwright, _browser, _page
@@ -66,11 +81,8 @@ async def get_page() -> Page:
         await reset_browser()
 
     if _page is None:
-        if _playwright is None:
-            _playwright = await async_playwright().start()
-        if _browser is None:
-            _browser = await _playwright.chromium.launch(headless=HEADLESS)
-        context = await _browser.new_context(
+        browser = await get_browser()
+        context = await browser.new_context(
             viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT}
         )
         _page = await context.new_page()

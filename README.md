@@ -1,176 +1,74 @@
-# MCP + Playwright GUI Agent
+# 高考志愿填报助手
 
-基于 **LangGraph（Planner–Actor–Critic）+ Playwright MCP Server** 的浏览器自动化智能体。用户用一句自然语言下达任务，Agent 自动拆解步骤、驱动真实浏览器点击/输入/滚动，并把每一步的思考链（CoT）与带红框编号的实时截图通过 SSE 推送到前端监控台。
+考生可以通过多轮对话查询江苏普通本科批、上传成绩单、了解专业方向或整理模拟志愿。江苏查询读取经核对的官方资料，填报工作台在内置模拟站中演示预填、回读、确认和代提交。
 
-## 核心特性
+## Windows 桌面版
 
-- **DOM 蒸馏 + Set-of-Mark**：注入 `dom_distiller.js`，只保留可视区内可交互元素，压缩成 `[1] <button>登录</button>` 这样的极简列表，并给真实 DOM 打上 `data-mcp-id` 与可视化红框编号，用数字编号代替脆弱的选择器。
-- **Plan–Act–Critic 闭环**：Planner 拆解子目标，Actor 选择 MCP 工具执行，Critic 校验结果；遇到弹窗遮挡、选择器失效等错误自动回退 Planner 重规划（动态自愈），连续失败超过阈值则熔断结束。
-- **人机验证转人工**：自动识别 CAPTCHA / Cloudflare 挑战 / 滑块，暂停自动操作并在前端提示，人工完成验证后自动恢复执行。
-- **实时可视化**：FastAPI 以 SSE 流式推送每个节点的思考与浏览器截图，前端 Vue 单页实时展示计划、日志和画面。
-- **可断点、可回放**：`AsyncSqliteSaver` 将每一步状态写入 `agent_checkpoints.sqlite`，可按 `session_id` 读取历史轨迹。
-- **安全边界**：`browser_navigate` 仅允许 `http/https` 完整网址，拒绝 `file://`、`javascript:` 等协议。
+需要 Python 3.11+、Node.js 22.13+ 和 pnpm 11。在项目根目录准备依赖：
 
-## 架构
-
-```text
-用户目标 (goal)
-   │
-   ▼
-┌──────────┐   plan_steps   ┌──────────┐  tool_call  ┌─────────────────────────┐
-│ Planner  │ ─────────────▶ │  Actor   │ ──────────▶ │ Playwright MCP Tools    │
-└──────────┘                └──────────┘             │ navigate/click/fill/    │
-      ▲                          │                   │ scroll/screenshot       │
-      │ replan                   ▼                   └─────────────────────────┘
-      │                     ┌──────────┐
-      └──────────────────── │  Critic  │ ── 通过 ──▶ 下一步 / 最终总结
-        (❌ 报错或未调用工具)  └──────────┘
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
+pnpm install
+node desktop/node_modules/electron/install.js
+pnpm run build:desktop
 ```
 
-- 正常步进：`critic → actor`（执行下一个子目标）
-- 异常自愈：`critic → planner`（结合最新 DOM 重新规划剩余步骤）
-- 结束：任务完成或 `error_count >= MAX_ERROR_COUNT`
+完成后双击 [desktop/launch.cmd](desktop/launch.cmd) 打开独立窗口。开发时可以用 `pnpm run desktop` 重新构建并启动。桌面版使用项目的 `.venv` 和 `.env` 配置，启动自己的本地 FastAPI，或复用同一项目已启动且兼容的后端。首次切换时如端口上还是旧代码，请先停止旧服务再启动。退出窗口会关闭随它启动的后端。
 
-## 目录结构
+桌面对话界面基于 PilotDeck `8492d17`，结合本项目的志愿查询、成绩识别与模拟填报接口。 [源码归属](frontend/pilotdeck/SOURCE.md) · [PilotDeck 的 AGPL-3.0 许可证](frontend/pilotdeck/LICENSE)
 
-```text
-06_mcp_playwright_agent/
-├── backend/
-│   ├── main.py                      # FastAPI：SSE 流式接口 + 历史轨迹接口
-│   ├── requirements.txt
-│   ├── agent/
-│   │   ├── state.py                 # AgentState（TypedDict）状态定义
-│   │   └── graph.py                 # Planner / Actor / Critic 节点与条件边
-│   └── mcp_server/
-│       ├── browser_mcp_server.py    # FastMCP Server，暴露 5 个浏览器工具
-│       └── dom_distiller.js         # 页面 DOM 蒸馏 + Set-of-Mark 注入脚本
-├── frontend/
-│   └── index.html                   # Vue 3 单页监控台（思考链 + 实时截图）
-├── .env.example                     # 环境变量模板
-└── README.md
+## 本地浏览器入口
+
+在项目根目录执行：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe -m backend.main
 ```
 
-## 快速开始
+打开 [高考志愿填报助手](http://127.0.0.1:8000/)。如果已有本项目的开发环境，可以直接安装更新后的依赖并启动。应用使用本地 OCR 和目录规则，无需大模型 API 密钥。可用 `.env.example` 中的配置调整端口、数据库和 Chromium 是否可见。
 
-### 1. 环境要求
+## 江苏官方数据
 
-- Python 3.10+（项目在 3.11 上验证）
-- 可访问 OpenAI 兼容接口的大模型（示例使用 DeepSeek）
-- Chromium（由 Playwright 自动下载）
+点击「查江苏本科批」。用对话依次提供「物理」「化学」「生物」「位次 3 万」，也可在对话卡片中直接设置条件。输入专业关键词后点「筛选专业」，展开卡片里的「查看官方来源」。
 
-### 2. 安装依赖
+随项目提供的 2026 年快照收录南京信息工程大学、无锡学院和苏州大学，共 247 条普通类本科批招生计划。南京信息工程大学与无锡学院的 2025 年分专业录取位次直接来自高校表格。苏州大学使用 2026 年投档最低分和同科类逐分段表，显示该分数对应的同分位次区间。区间起点为累计人数减同分人数加一。历史位次允许缺失，仍可按选科和专业关键词查当年计划。
 
-```bash
-pip install -r backend/requirements.txt
-playwright install chromium
+- [南京信息工程大学招生计划及历史参考](https://zs.nuist.edu.cn/info/1172/3100.htm)
+- [无锡学院招生计划及历史参考](https://zs.cwxu.edu.cn/info/1002/1668.htm)
+- [苏州大学招生计划](https://zsb.suda.edu.cn/search_plan.aspx?dr=1&nf=2026&province=%E6%B1%9F%E8%8B%8F&sf=qt01&yx=-1) · [江苏省教育考试院物理类投档线](https://www.jseea.cn/webfile/index/index_zkxx/2026-07-18/7484048378054053888.html) · [历史类投档线](https://www.jseea.cn/webfile/index/index_zkxx/2026-07-18/7484047541940523008.html) · [逐分段统计表](https://www.jseea.cn/webfile/index/index_zkxx/2026-06-24/7475494421979467776.html)
+
+快照位于 `backend/data/jiangsu_2026.json`。启动时程序以内容摘要判断是否需要更新 SQLite 中的官方招生表。导入会校验选科值、数据关联和重复项。官网链接用于回看原始数据，应用查询走本地数据库。
+
+## 模拟填报演示
+
+1. 从对话页上传成绩单，或在「填报工作台」点「试用示例照片」。在工作台核对识别结果，必要时手动更正。
+2. 点「试填一份模拟志愿」，然后发送。也可以逐轮输入「星澜理工」「大数据」。如果还没确定方向，输入「我还不确定报什么」，再回答「我喜欢数学和编程」「希望做数据分析」。对话也支持用模拟城市筛选，或询问模拟样本里的热门专业。
+3. 在志愿草稿里调整顺序，点「预填并核对网页」。展开截图可查看 Playwright 填好后的模拟网页。刷新后仍可查看已保存的逐项核对结果。
+4. 勾选人工确认框，点「确认并提交」。回执页可查看模拟站实际收到的志愿和顺序。改动志愿后，助手会重新要求预填和确认。
+
+## 实现
+
+- `frontend/index.html` 和 `frontend/app.js` 提供成绩、对话、志愿草稿、核对表和回执界面。独立的 `frontend/mock.html` 是 Playwright 实际操作的目标表单。
+- `backend/agent/graph.py` 编排对话、草稿校验、预填回读和提交。目录及规则匹配用已知的模拟院校、专业和别名。
+- `backend/agent/browser.py` 为每次浏览器操作创建独立上下文。预填后回读各行选中的院校和专业。提交前复现并再次核对经确认的草稿，随后点击模拟网页的提交按钮。
+- `backend/agent/store.py` 用 SQLite 保存草稿和回执。授权绑定草稿版本及核对记录。模拟站原子写入回执，重复请求复用同一次提交结果。FastAPI 通过 SSE 推送浏览器步骤。
+- `backend/agent/ocr.py` 在本机识别 JPEG、PNG 或 WebP 照片。原图在内存中处理，SQLite 保存成绩字段及确认状态。预填截图只随预填响应返回。
+
+桌面版通过同源的 `/desktop` 加载 PilotDeck 前端，通过 `/api/desktop/health` 检查服务身份与页面是否就绪。原浏览器入口在 `/`。两者使用现有 SQLite 草稿和回执，浏览器与桌面各自记录本端正在看的草稿。
+
+代提交目标为随项目提供的模拟站。独立的 Playwright MCP 工具仍可用 `python -m backend.mcp_server.browser_mcp_server` 启动。
+
+## 验证
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+pnpm run test:desktop
+pnpm run test:desktop-e2e
 ```
 
-> 注意：`mcp` 依赖被锁定为 `>=1.2.0,<2`，2.x 版本与当前代码不兼容。
-
-### 3. 配置环境变量
-
-复制模板并在项目**根目录**创建 `.env`（`.env` 已被 `.gitignore` 忽略）：
-
-```bash
-cp .env.example .env
-```
-
-```ini
-# ===== 大模型（OpenAI 兼容接口）=====
-DEEPSEEK_API_KEY=sk-xxxxxxxx
-BASE_URL=https://api.deepseek.com
-MODEL_NAME=deepseek-flash
-LLM_TEMPERATURE=0
-
-# ===== FastAPI 后端 =====
-APP_HOST=127.0.0.1
-APP_PORT=8000
-
-# ===== LangGraph 持久化 =====
-DB_PATH=agent_checkpoints.sqlite
-MAX_ERROR_COUNT=3
-
-# ===== Playwright 浏览器 =====
-# 人机验证需要人工在可见浏览器中操作，必须为 false
-BROWSER_HEADLESS=false
-BROWSER_VIEWPORT_WIDTH=1280
-BROWSER_VIEWPORT_HEIGHT=800
-NAV_TIMEOUT_MS=15000
-CLICK_TIMEOUT_MS=5000
-SCREENSHOT_QUALITY=60
-
-# ===== 人机验证人工介入 =====
-HUMAN_WAIT_TIMEOUT_MS=180000
-HUMAN_POLL_INTERVAL_MS=3000
-```
-
-当前代码实际读取的是 `DEEPSEEK_API_KEY`、`BASE_URL`、`MODEL_NAME`、`LLM_TEMPERATURE`、`DB_PATH`、`MAX_ERROR_COUNT`，以及 `BROWSER_*`、`HUMAN_*` 全部浏览器与人机验证参数；`APP_*` 仍需通过 uvicorn 启动参数指定。
-
-### 4. 启动后端
-
-在项目根目录执行。**Windows 下必须显式使用 ProactorEventLoop**，否则 Playwright 无法拉起浏览器子进程：
-
-```bash
-uvicorn backend.main:app --reload --loop backend.main:proactor_loop_factory
-```
-
-若不需要热重载，也可以直接运行：
-
-```bash
-uvicorn backend.main:app --loop backend.main:proactor_loop_factory
-```
-
-### 5. 打开前端
-
-直接用浏览器打开 [frontend/index.html](file:///g:/agent_stu/projects/06_mcp_playwright_agent/frontend/index.html)（前端默认请求 `http://localhost:8000`）。
-
-输入指令，例如：
-
-```text
-打开 https://www.bing.com 搜索 LangGraph 并总结前两条结果
-```
-
-点击「启动 Agent」后，左侧实时显示 Planner/Actor/Critic 思考链与当前计划，右侧显示带红框编号的浏览器截图。
-
-## MCP 工具
-
-| 工具 | 参数 | 说明 |
-| --- | --- | --- |
-| `browser_navigate` | `url: str` | 打开网页（仅 http/https），返回蒸馏后的可交互 DOM 列表 |
-| `browser_click` | `som_id: int` | 按 Set-of-Mark 编号点击元素，失败时返回最新 DOM 供自愈 |
-| `browser_fill` | `som_id: int, text: str, press_enter: bool = True` | 在输入框填入文本，可选回车提交 |
-| `browser_scroll` | `direction: str` | 向上/向下滚动一屏（`up` / `down`） |
-| `browser_wait_for_human` | `timeout_seconds: int = 0` | 遇到人机验证时暂停并轮询等待人工完成，0 表示使用 `HUMAN_WAIT_TIMEOUT_MS` |
-| `browser_screenshot` | — | 返回带红框编号的 JPEG Base64 截图 |
-
-## 人机验证（CAPTCHA）处理
-
-当目标网站出现 reCAPTCHA / hCaptcha / Cloudflare Turnstile / 滑块等验证时，Agent 不再盲目乱点直至熔断，而是自动转人工：
-
-1. `dom_distiller.js` 在 DOM 蒸馏时同步识别验证组件（验证 iframe、`.g-recaptcha`、`.cf-turnstile`、`#challenge-form`、`Just a moment...` 标题与强提示文案），并写入 `verification.detected / reasons`；
-2. 各浏览器工具在命中验证时，会在结果末尾追加 `🛑 需要人工验证` 标记，Actor 检测到后由 Critic 路由到 `human_intervention` 节点；
-3. `human_intervention` 节点暂停自动操作，通过 SSE 的 custom 流立即通知前端（页面顶部出现「等待人工验证」横幅），每 10 秒推送一次等待进度；
-4. `browser_wait_for_human` 轮询页面直到验证消失：人工在浏览器窗口中完成验证后，Agent 自动重置错误计数、回到 Planner 基于最新 DOM 重新规划并继续执行；超过 `HUMAN_WAIT_TIMEOUT_MS` 未通过则计入一次失败。
-
-> 该能力依赖可见浏览器（`BROWSER_HEADLESS=false`）。无头模式下人工无法操作界面，节点会直接给出配置提示而不空等。
-
-`browser_mcp_server.py` 也可作为独立 stdio MCP Server 运行：
-
-```bash
-python -m backend.mcp_server.browser_mcp_server
-```
-
-## HTTP 接口
-
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| `GET` | `/api/agent/stream?goal=...&session_id=...` | SSE 流，逐节点推送 `node` / `thought` / `plan_steps` / `screenshot` / `final_answer` |
-| `GET` | `/api/agent/history/{session_id}` | 返回该会话的全部检查点快照（轨迹回放） |
-
-## 已知限制
-
-- 浏览器实例为**全局单例**，多会话并发会互相覆盖页面状态；生产环境建议按 `session_id` 隔离上下文并加并发锁。
-- 依赖 `AsyncSqliteSaver`；删除 `agent_checkpoints.sqlite` 即清空历史轨迹。
-- DOM 蒸馏只覆盖当前视口附近的元素，目标元素不在视口内时需先滚动。
-- 仅支持 `http/https`，刻意不支持本地文件与 `javascript:` 地址。
-- 人机验证只做“识别 + 暂停等待人工”，不做任何自动绕过；无头模式无法人工介入，必须使用 `BROWSER_HEADLESS=false`。
+桌面端到端测试使用临时数据库，覆盖多轮查询、OCR、模拟提交、确认版本、后端复用和端口冲突。

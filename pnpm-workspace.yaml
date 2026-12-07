@@ -1,0 +1,7 @@
+packages:
+  - desktop
+  - frontend/pilotdeck
+
+allowBuilds:
+  electron: true
+  esbuild: true
