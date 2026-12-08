@@ -1,123 +1,247 @@
-import { ArrowUpRight, BookOpen, ClipboardList, Compass, Plus, GraduationCap, SquarePen } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { client, emptyProfile } from "./api.js";
-import { Composer, Conversation } from "./Chat.jsx";
-import { OfficialQuery } from "./Official.jsx";
+import { BookOpen, ChevronUp, ClipboardList, Compass, GraduationCap, PanelLeft, Plus, Settings, SquarePen, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { client, needsOverwrite } from "./api.js";
+import { Composer, Conversation, SuggestionRows, TypewriterHeading } from "./Chat.jsx";
+import wordmarkUrl from "./assets/jiyu-wordmark.png";
+import emblemUrl from "./assets/jiyu-emblem.png";
+import { Candidates } from "./Candidates.jsx";
+import { ModelSettings } from "./ModelSettings.jsx";
+import { PlanPanel } from "./PlanPanel.jsx";
+import { ProfilePanel } from "./ProfilePanel.jsx";
+import { ReviewPanel } from "./ReviewPanel.jsx";
+import { Snapshot } from "./Snapshot.jsx";
 import { Workbench } from "./Workbench.jsx";
 
-const draftKey = "admissions-pilotdeck-draft";
-const conversationKey = "admissions-pilotdeck-chat";
-const sampleChoices = "第一志愿 星澜理工 大数据\n第二志愿 澄湾学院 视觉传达";
-const keyOf = (role, text) => ({ id: crypto.randomUUID(), role, text });
+const profileKey = "hebei-pilotdeck-profile";
+const planKey = "hebei-pilotdeck-plan";
+const conversationKey = "hebei-pilotdeck-chat";
+const keyOf = (role, text, cards) => ({ id: crypto.randomUUID(), role, text, cards: cards || [] });
 
+function versionOf(plan) {
+  if (!plan) return null;
+  return plan.versions.find(item => item.version === plan.current_version) || plan.versions[plan.versions.length - 1];
+}
 function savedConversation(id) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(conversationKey));
     return saved?.id === id && Array.isArray(saved.turns) ? saved : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
-function samplePhoto() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 870;
-  canvas.height = 440;
-  const context = canvas.getContext("2d");
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#172036";
-  context.font = 'bold 47px "Microsoft YaHei", sans-serif';
-  context.fillText("模拟高考成绩单", 70, 98);
-  context.font = '40px "Microsoft YaHei", sans-serif';
-  context.fillText("高考总分：628", 70, 226);
-  context.fillText("全省位次：12345", 70, 311);
-  return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+const VIEWS = [
+  { id: "chat", label: "对话", icon: Compass },
+  { id: "profile", label: "考生档案", icon: BookOpen },
+  { id: "candidates", label: "候选查询", icon: ClipboardList },
+  { id: "plan", label: "方案长表", icon: SquarePen },
+  { id: "review", label: "审核清单", icon: ClipboardList },
+  { id: "snapshot", label: "数据快照", icon: BookOpen },
+];
+const BUSINESS_VIEWS = VIEWS.filter(item => item.id !== "chat");
+
+function bandOf(width) {
+  return width >= 1024 ? "wide" : width >= 641 ? "mid" : "narrow";
 }
 
-function Welcome({ onOfficial, onAdvice, onMock }) {
-  const starters = [
-    { icon: BookOpen, title: "查江苏本科批", description: "按选科找专业，查看位次和官方来源", click: onOfficial },
-    { icon: Compass, title: "我还不确定报什么", description: "从兴趣和想做的工作开始", click: onAdvice },
-    { icon: ClipboardList, title: "试填一份模拟志愿", description: "体验网页预填、核对和回执", click: onMock },
-  ];
-  return <section className="welcome">
-    <div className="welcome-emblem"><GraduationCap size={30} aria-hidden="true" /></div>
-    <p className="eyebrow">江苏 · 2026 普通本科批</p>
-    <h2>查专业、看位次，<br />整理你的志愿。</h2>
-    <div className="starters">
-      {starters.map(({ icon: Icon, title, description, click }) => <button key={title} type="button" className="starter" onClick={click}>
-        <Icon size={20} aria-hidden="true" />
-        <strong>{title}</strong><small>{description}</small><ArrowUpRight className="starter-arrow" size={16} aria-hidden="true" />
-      </button>)}
-    </div>
-  </section>;
-}
-
-function SimulatedSuggestions({ options, busy, onAdd, onOfficial }) {
-  if (!options.length) return null;
-  return <section className="panel simulated-suggestions" aria-label="模拟专业建议">
-    <header className="panel-header"><h3>专业方向建议</h3><span className="pill">模拟目录</span></header>
-    {options.map(option => <article className="recommendation" key={option.major_id}>
-      <h4>{option.name}</h4>
-      <p>{option.reason}。主要学习{option.study}。常见就业方向包括{option.careers}。</p>
-      {option.trend && <p className="muted">{option.trend.source} · {option.trend.period} · 关注量 {option.trend.value}</p>}
-      <div className="choice-actions">{option.schools.map(school =>
-        <button key={school.college_id} disabled={busy} onClick={() => onAdd({ college_id: school.college_id, major_id: option.major_id })}>
-          加入 {school.name}
-        </button>)}</div>
-    </article>)}
-    <button type="button" disabled={busy} onClick={onOfficial}>按兴趣查江苏官方计划</button>
-  </section>;
+// 侧栏底部档案入口：菜单向上展开，长名称截断但 title 保留全名。
+function SideProfile({ profiles, profile, busy, onSelect, onCreate, onDelete, rail }) {
+  const [open, setOpen] = useState(false);
+  const [label, setLabel] = useState("");
+  const rootRef = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    function onKey(event) { if (event.key === "Escape") setOpen(false); }
+    function onClick(event) { if (!rootRef.current?.contains(event.target)) setOpen(false); }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onClick); };
+  }, [open]);
+  return <div className="side-profile" ref={rootRef}>
+    <button type="button" className="side-row" aria-haspopup="menu" aria-expanded={open}
+      aria-label={"当前档案：" + (profile?.label || "未选择")} title={profile?.label || ""}
+      onClick={() => setOpen(value => !value)}>
+      <GraduationCap size={17} aria-hidden="true" />
+      <span className="side-label side-profile-name">{profile?.label || "选择档案"}</span>
+      {!rail && <ChevronUp size={14} aria-hidden="true" style={{ marginLeft: "auto" }} />}
+    </button>
+    {open && <div className="side-profile-menu" role="menu" aria-label="档案切换">
+      <ul>
+        {profiles.map(item => <li key={item.id}>
+          <button type="button" role="menuitem" className={item.id === profile?.id ? "active" : ""}
+            title={item.label} onClick={() => { setOpen(false); onSelect(item.id); }}>
+            <span className="side-profile-name">{item.label}</span>
+            <span className="muted">版本{item.version}</span>
+          </button>
+        </li>)}
+        {!profiles.length && <li className="muted" style={{ padding: "6px 9px" }}>暂无档案</li>}
+      </ul>
+      <form className="side-profile-create" onSubmit={event => {
+        event.preventDefault();
+        const value = label.trim();
+        if (value) { onCreate(value); setLabel(""); setOpen(false); }
+      }}>
+        <input value={label} maxLength={40} placeholder="新档案昵称" aria-label="新档案昵称"
+          onChange={event => setLabel(event.target.value)} />
+        <button type="submit" disabled={busy || !label.trim()} aria-label="新建档案"><Plus size={15} /></button>
+      </form>
+      {profile && <button type="button" className="side-row side-profile-delete" disabled={busy}
+        onClick={() => { setOpen(false); onDelete(profile); }}>
+        <Trash2 size={15} aria-hidden="true" /><span className="side-label">删除当前档案</span>
+      </button>}
+    </div>}
+  </div>;
 }
 
 export function App() {
-  const [draft, setDraft] = useState(null);
-  const [catalog, setCatalog] = useState(null);
-  const [jiangsuCatalog, setJiangsuCatalog] = useState(null);
-  const [initError, setInitError] = useState("");
+  const [meta, setMeta] = useState(null);
+  const [profiles, setProfiles] = useState([]);
+  const [profile, setProfile] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [plan, setPlan] = useState(null);
+  const [review, setReview] = useState(null);
+  const [view, setView] = useState("chat");
+  const [workbenchOpen, setWorkbenchOpen] = useState(false);
+  const [modelOpen, setModelOpen] = useState(false);
   const [turns, setTurns] = useState([]);
   const [quickReplies, setQuickReplies] = useState([]);
-  const [suggestions, setSuggestions] = useState([]);
-  const [topic, setTopic] = useState(null);
-  const [profile, setProfile] = useState(emptyProfile);
   const [text, setText] = useState("");
-  const [workbench, setWorkbench] = useState(false);
   const [notice, setNotice] = useState(null);
-  const [availablePhoto, setAvailablePhoto] = useState(null);
-  const [screenshot, setScreenshot] = useState(null);
-  const [events, setEvents] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [initError, setInitError] = useState("");
+  const [context, setContext] = useState({ batch: "本科批", round: "集中填报" });
+  const [model, setModel] = useState(null);
+  const [widthBand, setWidthBand] = useState(() => bandOf(window.innerWidth));
+  const [sideOverride, setSideOverride] = useState(null);
+  const [plansLoading, setPlansLoading] = useState(false);
+  const [plansError, setPlansError] = useState(null);
+  const [jump, setJump] = useState(null);
+  const toggleRef = useRef(null);
+  const workbenchRowRef = useRef(null);
+  const settingsRowRef = useRef(null);
   const active = useRef(false);
 
-  function addTurn(role, value) {
-    if (value) setTurns(current => [...current, keyOf(role, value)].slice(-32));
+  useEffect(() => {
+    const wide = matchMedia("(min-width: 1024px)");
+    const mid = matchMedia("(min-width: 641px)");
+    const update = () => setWidthBand(wide.matches ? "wide" : mid.matches ? "mid" : "narrow");
+    update(); // 挂载后立即校准，避免 resize 发生在监听注册前而丢失
+    wide.addEventListener("change", update);
+    mid.addEventListener("change", update);
+    window.addEventListener("resize", update);
+    return () => {
+      wide.removeEventListener("change", update);
+      mid.removeEventListener("change", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const sideOverlay = sideOverride === "overlay";
+  const sideRail = !sideOverlay && (widthBand === "mid" || (widthBand === "wide" && sideOverride === "rail"));
+  const sideHidden = widthBand === "narrow" && !sideOverlay;
+  function closeOverlay() {
+    setSideOverride(null);
+    toggleRef.current?.focus();
+  }
+  function toggleSide() {
+    if (sideOverlay) { closeOverlay(); return; }
+    if (widthBand === "wide") setSideOverride(sideRail ? null : "rail");
+    else setSideOverride("overlay");
+  }
+  useEffect(() => {
+    if (!sideOverlay) return undefined;
+    function onKey(event) { if (event.key === "Escape") closeOverlay(); }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [sideOverlay]);
+  function selectView(id) {
+    setView(id);
+    if (sideOverlay) setSideOverride(null);
+  }
+  // 切换业务页时聚焦页面标题（可聚焦但不进入 Tab 序）。
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const heading = document.querySelector(".view-main h2, .view-main h3");
+      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true, focusVisible: false }); }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view, profile?.id]);
+
+  const sources = useMemo(() => {
+    const map = {};
+    for (const source of meta?.snapshot?.sources || []) map[source.id] = source;
+    return map;
+  }, [meta]);
+  const rules = meta?.rules;
+
+  function notify(message, error = false) { setNotice({ text: message, error }); }
+  function addTurn(role, value, cards) {
+    if (value || cards?.length) setTurns(current => [...current, keyOf(role, value, cards)].slice(-40));
+  }
+
+  async function reloadMeta() { setMeta(await client.meta()); }
+  async function reloadModel() {
+    try { setModel(await client.modelSettings()); } catch { setModel(null); }
+  }
+  useEffect(() => { void reloadModel(); }, []);
+  async function changeModel(enabled) {
+    if (!model) return;
+    try {
+      setModel(await client.saveModelSettings({ ...model, enabled }));
+      notify(enabled ? "已切换到配置的模型。" : "已切换回本地规则解析。", false);
+    } catch (error) { notify(error.message, true); }
+  }
+  async function reloadProfiles() { const data = await client.profiles(); setProfiles(data.profiles); return data.profiles; }
+  async function reloadPlans(profileId) {
+    setPlansLoading(true);
+    setPlansError(null);
+    try {
+      const data = await client.plans(profileId);
+      setPlans(data.plans);
+      return data.plans;
+    } catch (error) {
+      setPlansError(error.message);
+      return [];
+    } finally {
+      setPlansLoading(false);
+    }
+  }
+  async function loadPlan(id) {
+    if (!id) { setPlan(null); return null; }
+    const next = await client.plan(id);
+    setPlan(next); return next;
+  }
+
+  async function activateProfile(id, { keepPlan } = {}) {
+    const nextProfile = await client.profile(id);
+    setProfile(nextProfile);
+    const list = await reloadPlans(id);
+    const savedPlan = keepPlan ? localStorage.getItem(planKey) : null;
+    const target = list.find(item => item.id === savedPlan) || list[0];
+    const nextPlan = target ? await loadPlan(target.id) : null;
+    setPlan(nextPlan);
+    setReview(null);
+    const conversation = savedConversation(id);
+    setTurns(conversation?.turns || []);
+    setQuickReplies(conversation?.quickReplies || []);
+    return { profile: nextProfile, plan: nextPlan };
   }
 
   useEffect(() => {
     let canceled = false;
     async function load() {
       try {
-        const [simulated, official] = await Promise.all([client.catalog(), client.jiangsuCatalog()]);
-        const savedId = localStorage.getItem(draftKey);
-        let restored;
-        if (savedId) {
-          try { restored = await client.draft(savedId); }
-          catch (error) { if (error.status !== 404) throw error; }
-        }
-        const next = restored || await client.create();
+        const [metaData, profileData] = await Promise.all([client.meta(), client.profiles()]);
         if (canceled) return;
-        const conversation = savedConversation(next.id);
-        if (conversation) {
-          setTurns(conversation.turns);
-          setTopic(conversation.topic);
-          setProfile(conversation.profile || emptyProfile);
-          setQuickReplies(conversation.quickReplies || []);
-          setSuggestions(conversation.suggestions || []);
+        setMeta(metaData);
+        let list = profileData.profiles;
+        if (!list.length) {
+          const created = await client.createProfile("我的档案");
+          list = [created];
         }
-        setCatalog(simulated);
-        setJiangsuCatalog(official);
-        setDraft(next);
+        if (canceled) return;
+        setProfiles(list);
+        const saved = localStorage.getItem(profileKey);
+        const target = list.find(item => item.id === saved) || list[0];
+        await activateProfile(target.id, { keepPlan: true });
       } catch (error) {
         if (!canceled) setInitError(error.message);
       }
@@ -127,210 +251,305 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!draft) return;
+    if (!profile) return;
     try {
-      localStorage.setItem(draftKey, draft.id);
-      sessionStorage.setItem(conversationKey, JSON.stringify({
-        id: draft.id, turns, topic, profile, quickReplies, suggestions,
-      }));
-    } catch { /* Continue in memory if browser storage is unavailable. */ }
-  }, [draft?.id, turns, topic, profile, quickReplies, suggestions]);
+      localStorage.setItem(profileKey, profile.id);
+      if (plan) localStorage.setItem(planKey, plan.id);
+      sessionStorage.setItem(conversationKey, JSON.stringify({ id: profile.id, turns, quickReplies }));
+    } catch { /* 存储不可用时仅在内存中继续 */ }
+  }, [profile?.id, plan?.id, turns, quickReplies]);
 
-  useEffect(() => {
-    if (!draft) return undefined;
-    setEvents([]);
-    const feed = new EventSource(client.events(draft.id));
-    feed.onmessage = event => {
-      try {
-        const item = { id: event.lastEventId, text: JSON.parse(event.data) };
-        setEvents(current => current.some(prior => prior.id === item.id) ? current : [...current, item].slice(-5));
-      } catch { /* Skip a malformed server event. */ }
-    };
-    return () => feed.close();
-  }, [draft?.id]);
-
-  useEffect(() => {
-    if (draft?.status !== "submitting") return undefined;
-    let canceled = false;
-    const timer = setInterval(async () => {
-      try {
-        const updated = await client.draft(draft.id);
-        if (!canceled && updated.status !== "submitting") {
-          clearInterval(timer);
-          setDraft(updated);
-          if (updated.receipt) addTurn("assistant", "模拟站已收到志愿。回执号 " + updated.receipt.number + "。");
-        }
-      } catch { /* Retry the read-only status check. */ }
-    }, 1200);
-    return () => { canceled = true; clearInterval(timer); };
-  }, [draft?.id, draft?.status]);
-
-  async function run(task) {
-    if (!draft || active.current) return;
-    active.current = true;
+  // ----- 共享数据动作 -----
+  function onPlanChanged(updated) {
+    setPlan(updated);
+    setPlans(current => current.map(item => item.id === updated.id ? updated : item));
+    if (review && review.plan_version !== updated.current_version) setReview(null);
+  }
+  async function selectPlan(id) {
+    try { await loadPlan(id); setReview(null); }
+    catch (error) { notify(error.message, true); }
+  }
+  async function runReview() {
+    if (!plan) { notify("请先选择方案。", true); return null; }
     setBusy(true);
-    setNotice(null);
     try {
-      await task(draft);
-    } catch (error) {
-      setNotice({ text: error.message, error: true });
-      if ([0, 409, 502].includes(error.status)) {
-        try { setDraft(await client.draft(draft.id)); } catch { /* Keep the last known draft. */ }
+      const report = await client.review(plan.id, plan.current_version);
+      setReview(report);
+      notify(`审核完成：阻断 ${report.items.filter(i => i.severity === "阻断").length} · 待核验 ${report.items.filter(i => i.severity === "待核验").length}。`, false);
+      return report;
+    } catch (error) { notify(error.message, true); return null; }
+    finally { setBusy(false); }
+  }
+  async function insertCandidate(candidate) {
+    if (!plan) throw new Error("请先生成或选择一份方案。");
+    const item = {
+      plan_id: candidate.plan.plan_id, college_code: candidate.plan.college_code, major_code: candidate.plan.major_code,
+      tier: candidate.tier, reason: (candidate.hit_conditions || []).join("；") || "人工选入合格草稿",
+      reference: candidate.reference || null, source_ids: candidate.source_ids || [],
+    };
+    const result = await client.changes(plan.id, { expected_version: plan.current_version, actions: [{ op: "insert", item }], confirm: false });
+    onPlanChanged(result.plan);
+    notify("已加入方案第 " + versionOf(result.plan).items.length + " 位。", false);
+  }
+  function jumpRow(row) {
+    setView("plan");
+    setJump({ row, nonce: Date.now() });
+  }
+  function goPlansFromWorkbench() {
+    setWorkbenchOpen(false);
+    setView("plan");
+    requestAnimationFrame(() => {
+      const entry = document.getElementById("plan-generate-entry");
+      if (entry) { entry.tabIndex = -1; entry.focus({ preventScroll: true, focusVisible: false }); }
+    });
+  }
+
+  // ----- 档案切换 -----
+  async function selectProfile(id) {
+    setBusy(true);
+    try { await activateProfile(id); setView("chat"); }
+    catch (error) { notify(error.message, true); }
+    finally { setBusy(false); }
+  }
+  async function createProfile(label) {
+    setBusy(true);
+    try {
+      const created = await client.createProfile(label);
+      await reloadProfiles();
+      await activateProfile(created.id);
+      setView("profile");
+      notify("已新建档案「" + created.label + "」。", false);
+    } catch (error) { notify(error.message, true); }
+    finally { setBusy(false); }
+  }
+  async function deleteProfile(target) {
+    if (!window.confirm(`确认删除档案「${target.label}」及其方案？此操作不可撤销。`)) return;
+    setBusy(true);
+    try {
+      await client.deleteProfile(target.id);
+      const list = await reloadProfiles();
+      if (list.length) await activateProfile(list[0].id);
+      else {
+        const created = await client.createProfile("我的档案");
+        await reloadProfiles(); await activateProfile(created.id);
       }
+      notify("档案已删除。", false);
+    } catch (error) { notify(error.message, true); }
+    finally { setBusy(false); }
+  }
+
+  // ----- 对话 -----
+  async function send(message = text) {
+    const content = message.trim();
+    if (!content || !profile || active.current) return;
+    active.current = true;
+    setBusy(true); setNotice(null); setText(""); setQuickReplies([]);
+    addTurn("user", content);
+    try {
+      const result = await client.chat(profile.id, plan?.id || null, content, context);
+      const cards = [];
+      if (result.change_preview) cards.push({ type: "change_preview", data: result.change_preview });
+      if (result.export_preview) cards.push({ type: "export_preview", data: result.export_preview });
+      if (result.task) cards.push({ type: "task", data: result.task });
+      if (result.candidates) cards.push({ type: "candidates", data: result.candidates });
+      if (result.review) cards.push({ type: "review", data: result.review });
+      addTurn("assistant", result.reply, cards);
+      setQuickReplies(result.pending_questions || []);
+      if (result.profile) setProfile(result.profile);
+      if (result.review) setReview(result.review);
+      if (result.plan) { onPlanChanged(result.plan); }
+      if (result.plan || result.plans) await reloadPlans(profile.id);
+    } catch (error) {
+      setText(content);
+      notify(error.message, true);
     } finally {
       active.current = false;
       setBusy(false);
     }
   }
 
-  function startNew() {
-    return run(async () => {
-      const next = await client.create();
-      setDraft(next);
-      setTurns([]);
-      setQuickReplies([]);
-      setSuggestions([]);
-      setTopic(null);
-      setProfile(emptyProfile);
-      setScreenshot(null);
-      setAvailablePhoto(null);
-      setText("");
-      setWorkbench(false);
-    });
+  async function upload(file) {
+    if (!file || !profile) return;
+    if (file.size > 8 * 1024 * 1024) { notify("成绩单照片不能超过 8 MB。", true); return; }
+    setBusy(true);
+    try {
+      const result = await client.scorecard(profile.id, file);
+      setProfile(result.profile);
+      addTurn("user", "上传成绩单照片");
+      addTurn("assistant", result.reply + "\n可在「考生档案」核对并确认。");
+      notify(result.reply, false);
+    } catch (error) { notify(error.message, true); }
+    finally { setBusy(false); }
   }
 
-  function send(message = text, overrideTopic, nextProfile = profile) {
-    const content = message.trim();
-    if (!content) return;
-    return run(async current => {
-      setText("");
-      setQuickReplies([]);
-      const mock = /模拟|星澜|云岫|澄湾/.test(content);
-      const targetTopic = overrideTopic === undefined ? (mock ? null : topic) : overrideTopic;
-      try {
-        const update = await client.chat(current.id, content, targetTopic, nextProfile);
-        addTurn("user", content);
-        addTurn("assistant", update.reply);
-        setDraft(update.draft);
-        setSuggestions(update.suggestions || []);
-        if (update.jiangsu) {
-          setTopic("jiangsu");
-          setProfile(update.jiangsu);
-          setQuickReplies(update.quick_replies || []);
-        } else {
-          setTopic(null);
-          if (update.reply.includes("哪些学科")) setQuickReplies(["我喜欢数学和编程", "我喜欢写作", "我喜欢画画和设计"]);
-          if (update.reply.includes("更倾向哪类工作")) setQuickReplies(["我想做数据分析", "我想做工程研发", "都可以"]);
+  // ----- 卡片动作 -----
+  async function onConfirmChange(data) {
+    setBusy(true);
+    try {
+      const result = data.restore != null
+        ? await client.restore(data.plan_id, { expected_version: data.expected_version, target_version: data.restore, confirm: true })
+        : await client.changes(data.plan_id, { expected_version: data.expected_version, actions: data.actions || [], confirm: true });
+      onPlanChanged(result.plan);
+      await reloadPlans(profile.id);
+      addTurn("assistant", "已执行：" + (result.summary || "变更已落库") + "（版本 " + result.plan.current_version + "）。");
+      notify("变更已执行。", false);
+    } catch (error) {
+      if (error.status === 409) { notify("版本冲突，已刷新方案。", true); await loadPlan(data.plan_id); }
+      else notify(error.message, true);
+    } finally { setBusy(false); }
+  }
+
+  async function writeWithOverwrite(requestId, path) {
+    try {
+      const result = await client.exportWrite(requestId, path, false);
+      notify("已导出：" + (result.paths || [path]).join("、"), false);
+    } catch (error) {
+      if (needsOverwrite(error)) {
+        if (window.confirm("目标文件已存在，确认覆盖？")) {
+          const result = await client.exportWrite(requestId, path, true);
+          notify("已覆盖导出：" + (result.paths || [path]).join("、"), false);
         }
-      } catch (error) {
-        setText(content);
-        throw error;
-      }
-    });
+      } else throw error;
+    }
+  }
+  async function onExport(data) {
+    const previews = Array.isArray(data?.previews) ? data.previews : [data];
+    for (const preview of previews.filter(Boolean)) {
+      const format = (preview.formats || ["xlsx"])[0];
+      const defaultName = `${preview.plan_name}-v${preview.version}${preview.discussion_draft ? "-讨论稿" : ""}.${format}`;
+      try {
+        if (window.hebeiDesktop?.saveFile) {
+          const choice = await window.hebeiDesktop.saveFile({ defaultName, filters: [{ name: format.toUpperCase(), extensions: [format] }] });
+          if (choice?.canceled || !choice?.path) continue;
+          await writeWithOverwrite(preview.request_id, choice.path);
+        } else {
+          window.open(client.exportDownload(preview.request_id), "_blank", "noopener");
+          notify("已开始浏览器下载（默认匿名）。", false);
+        }
+      } catch (error) { notify(error.message, true); }
+    }
+  }
+  async function onCreateTask(data) {
+    setBusy(true);
+    try {
+      await client.createTask({ plan_id: data.plan_id, version: data.plan_version, review_id: data.review_id, mode: data.mode || "内置模拟" });
+      setWorkbenchOpen(true);
+      notify("已创建模拟填报任务，请在工作台授权开始。", false);
+    } catch (error) { notify(error.message, true); }
+    finally { setBusy(false); }
   }
 
-  function upload(file, sample = false) {
-    return run(async current => {
-      setAvailablePhoto(file);
-      if (file.size > 8 * 1024 * 1024) throw new Error("成绩单照片不能超过 8 MB。");
-      const update = await client.scorecard(current.id, file);
-      setAvailablePhoto(null);
-      setDraft(update.draft);
-      addTurn("user", sample ? "使用示例成绩单" : "上传成绩单照片");
-      addTurn("assistant", update.reply + "\n可以在「填报工作台」核对成绩。");
-      setNotice({ text: update.reply, error: false });
-    });
-  }
+  const handlers = {
+    onConfirmChange, onExport, onCreateTask,
+    onOpenCandidates: () => setView("candidates"),
+    onOpenReview: () => setView("review"),
+  };
 
-  function reorder(choices) {
-    return run(async current => {
-      setDraft(await client.choices(current, choices));
-      setScreenshot(null);
-    });
-  }
-
-  function addChoice(choice) {
-    return run(async current => {
-      const next = await client.choices(current, [...current.choices, choice]);
-      setDraft(next);
-      setScreenshot(null);
-      setNotice({ text: "已加入模拟志愿草稿。", error: false });
-    });
-  }
-
-  function preview() {
-    return run(async current => {
-      const update = await client.preview(current);
-      setDraft(update.draft);
-      setScreenshot({ reviewId: update.draft.review?.review_id, data: update.screenshot });
-      const checks = update.draft.review?.checks || [];
-      addTurn("assistant", checks.length && checks.every(check => check.matches)
-        ? "模拟站已预填并核对 " + checks.length + " 条志愿。请在填报工作台确认顺序，再提交。"
-        : "网页预填后发现待处理项目，请在填报工作台核对。");
-    });
-  }
-
-  function approve(confirmation) {
-    return run(async current => {
-      const updated = await client.approve(current, confirmation);
-      setDraft(updated);
-      if (updated.receipt) addTurn("assistant", "模拟站已收到志愿。回执号 " + updated.receipt.number + "。");
-    });
-  }
-
-  const empty = draft && !turns.length && topic !== "jiangsu";
-  const canEdit = draft && !["submitting", "submitted"].includes(draft.status);
-  const startOfficial = () => send("查江苏本科批", "jiangsu");
-  function mockExample() {
-    setTopic(null);
-    setText(sampleChoices);
-    requestAnimationFrame(() => document.querySelector(".pd-composer-container textarea")?.focus());
-  }
+  const planCount = versionOf(plan)?.items.length ?? 0;
+  const empty = view === "chat" && !turns.length;
+  const composerProps = {
+    text, setText, onSend: () => send(), onFile: upload,
+    canUpload: Boolean(profile), busy, disabled: !profile,
+    onCandidates: () => setView("candidates"),
+    context, onContext: setContext, rules, model,
+    onModelChange: changeModel, onOpenSettings: () => setModelOpen(true),
+  };
+  const attribution = <a className="attribution" href="https://github.com/OpenBMB/PilotDeck/tree/8492d17be5e497c9dc11b4b57191fa3448eb5984/ui"
+    target="_blank" rel="noreferrer">前端基于 PilotDeck · AGPL-3.0</a>;
 
   return <div className="app-shell">
-    <header className="app-header">
-      <div className="brand"><span className="brand-mark"><GraduationCap size={22} aria-hidden="true" /></span>
-        <div><h1>高考志愿助手</h1><p>查资料、聊专业、整理志愿</p></div>
-      </div>
-      <div className="header-actions">
-        <button type="button" disabled={!draft || busy} onClick={startNew}><Plus size={17} aria-hidden="true" /> 新对话</button>
-        <button type="button" disabled={!draft} className="secondary" onClick={() => setWorkbench(true)}>
-          <SquarePen size={16} aria-hidden="true" /> 填报工作台 <span className="count">{draft?.choices.length ?? 0}</span>
+    <div className="shell-titlebar">
+      <div className="shell-titlebar-drag" aria-hidden="true" />
+      <button ref={toggleRef} type="button" className="shell-toggle" onClick={toggleSide}
+        aria-label={sideOverlay ? "收起侧栏" : sideRail ? "展开侧栏" : "切换侧栏"}
+        aria-expanded={sideOverlay || (!sideRail && !sideHidden)}>
+        <PanelLeft size={18} aria-hidden="true" />
+      </button>
+      <span className="shell-title-text">
+        <span className="shell-title-full">河北高考志愿助手</span>
+        <span className="shell-title-short">河北志愿助手</span>
+      </span>
+      <img className="shell-title-emblem" src={emblemUrl} alt="冀遇" />
+    </div>
+
+    <div className="shell-body">
+      {sideOverlay && <button type="button" className="shell-scrim" tabIndex={-1} aria-label="收起侧栏" onClick={closeOverlay} />}
+      {!sideHidden && <aside className={"shell-side" + (sideRail ? " rail" : "") + (sideOverlay ? " overlay" : "")} aria-label="主导航">
+        <div className="shell-brand">
+          <img className="shell-wordmark" src={wordmarkUrl} alt="冀遇 JiYu" />
+          <span className="shell-brand-mark" role={sideRail ? "img" : undefined} aria-label={sideRail ? "冀遇" : undefined}>
+            <img src={emblemUrl} alt="" aria-hidden="true" />
+          </span>
+        </div>
+        <button type="button" className="side-row side-chat" aria-current={view === "chat" ? "page" : undefined}
+          aria-label="对话" onClick={() => selectView("chat")}>
+          <Compass size={17} aria-hidden="true" /><span className="side-label">对话</span>
         </button>
-      </div>
-    </header>
-    <main className="chat-shell">
-      <Conversation turns={turns} busy={busy}
-        welcome={empty ? <Welcome onOfficial={startOfficial} onAdvice={() => send("我还不确定报什么", null)} onMock={mockExample} /> : null}>
+        <div className="side-group" aria-hidden="true">志愿工作区</div>
+        <nav className="side-nav" aria-label="志愿工作区">
+          {BUSINESS_VIEWS.map(({ id, label, icon: Icon }) =>
+            <button key={id} type="button" className="side-row" aria-current={view === id ? "page" : undefined}
+              aria-label={label} onClick={() => selectView(id)}>
+              <Icon size={17} aria-hidden="true" /><span className="side-label">{label}</span>
+            </button>)}
+          <button ref={workbenchRowRef} type="button" className="side-row" onClick={() => setWorkbenchOpen(true)}
+            aria-label={`填报工作台，当前方案 ${planCount} 条有效志愿`}>
+            <SquarePen size={17} aria-hidden="true" /><span className="side-label">填报工作台</span>
+            <span className="side-count" aria-hidden="true">{planCount}</span>
+          </button>
+        </nav>
+        <div className="side-bottom">
+          <button ref={settingsRowRef} type="button" className="side-row" aria-label="模型设置"
+            onClick={() => setModelOpen(true)}>
+            <Settings size={17} aria-hidden="true" /><span className="side-label">模型设置</span>
+          </button>
+          <SideProfile profiles={profiles} profile={profile} busy={busy} rail={sideRail}
+            onSelect={selectProfile} onCreate={createProfile} onDelete={deleteProfile} />
+        </div>
+      </aside>}
+
+      <main className="shell-main view-main">
         {initError ? <div className="error" role="alert">{initError} <button onClick={() => location.reload()}>重试</button></div>
-          : !draft && <p role="status" className="muted">正在连接本地志愿助手…</p>}
-        {quickReplies.length > 0 && <div className="quick-replies" aria-label="快捷回复">
-          {quickReplies.map(reply => <button key={reply} type="button" disabled={busy} onClick={() => send(reply)}>{reply}</button>)}
-        </div>}
-        {topic === "jiangsu" && jiangsuCatalog && <OfficialQuery catalog={jiangsuCatalog} profile={profile} setProfile={setProfile} isBusy={busy} />}
-        <SimulatedSuggestions options={suggestions} busy={busy || !canEdit} onAdd={addChoice}
-          onOfficial={() => send("按兴趣查江苏本科批", "jiangsu", { ...emptyProfile, keyword: draft.interests.join(" ").slice(0, 80) })} />
-      </Conversation>
-      <div className="composer-slot">
-        {notice && !workbench && <div className={notice.error ? "error" : "notice"} role={notice.error ? "alert" : "status"}>
-          {notice.text} {availablePhoto && <button type="button" disabled={busy} onClick={() => upload(availablePhoto)}>重试上传</button>}
-        </div>}
-        <Composer text={text} setText={setText} onSend={() => send()} onFile={upload} onOfficial={startOfficial}
-          canUpload={canEdit} busy={busy} disabled={!draft} official={topic === "jiangsu"} />
-        <a className="attribution" href="https://github.com/OpenBMB/PilotDeck/tree/8492d17be5e497c9dc11b4b57191fa3448eb5984/ui"
-          target="_blank" rel="noreferrer">前端基于 PilotDeck · AGPL-3.0</a>
-      </div>
-    </main>
-    {draft && catalog && <Workbench opened={workbench} onClose={() => setWorkbench(false)}
-      draft={draft} catalog={catalog} screenshot={screenshot} events={events} busy={busy} notice={notice}
-      onSaveScores={fields => run(async current => {
-        setDraft(await client.scores(current.id, fields));
-        setNotice({ text: "已保存核对后的成绩。", error: false });
-      })}
-      onSample={async () => {
-        const image = await samplePhoto();
-        if (image) await upload(image, true);
-      }}
-      onAddChoice={addChoice} onChoices={reorder} onPreview={preview} onApprove={approve} />}
+          : !profile ? <p role="status" className="muted">正在连接本地河北志愿助手…</p>
+          : view === "chat" ? (empty ? <div className="chat-empty">
+            <TypewriterHeading sessionKey={profile.id} />
+            {notice && <div className={notice.error ? "error" : "notice"} role={notice.error ? "alert" : "status"}>{notice.text}</div>}
+            <Composer {...composerProps} />
+            <SuggestionRows onProfile={() => setView("profile")} onPlan={() => setView("plan")}
+              onMock={() => setWorkbenchOpen(true)} />
+          </div>
+          : <div className="chat-shell">
+            <Conversation turns={turns} busy={busy} handlers={handlers}>
+              {quickReplies.length > 0 && <div className="quick-replies" aria-label="快捷回复">
+                {quickReplies.map(reply => <button key={reply} type="button" disabled={busy} onClick={() => send(reply)}>{reply}</button>)}
+              </div>}
+            </Conversation>
+            <div className="composer-slot">
+              {notice && <div className={notice.error ? "error" : "notice"} role={notice.error ? "alert" : "status"}>{notice.text}</div>}
+              <Composer {...composerProps} />
+              <p className="composer-hint">Enter 发送 · Shift + Enter 换行</p>
+              {attribution}
+            </div>
+          </div>)
+          : <div className="panel-scroll">
+            {notice && <div className={notice.error ? "error" : "notice"} role={notice.error ? "alert" : "status"}>{notice.text}</div>}
+            {view === "profile" && <ProfilePanel profile={profile} rules={rules} notify={notify}
+              onProfile={setProfile} reloadProfile={async id => { const next = await client.profile(id); setProfile(next); }} />}
+            {view === "candidates" && <Candidates profile={profile} plan={plan} rules={rules} sources={sources}
+              onInsert={insertCandidate} notify={notify} />}
+            {view === "plan" && <PlanPanel profile={profile} plans={plans} plan={plan} rules={rules} sources={sources}
+              onSelectPlan={selectPlan} onPlanChanged={onPlanChanged} onPlansChanged={() => reloadPlans(profile.id)}
+              onReview={async () => { const report = await runReview(); if (report) setView("review"); }}
+              notify={notify} reloadPlan={loadPlan} jump={jump} />}
+            {view === "review" && <ReviewPanel review={review} plan={plan} onJumpRow={jumpRow} onRunReview={runReview} busy={busy} />}
+            {view === "snapshot" && <Snapshot meta={meta} onMetaChanged={reloadMeta} notify={notify} />}
+          </div>}
+      </main>
+    </div>
+
+    {profile && <Workbench opened={workbenchOpen} onClose={() => { setWorkbenchOpen(false); workbenchRowRef.current?.focus(); }}
+      profile={profile} plans={plans} plansLoading={plansLoading} plansError={plansError}
+      onRetryPlans={() => reloadPlans(profile.id)} onGoPlans={goPlansFromWorkbench} notify={notify} />}
+    <ModelSettings opened={modelOpen} onClose={() => { setModelOpen(false); void reloadModel(); settingsRowRef.current?.focus(); }} notify={notify} />
   </div>;
 }

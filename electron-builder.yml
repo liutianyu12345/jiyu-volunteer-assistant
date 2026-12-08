@@ -1,0 +1,42 @@
+appId: com.jiyu.volunteer-assistant
+productName: 冀遇志愿助手
+copyright: Copyright © 2026 冀遇科技教育
+directories:
+  output: release
+  buildResources: build-res
+files:
+  - desktop/**/*
+  - "!desktop/tests/**"
+  - package.json
+asar: true
+npmRebuild: false
+buildDependenciesFromSource: false
+electronVersion: 42.3.3
+extraResources:
+  - from: build-res/python
+    to: python
+  - from: backend
+    to: backend
+    filter:
+      - "**/*"
+      - "!**/__pycache__/**"
+      - "!data/hebei_research/**"
+  - from: frontend/pilotdeck/dist
+    to: frontend/pilotdeck/dist
+  - from: frontend/hebei
+    to: frontend/hebei
+  - from: build-res/ms-playwright
+    to: ms-playwright
+  - from: desktop/preload.cjs
+    to: desktop/preload.cjs
+win:
+  target: nsis
+  artifactName: JiyuVolunteer-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 冀遇志愿助手
+  uninstallDisplayName: 冀遇志愿助手

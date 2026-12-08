@@ -5,8 +5,8 @@ from threading import Lock
 from PIL import Image, ImageOps, UnidentifiedImageError
 from rapidocr_onnxruntime import RapidOCR
 
-from backend.agent.conversation import FieldName, score_values
-from backend.agent.state import WorkflowError
+from backend.agent.hebei.conversation import FieldName, score_values
+from backend.agent.hebei.models import WorkflowError
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_PIXELS = 24_000_000

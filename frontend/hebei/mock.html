@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>河北高考志愿模拟填报 · 内置模拟站</title>
+  <link rel="stylesheet" href="/assets/hebei/mock.css">
+  <script src="/assets/hebei/mock.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="tag">内置模拟站 · 合成数据演练</span>
+      <h1 id="site-header">河北高考志愿表（加载中…）</h1>
+      <p>本站为内置模拟站，使用合成数据演练，与正式填报站无关。每轮最多 96 条「专业(类)+学校」志愿，按意向顺序填写院校代号（4 位）与专业代号（2 位）。</p>
+    </header>
+    <div class="toolbar">
+      <input id="row-search" type="search" placeholder="按序号 / 代号 / 名称定位行" aria-label="定位志愿行">
+      <div id="row-jumps" class="jumps" aria-label="分段跳转"></div>
+    </div>
+    <form id="application">
+      <input type="hidden" id="approval">
+      <div class="rows-wrap">
+        <div class="row labels" aria-hidden="true">
+          <span>序号</span><span>院校代号</span><span>专业代号</span><span>院校 / 专业名称</span><span>校验</span>
+        </div>
+        <div id="rows"></div>
+      </div>
+      <button id="submit-choices" type="submit" disabled>提交模拟志愿</button>
+      <div id="form-result" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+</body>
+</html>

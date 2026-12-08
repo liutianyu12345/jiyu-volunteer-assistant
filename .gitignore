@@ -75,3 +75,18 @@ vite.config.local.*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ===== 打包产物与运行时（体积大，本地生成） =====
+build-res/
+release/
+*.exe
+!desktop/node_modules/electron/dist/electron.exe
+
+# ===== 招生数据原始材料（保留解析 JSON 与来源记录） =====
+backend/data/hebei_research/raw/
+
+# ===== 临时脚本与探针 =====
+_tmp_*
+
+backend/data/hebei_research/**/raw/
+

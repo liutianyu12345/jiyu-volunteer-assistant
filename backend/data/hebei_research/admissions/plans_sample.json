@@ -1,0 +1,3315 @@
+{
+ "year": 2026,
+ "province": "河北",
+ "sources": [
+  {
+   "id": "src-plan-hbu",
+   "publisher": "河北大学（校团委网站刊载校招生办权威发布）",
+   "title": "权威发布！河北大学2026年本科招生简章",
+   "url": "https://tuanwei.hbu.cn/contents/551/15402.html",
+   "published": "2026-06-16",
+   "retrieved": "2026-12-08",
+   "locator": "简章图片：第9-10页分学院分专业招生计划安排总表(选科要求/学费)、第11页国家专项、第12页地方专项/免费医学生、第13-15页本科批历史/物理/预科 面向河北计划表；已存 raw/hbu_plans/ 并逐图read_image转录"
+  },
+  {
+   "id": "src-plan-ysu",
+   "publisher": "燕山大学招生信息网",
+   "title": "燕山大学2026年卓越工程师培养计划招生计划",
+   "url": "https://zsjyc.ysu.edu.cn/bkxwz/zsjh1/zyjh.htm",
+   "published": null,
+   "retrieved": "2026-12-08",
+   "locator": "页面HTML表格河北列"
+  },
+  {
+   "id": "src-plan-ysu-gj",
+   "publisher": "燕山大学招生信息网",
+   "title": "燕山大学2026年国家专项招生计划",
+   "url": "https://zsjyc.ysu.edu.cn/bkxwz/zsjh1/gjzx.htm",
+   "published": null,
+   "retrieved": "2026-12-08",
+   "locator": "正文总量132人(历史48/物理84)；分专业表图片下载失败"
+  },
+  {
+   "id": "src-plan-ysu-df",
+   "publisher": "燕山大学招生信息网",
+   "title": "燕山大学2026年地方专项招生计划",
+   "url": "https://zsjyc.ysu.edu.cn/bkxwz/zsjh1/dfzx.htm",
+   "published": null,
+   "retrieved": "2026-12-08",
+   "locator": "正文总量180人(历史75/物理105)；分专业表图片下载失败"
+  },
+  {
+   "id": "src-plan-hebtu",
+   "publisher": "河北师范大学招生信息网",
+   "title": "斯特灵数字教育学院（非独立法人中外合作办学机构）及招生专业介绍",
+   "url": "https://zsjyc.hebtu.edu.cn/zsw/a/2026/06/18/A3E1F93BE7314E2F82C29D2B54BD66E8.html",
+   "published": "2026-06-18",
+   "retrieved": "2026-12-08",
+   "locator": "正文：省内各85人、学费6.8万/学年、学制4年、红旗校区"
+  },
+  {
+   "id": "src-plan-hebtu-sdec",
+   "publisher": "河北师范大学斯特灵数字教育学院",
+   "title": "招生计划",
+   "url": "https://sdec.hebtu.edu.cn/a/zsjh/index.html",
+   "published": null,
+   "retrieved": "2026-12-08",
+   "locator": "正文：招生类别均为物理组"
+  },
+  {
+   "id": "src-td-bp",
+   "publisher": "河北省教育考试院",
+   "title": "2026年河北省普通高校招生本科批平行志愿投档情况统计（物理科目组合）",
+   "url": "https://www.hebeea.edu.cn/c/2026-07-22/493236.html",
+   "published": "2026-07-22",
+   "retrieved": "2026-12-08",
+   "locator": "官方xlsx附件27409.xlsx：院校代号/专业代号权威来源"
+  },
+  {
+   "id": "src-td-bh",
+   "publisher": "河北省教育考试院",
+   "title": "2026年河北省普通高校招生本科批平行志愿投档情况统计（历史科目组合）",
+   "url": "https://www.hebeea.edu.cn/c/2026-07-22/493236.html",
+   "published": "2026-07-22",
+   "retrieved": "2026-12-08",
+   "locator": "官方xlsx附件27410.xlsx：院校代号/专业代号权威来源"
+  },
+  {
+   "id": "src-td-tqb",
+   "publisher": "河北省教育考试院",
+   "title": "2026年河北省普通高校招生本科提前批B段平行志愿投档情况统计",
+   "url": "https://www.hebeea.edu.cn/c/2026-07-14/493233.html",
+   "published": "2026-07-14",
+   "retrieved": "2026-12-08",
+   "locator": "官方xlsx附件27443/27432.xlsx：国家专项0599/免费医学生0600代号来源"
+  }
+ ],
+ "plans": [
+  {
+   "college_code": "0595",
+   "major_code": "01",
+   "college": "河北大学",
+   "major": "哲学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 100,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "02",
+   "college": "河北大学",
+   "major": "经济学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 26,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "03",
+   "college": "河北大学",
+   "major": "财政学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 11,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "04",
+   "college": "河北大学",
+   "major": "金融学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 24,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "05",
+   "college": "河北大学",
+   "major": "国际经济与贸易",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 15,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "06",
+   "college": "河北大学",
+   "major": "法学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 100,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "07",
+   "college": "河北大学",
+   "major": "纪检监察",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 31,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "08",
+   "college": "河北大学",
+   "major": "社会工作",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 13,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "09",
+   "college": "河北大学",
+   "major": "教育学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 2,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "10",
+   "college": "河北大学",
+   "major": "学前教育",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 25,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "11",
+   "college": "河北大学",
+   "major": "中国语言文学类",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 83,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "12",
+   "college": "河北大学",
+   "major": "英语",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 11,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "13",
+   "college": "河北大学",
+   "major": "俄语",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 4,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "14",
+   "college": "河北大学",
+   "major": "法语",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 8,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "15",
+   "college": "河北大学",
+   "major": "日语",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 8,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "16",
+   "college": "河北大学",
+   "major": "新闻传播学类",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 58,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "17",
+   "college": "河北大学",
+   "major": "广告学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 18,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "18",
+   "college": "河北大学",
+   "major": "历史学类",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 37,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "19",
+   "college": "河北大学",
+   "major": "建筑学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "20",
+   "college": "河北大学",
+   "major": "中医学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 15,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "21",
+   "college": "河北大学",
+   "major": "护理学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "生物"
+    ]
+   },
+   "quota": 3,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "22",
+   "college": "河北大学",
+   "major": "会计学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 24,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "23",
+   "college": "河北大学",
+   "major": "财务管理",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 3,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "24",
+   "college": "河北大学",
+   "major": "人力资源管理",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 2,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "25",
+   "college": "河北大学",
+   "major": "劳动与社会保障",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 2,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "26",
+   "college": "河北大学",
+   "major": "图书馆学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 8,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "27",
+   "college": "河北大学",
+   "major": "档案学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 2,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "28",
+   "college": "河北大学",
+   "major": "广播电视学(中外合作办学)",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 26,
+   "tuition": 65000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "29",
+   "college": "河北大学",
+   "major": "广告学(中外合作办学)",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 26,
+   "tuition": 65000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "01",
+   "college": "河北大学",
+   "major": "金融学(ISEC)",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 30,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "02",
+   "college": "河北大学",
+   "major": "国际经济与贸易(ISEC)",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 60,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "03",
+   "college": "河北大学",
+   "major": "新闻学(ISEC)",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 80,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0596",
+   "major_code": "01",
+   "college": "河北大学",
+   "major": "戏剧影视文学",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 40,
+   "tuition": 8000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。艺术类专业(按高考文化课成绩录取)单列院校代号0596。"
+  },
+  {
+   "college_code": "0596",
+   "major_code": "02",
+   "college": "河北大学",
+   "major": "戏剧影视文学(中外合作办学)",
+   "batch": "本科批",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 21,
+   "tuition": 65000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。艺术类专业(按高考文化课成绩录取)单列院校代号0596。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "05",
+   "college": "河北大学",
+   "major": "中国语言文学类",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 25,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "06",
+   "college": "河北大学",
+   "major": "英语",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "09",
+   "college": "河北大学",
+   "major": "新闻传播学类",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 15,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "02",
+   "college": "河北大学",
+   "major": "国际经济与贸易",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "01",
+   "college": "河北大学",
+   "major": "哲学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "04",
+   "college": "河北大学",
+   "major": "教育学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 10,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "12",
+   "college": "河北大学",
+   "major": "人力资源管理",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "10",
+   "college": "河北大学",
+   "major": "历史学类",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 26,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "15",
+   "college": "河北大学",
+   "major": "档案学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "03",
+   "college": "河北大学",
+   "major": "社会工作",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "13",
+   "college": "河北大学",
+   "major": "劳动与社会保障",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "14",
+   "college": "河北大学",
+   "major": "图书馆学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "08",
+   "college": "河北大学",
+   "major": "日语",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "07",
+   "college": "河北大学",
+   "major": "俄语",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "11",
+   "college": "河北大学",
+   "major": "建筑学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0601",
+   "major_code": "01",
+   "college": "河北大学",
+   "major": "预科班-历史科目组合",
+   "batch": "本科批(少数民族预科班)",
+   "first_subject": "历史",
+   "elective_rule": null,
+   "quota": 25,
+   "tuition": null,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。预科班学费/选科总表未列，记null。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "04",
+   "college": "河北大学",
+   "major": "中国语言文学类",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 10,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "01",
+   "college": "河北大学",
+   "major": "哲学",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "07",
+   "college": "河北大学",
+   "major": "新闻传播学类",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "08",
+   "college": "河北大学",
+   "major": "历史学类",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 10,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "03",
+   "college": "河北大学",
+   "major": "教育学",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "05",
+   "college": "河北大学",
+   "major": "英语",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 10,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "02",
+   "college": "河北大学",
+   "major": "社会工作",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "06",
+   "college": "河北大学",
+   "major": "日语",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "09",
+   "college": "河北大学",
+   "major": "建筑学",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "历史",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "30",
+   "college": "河北大学",
+   "major": "哲学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 4,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "31",
+   "college": "河北大学",
+   "major": "经济学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 24,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "32",
+   "college": "河北大学",
+   "major": "经济统计学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 67,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "33",
+   "college": "河北大学",
+   "major": "数字经济",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 60,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "34",
+   "college": "河北大学",
+   "major": "财政学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 10,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "35",
+   "college": "河北大学",
+   "major": "金融学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 25,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "36",
+   "college": "河北大学",
+   "major": "金融学(金融学+数学与应用数学双学位)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 30,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "37",
+   "college": "河北大学",
+   "major": "国际经济与贸易",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 16,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "38",
+   "college": "河北大学",
+   "major": "法学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 38,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "39",
+   "college": "河北大学",
+   "major": "纪检监察",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 9,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "40",
+   "college": "河北大学",
+   "major": "社会工作",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 4,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "41",
+   "college": "河北大学",
+   "major": "教育学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 8,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "42",
+   "college": "河北大学",
+   "major": "教育学(教育学+信息管理与信息系统双学位)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 30,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "43",
+   "college": "河北大学",
+   "major": "学前教育",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 10,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "44",
+   "college": "河北大学",
+   "major": "英语",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 15,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "45",
+   "college": "河北大学",
+   "major": "俄语",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "46",
+   "college": "河北大学",
+   "major": "法语",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "47",
+   "college": "河北大学",
+   "major": "日语",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 9,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "48",
+   "college": "河北大学",
+   "major": "新闻传播学类",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 22,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "49",
+   "college": "河北大学",
+   "major": "广告学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 3,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "50",
+   "college": "河北大学",
+   "major": "历史学类",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 20,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": null,
+   "college": "河北大学",
+   "major": "数学与应用数学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 30,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。投档统计中同名称专业存在两个代号(师范/非师范未标注)，无法唯一确定，专业代号记null。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": null,
+   "college": "河北大学",
+   "major": "数学与应用数学(师范类)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 50,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。投档统计中同名称专业存在两个代号(师范/非师范未标注)，无法唯一确定，专业代号记null。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": null,
+   "college": "河北大学",
+   "major": "物理学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 18,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。投档统计中同名称专业存在两个代号(师范/非师范未标注)，无法唯一确定，专业代号记null。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": null,
+   "college": "河北大学",
+   "major": "物理学(师范类)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 45,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。投档统计中同名称专业存在两个代号(师范/非师范未标注)，无法唯一确定，专业代号记null。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "55",
+   "college": "河北大学",
+   "major": "应用物理学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 21,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": null,
+   "college": "河北大学",
+   "major": "化学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 110,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。投档统计中同名称专业存在两个代号(师范/非师范未标注)，无法唯一确定，专业代号记null。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": null,
+   "college": "河北大学",
+   "major": "化学(师范类)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 50,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。投档统计中同名称专业存在两个代号(师范/非师范未标注)，无法唯一确定，专业代号记null。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "58",
+   "college": "河北大学",
+   "major": "化学生物学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 28,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "59",
+   "college": "河北大学",
+   "major": "生物科学类",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 140,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "60",
+   "college": "河北大学",
+   "major": "生物科学(师范类)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 50,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "61",
+   "college": "河北大学",
+   "major": "应用心理学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 27,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "62",
+   "college": "河北大学",
+   "major": "机械设计制造及其自动化",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 78,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "63",
+   "college": "河北大学",
+   "major": "测控技术与仪器",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 79,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "64",
+   "college": "河北大学",
+   "major": "材料化学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 64,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "65",
+   "college": "河北大学",
+   "major": "新能源材料与器件",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 53,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "66",
+   "college": "河北大学",
+   "major": "电气工程及其自动化",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 30,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "67",
+   "college": "河北大学",
+   "major": "电子科学与技术",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 36,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "68",
+   "college": "河北大学",
+   "major": "通信工程",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 68,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "69",
+   "college": "河北大学",
+   "major": "光电信息科学与工程",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 70,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "70",
+   "college": "河北大学",
+   "major": "人工智能",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 87,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "71",
+   "college": "河北大学",
+   "major": "自动化",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 50,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "72",
+   "college": "河北大学",
+   "major": "计算机科学与技术",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 86,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "73",
+   "college": "河北大学",
+   "major": "信息安全",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 91,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "74",
+   "college": "河北大学",
+   "major": "数据科学与大数据技术",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 102,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "75",
+   "college": "河北大学",
+   "major": "土木工程",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 46,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "76",
+   "college": "河北大学",
+   "major": "智能建造",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 91,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "77",
+   "college": "河北大学",
+   "major": "环境工程",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 63,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "78",
+   "college": "河北大学",
+   "major": "建筑学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 29,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "79",
+   "college": "河北大学",
+   "major": "安全工程",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 69,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "80",
+   "college": "河北大学",
+   "major": "临床医学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 239,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "81",
+   "college": "河北大学",
+   "major": "口腔医学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 30,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "82",
+   "college": "河北大学",
+   "major": "预防医学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 92,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "83",
+   "college": "河北大学",
+   "major": "中医学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 72,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "84",
+   "college": "河北大学",
+   "major": "药学类",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 103,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "85",
+   "college": "河北大学",
+   "major": "中药学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 63,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "86",
+   "college": "河北大学",
+   "major": "医学影像技术",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 47,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "87",
+   "college": "河北大学",
+   "major": "康复治疗学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 35,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "88",
+   "college": "河北大学",
+   "major": "卫生检验与检疫",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 72,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "89",
+   "college": "河北大学",
+   "major": "护理学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "生物"
+    ]
+   },
+   "quota": 245,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "90",
+   "college": "河北大学",
+   "major": "信息管理与信息系统",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 15,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "91",
+   "college": "河北大学",
+   "major": "会计学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 15,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "92",
+   "college": "河北大学",
+   "major": "财务管理",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 17,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "93",
+   "college": "河北大学",
+   "major": "人力资源管理",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 12,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "94",
+   "college": "河北大学",
+   "major": "劳动与社会保障",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 2,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "95",
+   "college": "河北大学",
+   "major": "图书馆学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 10,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "96",
+   "college": "河北大学",
+   "major": "档案学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 20,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "97",
+   "college": "河北大学",
+   "major": "质量管理工程",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 54,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "98",
+   "college": "河北大学",
+   "major": "智能医学工程",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 27,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "99",
+   "college": "河北大学",
+   "major": "广播电视学(中外合作办学)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 25,
+   "tuition": 65000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0595",
+   "major_code": "A0",
+   "college": "河北大学",
+   "major": "广告学(中外合作办学)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 25,
+   "tuition": 65000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "04",
+   "college": "河北大学",
+   "major": "金融学(ISEC)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 90,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "05",
+   "college": "河北大学",
+   "major": "国际经济与贸易(ISEC)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 60,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "06",
+   "college": "河北大学",
+   "major": "新闻学(ISEC)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 40,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "07",
+   "college": "河北大学",
+   "major": "电气工程及其自动化(ISEC)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 120,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "08",
+   "college": "河北大学",
+   "major": "软件工程(ISEC)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 120,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0598",
+   "major_code": "09",
+   "college": "河北大学",
+   "major": "信息管理与信息系统(ISEC)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 120,
+   "tuition": 28000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。ISEC项目单列院校代号0598(国际本科学术互认课程项目)。"
+  },
+  {
+   "college_code": "0596",
+   "major_code": "03",
+   "college": "河北大学",
+   "major": "戏剧影视文学",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 25,
+   "tuition": 8000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。艺术类专业(按高考文化课成绩录取)单列院校代号0596。"
+  },
+  {
+   "college_code": "0596",
+   "major_code": "04",
+   "college": "河北大学",
+   "major": "戏剧影视文学(中外合作办学)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 15,
+   "tuition": 65000,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。艺术类专业(按高考文化课成绩录取)单列院校代号0596。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "16",
+   "college": "河北大学",
+   "major": "数学与应用数学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 30,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "17",
+   "college": "河北大学",
+   "major": "应用物理学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 10,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "18",
+   "college": "河北大学",
+   "major": "化学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 30,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "19",
+   "college": "河北大学",
+   "major": "生物科学类",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 54,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "20",
+   "college": "河北大学",
+   "major": "材料化学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 10,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "21",
+   "college": "河北大学",
+   "major": "土木工程",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 40,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "22",
+   "college": "河北大学",
+   "major": "药学类",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 20,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "23",
+   "college": "河北大学",
+   "major": "图书馆学",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0597",
+   "major_code": "24",
+   "college": "河北大学",
+   "major": "质量管理工程",
+   "batch": "本科批(地方专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 10,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。地方专项计划单列院校代号0597；选科/学费参照总表同专业普通类原文。"
+  },
+  {
+   "college_code": "0601",
+   "major_code": "02",
+   "college": "河北大学",
+   "major": "预科班-物理科目组合",
+   "batch": "本科批(少数民族预科班)",
+   "first_subject": "物理",
+   "elective_rule": null,
+   "quota": 35,
+   "tuition": null,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。预科班学费/选科总表未列，记null。"
+  },
+  {
+   "college_code": "0600",
+   "major_code": null,
+   "college": "河北大学",
+   "major": "临床医学(免费医学定向生)",
+   "batch": "本科提前批B(免费医学定向生)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 27,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。免费医学定向生单列院校代号0600(提前批B投档统计)；投档表按定向县区分列15+个专业代号，与简章合计计划27无法一一对应，专业代号记null。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "10",
+   "college": "河北大学",
+   "major": "数学与应用数学",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "11",
+   "college": "河北大学",
+   "major": "应用物理学",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 5,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "12",
+   "college": "河北大学",
+   "major": "化学",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 10,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "16",
+   "college": "河北大学",
+   "major": "药学类",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 9,
+   "tuition": 5720,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "13",
+   "college": "河北大学",
+   "major": "生物科学类",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 10,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "14",
+   "college": "河北大学",
+   "major": "材料化学",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 10,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "18",
+   "college": "河北大学",
+   "major": "质量管理工程",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 8,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "17",
+   "college": "河北大学",
+   "major": "图书馆学",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "无要求",
+    "subjects": []
+   },
+   "quota": 5,
+   "tuition": 5060,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "0599",
+   "major_code": "15",
+   "college": "河北大学",
+   "major": "土木工程",
+   "batch": "本科提前批B(国家专项计划)",
+   "first_subject": "物理",
+   "elective_rule": {
+    "type": "单科",
+    "subjects": [
+     "化学"
+    ]
+   },
+   "quota": 10,
+   "tuition": 5390,
+   "duration": null,
+   "campus": null,
+   "city": "保定",
+   "source_id": "src-plan-hbu",
+   "notes": "代号关联自河北省教育考试院2026年本科批平行志愿投档统计官方xlsx(同年代号体系)；计划数/选科/学费来自河北大学2026本科招生简章原文图片。国家专项计划单列院校代号0599，代号关联自2026本科提前批B段投档统计官方xlsx；计划数来自简章第11页图片。"
+  },
+  {
+   "college_code": "1919",
+   "major_code": null,
+   "college": "燕山大学",
+   "major": "机械设计制造及其自动化(卓越计划)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": null,
+   "quota": 22,
+   "tuition": null,
+   "duration": null,
+   "campus": null,
+   "city": "秦皇岛",
+   "source_id": "src-plan-ysu",
+   "notes": "计划数取官网HTML表格河北列(科类理工)；投档统计中卓越计划与同名普通专业代号并列且无备注区分，专业代号记null；学费/选科/学制官网该页未公布。"
+  },
+  {
+   "college_code": "1919",
+   "major_code": null,
+   "college": "燕山大学",
+   "major": "车辆工程(卓越计划)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": null,
+   "quota": 16,
+   "tuition": null,
+   "duration": null,
+   "campus": null,
+   "city": "秦皇岛",
+   "source_id": "src-plan-ysu",
+   "notes": "计划数取官网HTML表格河北列(科类理工)；投档统计中卓越计划与同名普通专业代号并列且无备注区分，专业代号记null；学费/选科/学制官网该页未公布。"
+  },
+  {
+   "college_code": "1919",
+   "major_code": null,
+   "college": "燕山大学",
+   "major": "电子信息工程(卓越计划)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": null,
+   "quota": 8,
+   "tuition": null,
+   "duration": null,
+   "campus": null,
+   "city": "秦皇岛",
+   "source_id": "src-plan-ysu",
+   "notes": "计划数取官网HTML表格河北列(科类理工)；投档统计中卓越计划与同名普通专业代号并列且无备注区分，专业代号记null；学费/选科/学制官网该页未公布。"
+  },
+  {
+   "college_code": "1919",
+   "major_code": null,
+   "college": "燕山大学",
+   "major": "自动化(卓越计划)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": null,
+   "quota": 20,
+   "tuition": null,
+   "duration": null,
+   "campus": null,
+   "city": "秦皇岛",
+   "source_id": "src-plan-ysu",
+   "notes": "计划数取官网HTML表格河北列(科类理工)；投档统计中卓越计划与同名普通专业代号并列且无备注区分，专业代号记null；学费/选科/学制官网该页未公布。"
+  },
+  {
+   "college_code": "1919",
+   "major_code": null,
+   "college": "燕山大学",
+   "major": "生物工程(卓越计划)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": null,
+   "quota": 12,
+   "tuition": null,
+   "duration": null,
+   "campus": null,
+   "city": "秦皇岛",
+   "source_id": "src-plan-ysu",
+   "notes": "计划数取官网HTML表格河北列(科类理工)；投档统计中卓越计划与同名普通专业代号并列且无备注区分，专业代号记null；学费/选科/学制官网该页未公布。"
+  },
+  {
+   "college_code": "0658",
+   "major_code": "87",
+   "college": "河北师范大学",
+   "major": "智能科学与技术(中外合作办学)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": null,
+   "quota": 85,
+   "tuition": 68000,
+   "duration": "4年",
+   "campus": "红旗校区",
+   "city": "石家庄",
+   "source_id": "src-plan-hebtu",
+   "notes": "河北省内计划85人、物理组、学费6.8万/学年、4+0培养见招生网原文；代号关联自2026本科批投档统计(中外合作办学单列专业代号)；再选科目要求官网未公布，elective_rule记null。"
+  },
+  {
+   "college_code": "0658",
+   "major_code": "86",
+   "college": "河北师范大学",
+   "major": "数据计算及应用(中外合作办学)",
+   "batch": "本科批",
+   "first_subject": "物理",
+   "elective_rule": null,
+   "quota": 85,
+   "tuition": 68000,
+   "duration": "4年",
+   "campus": "红旗校区",
+   "city": "石家庄",
+   "source_id": "src-plan-hebtu",
+   "notes": "河北省内计划85人、物理组、学费6.8万/学年、4+0培养见招生网原文；代号关联自2026本科批投档统计(中外合作办学单列专业代号)；再选科目要求官网未公布，elective_rule记null。"
+  }
+ ],
+ "gaps": [
+  "河北大学学制/校区：简章总表与河北计划表未逐专业标注学制与校区，duration/campus 记 null（学校主体在保定，city=保定）。",
+  "河北大学数学与应用数学/物理学/化学的师范与非师范在投档统计中同名双代号且备注为空，6条计划专业代号记null；免费医学定向生合计计划27与投档表按县分列代号无法对应，记null。",
+  "燕山大学卓越计划5条：专业代号/学费/选科/学制/校区官网该页未公布或无法唯一区分，记null；国家专项132人、地方专项180人仅总量（见sources），分专业表图片下载失败未收录明细。",
+  "河北师范大学仅覆盖斯特灵数字教育学院2个专业（官网仅公布其在冀计划），非全校在冀计划；再选科目要求未公布，elective_rule记null。",
+  "燕大/师大斯特灵学院计划页无明确发布日期，published记null。",
+  "专业代号关联规则：以2026年省考试院投档统计同年代号体系按(院校条目,专业名称)唯一匹配；ISEC/艺术/地方专项/预科/国家专项/免费医学生使用各自单列院校代号，见各条notes。"
+ ]
+}

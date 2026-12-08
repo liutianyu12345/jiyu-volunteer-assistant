@@ -42,24 +42,66 @@ export async function checkBackend(origin, project, fetcher = fetch) {
   return identity.ui_ready === true ? "ready" : "unbuilt";
 }
 
-const officialHosts = new Set(["zs.nuist.edu.cn", "zs.cwxu.edu.cn", "zsb.suda.edu.cn", "www.jseea.cn", "github.com"]);
+// 河北相关官方来源 + 阳光高考 + 圆梦志愿（官网域名经核实为 ymzy.cn）+ github。
+const officialHosts = new Set([
+  "www.hebeea.edu.cn", "hebeea.edu.cn", "gk.hebeea.edu.cn", "file.hebeea.edu.cn",
+  "gaokao.chsi.com.cn", "www.ymzy.cn", "ymzy.cn", "github.com",
+]);
 
 export function isExternalLinkAllowed(link, origin) {
   let url;
   try { url = new URL(link); } catch { return false; }
   if (url.username || url.password) return false;
-  if (url.origin === origin) return /^\/mock\/[A-Za-z0-9_-]{32}$/.test(url.pathname);
+  if (url.origin === origin) return /^\/(mock|hebei-mock)\/[A-Za-z0-9_-]{16,32}$/.test(url.pathname);
   return url.protocol === "https:" && !url.port && officialHosts.has(url.hostname);
+}
+
+// 保存对话框参数校验：defaultName 只允许文件名，禁止路径分隔符与非法字符。
+export function validateSaveOptions(options) {
+  if (!options || typeof options !== "object" || Array.isArray(options)) {
+    throw new Error("保存参数无效。");
+  }
+  const { defaultName, filters } = options;
+  if (typeof defaultName !== "string" || defaultName.length < 1 || defaultName.length > 200
+    || /[\\/:*?"<>|\u0000-\u001f]/.test(defaultName)
+    || defaultName === "." || defaultName === ".." || defaultName.trim() !== defaultName) {
+    throw new Error("默认文件名无效：只能是文件名，不能包含路径。");
+  }
+  if (!Array.isArray(filters) || filters.length === 0 || filters.length > 10) {
+    throw new Error("保存参数缺少文件类型过滤器。");
+  }
+  const cleanFilters = filters.map(filter => {
+    if (!filter || typeof filter !== "object" || typeof filter.name !== "string" || !filter.name
+      || !Array.isArray(filter.extensions) || filter.extensions.length === 0
+      || filter.extensions.some(ext => typeof ext !== "string" || !/^[A-Za-z0-9]{1,12}$/.test(ext))) {
+      throw new Error("文件类型过滤器无效。");
+    }
+    return { name: filter.name, extensions: [...filter.extensions] };
+  });
+  return { defaultName, filters: cleanFilters };
 }
 
 export const childRunning = child => child?.pid != null && child.exitCode === null && child.signalCode === null;
 
-export function openBackend(root, origin, env = process.env) {
-  const python = env.ADMISSIONS_PYTHON || join(root, ".venv", "Scripts", "python.exe");
-  if (!existsSync(python)) throw new Error("找不到 Python 虚拟环境。请按 README 准备 .venv 和后端依赖。");
+export function openBackend(root, origin, env = process.env, opts = {}) {
+  const packaged = Boolean(opts.packaged);
+  const python = env.ADMISSIONS_PYTHON || (packaged
+    ? join(root, "python", "python.exe")
+    : join(root, ".venv", "Scripts", "python.exe"));
+  if (!existsSync(python)) throw new Error(packaged
+    ? "安装包缺少内置 Python 运行时，请重新安装。"
+    : "找不到 Python 虚拟环境。请按 README 准备 .venv 和后端依赖。");
   const child = spawn(python, ["-m", "backend.desktop"], {
-    cwd: root,
-    env: { ...env, APP_PORT: new URL(origin).port || "80", PYTHONIOENCODING: "utf-8" },
+    cwd: opts.cwd || root,
+    env: {
+      ...env,
+      APP_PORT: new URL(origin).port || "80",
+      PYTHONIOENCODING: "utf-8",
+      ...(packaged ? {
+        PYTHONPATH: root,
+        PLAYWRIGHT_BROWSERS_PATH: join(root, "ms-playwright"),
+      } : {}),
+    },
     windowsHide: true,
     stdio: ["pipe", "ignore", "pipe"],
   });

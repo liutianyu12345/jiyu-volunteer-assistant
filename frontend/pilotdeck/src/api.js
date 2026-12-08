@@ -1,22 +1,81 @@
+// 河北高考志愿助手 API 客户端。createClient(fetcher) 风格保留，覆盖 /api/hebei/* 全部端点。
+// 可单测的纯逻辑（差异计数、导出覆盖决策、两步确认判定、请求体与 URL 构造）单独导出。
+
 export class RequestError extends Error {
-  constructor(message, status) {
+  constructor(message, status, payload = null) {
     super(message);
+    this.name = "RequestError";
     this.status = status;
+    this.payload = payload;
+    // 导出目标已存在：后端 409 携 needs_overwrite，前端二次确认后携 overwrite:true 重试。
+    this.needs_overwrite = Boolean(payload && payload.needs_overwrite);
+    this.needs_confirmation = Boolean(payload && payload.needs_confirmation);
   }
 }
 
-export function checkedApproval(draft, reviewId, confirmed) {
-  const review = draft?.review;
-  if (
-    !confirmed || draft?.status !== "review" || !review ||
-    reviewId !== review.review_id || review.revision !== draft.revision ||
-    !review.checks?.length || review.checks.some(check => !check.matches)
-  ) return null;
-  return { revision: review.revision, review_id: review.review_id };
+// ---------- 纯函数（便于 node --test 单测） ----------
+
+// 差异预览计数：新增 / 删除 / 移动 / 档位变化条数。
+export function diffCounts(diff) {
+  const d = diff || {};
+  return {
+    added: (d.added || []).length,
+    removed: (d.removed || []).length,
+    moved: (d.moved || []).length,
+    tier_changed: (d.tier_changed || []).length,
+    before_count: d.before_count ?? 0,
+    after_count: d.after_count ?? 0,
+    order_changed: Boolean(d.order_changed),
+  };
 }
 
-function draftPath(id, suffix = "") {
-  return "/api/drafts/" + encodeURIComponent(id) + suffix;
+// 破坏性变更两步确认：后端返回 {needs_confirmation:true, preview, summary}（200，不落库）。
+export function confirmationNeeded(result) {
+  return Boolean(result && result.needs_confirmation === true);
+}
+
+// 导出 409 needs_overwrite 处理决策：是否应携 overwrite:true 重试。
+export function needsOverwrite(error) {
+  return Boolean(error && error.status === 409 && error.needs_overwrite === true);
+}
+
+// 对话请求体。plan_id 可选（null 表示未选定方案）；context 为批次/轮次上下文。
+export function chatBody(profileId, planId, message, context) {
+  const body = { profile_id: profileId, plan_id: planId ?? null, message };
+  if (context?.batch) body.batch = context.batch;
+  if (context?.round) body.round = context.round;
+  return body;
+}
+
+// 任务授权请求体：绑定方案版本与审核记录。
+export function authorizeBody(task) {
+  return { plan_version: task.plan_version, review_id: task.review_id };
+}
+
+const enc = encodeURIComponent;
+
+// SSE 事件流 URL（EventSource 使用；后端支持 Last-Event-ID 重连）。
+export function taskEventsUrl(id) {
+  return "/api/hebei/tasks/" + enc(id) + "/events";
+}
+
+// 浏览器入口导出回退下载链接。
+export function exportDownloadUrl(requestId) {
+  return "/api/hebei/exports/" + enc(requestId) + "/download";
+}
+
+// 内置模拟站页面（新窗口查看回执）。
+export function mockPageUrl(taskId) {
+  return "/hebei-mock/" + enc(taskId);
+}
+
+function query(params) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params || {})) {
+    if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? "?" + text : "";
 }
 
 export function createClient(fetcher = fetch) {
@@ -29,8 +88,9 @@ export function createClient(fetcher = fetch) {
     }
     const payload = await response.json().catch(() => null);
     if (!response.ok) {
-      const detail = typeof payload?.detail === "string" ? payload.detail : "请求未通过校验，请检查输入后重试。";
-      throw new RequestError(detail, response.status);
+      const detail = typeof payload?.detail === "string"
+        ? payload.detail : "请求未通过校验，请检查输入后重试。";
+      throw new RequestError(detail, response.status, payload);
     }
     return payload;
   }
@@ -41,27 +101,95 @@ export function createClient(fetcher = fetch) {
     });
   }
 
+  const profilePath = id => "/api/hebei/profiles/" + enc(id);
+  const planPath = id => "/api/hebei/plans/" + enc(id);
+  const taskPath = id => "/api/hebei/tasks/" + enc(id);
+
   return {
-    catalog: () => request("/api/catalog"),
-    jiangsuCatalog: () => request("/api/jiangsu/catalog"),
-    recommend: (profile, page = 1) => json("/api/jiangsu/recommendations", "POST", { ...profile, page }),
-    create: () => request("/api/drafts", { method: "POST" }),
-    draft: id => request(draftPath(id)),
-    chat: (id, message, topic, profile) => json(draftPath(id, "/chat"), "POST", {
-      message, topic, official_profile: topic === "jiangsu" ? profile : null,
+    // 元数据与快照
+    meta: () => request("/api/hebei/meta"),
+    refreshSnapshot: () => request("/api/hebei/snapshot/refresh", { method: "POST" }),
+    rollbackSnapshot: () => request("/api/hebei/snapshot/rollback", { method: "POST" }),
+
+    // 站点适配器与正式站人工指引
+    adapters: () => request("/api/hebei/adapters"),
+    officialGuidance: (planId, version) =>
+      request("/api/hebei/official/guidance" + query({ plan_id: planId, version })),
+
+    // 档案
+    profiles: () => request("/api/hebei/profiles"),
+    createProfile: label => json("/api/hebei/profiles", "POST", { label }),
+    profile: id => request(profilePath(id)),
+    updateProfile: (id, version, patch) => json(profilePath(id), "PUT", { version, patch }),
+    deleteProfile: id => request(profilePath(id) + "?confirm=yes", { method: "DELETE" }),
+    scorecard: (id, file) => request(profilePath(id) + "/scorecard", { method: "POST", body: file }),
+    backupProfile: (id, path) => json(profilePath(id) + "/backup", "POST", { path }),
+
+    // 候选查询
+    candidates: params => json("/api/hebei/candidates", "POST", {
+      profile_id: params.profile_id, batch: params.batch, round: params.round || "集中填报",
+      page: params.page || 1, page_size: params.page_size || 20,
+      keyword: params.keyword || "", eligibility: params.eligibility ?? null,
     }),
-    scorecard: (id, file) => request(draftPath(id, "/scorecard"), { method: "POST", body: file }),
-    scores: (id, fields) => json(draftPath(id, "/scores"), "PUT", fields),
-    choices: (draft, choices) => json(draftPath(draft.id, "/choices"), "PUT", { revision: draft.revision, choices }),
-    preview: draft => json(draftPath(draft.id, "/preview"), "POST", { revision: draft.revision }),
-    approve: (draft, approval) => json(draftPath(draft.id, "/approve"), "POST", approval),
-    events: id => draftPath(id, "/events"),
-    receiptPage: id => "/mock/" + encodeURIComponent(id),
+
+    // 方案
+    createPlan: params => json("/api/hebei/plans", "POST", {
+      profile_id: params.profile_id, batch: params.batch, round: params.round || "集中填报",
+      name: params.name || "", target_count: params.target_count ?? 96, mix: params.mix ?? null,
+    }),
+    plans: profileId => request("/api/hebei/plans" + query({ profile_id: profileId })),
+    plan: id => request(planPath(id)),
+    deletePlan: id => request(planPath(id), { method: "DELETE" }),
+    changes: (id, body) => json(planPath(id) + "/changes", "POST", {
+      expected_version: body.expected_version, actions: body.actions || [], confirm: Boolean(body.confirm),
+    }),
+    restore: (id, body) => json(planPath(id) + "/restore", "POST", {
+      expected_version: body.expected_version, target_version: body.target_version, confirm: Boolean(body.confirm),
+    }),
+    compare: (a, b) => json("/api/hebei/plans/compare", "POST", { a, b }),
+    copyPlan: (id, name, sortBy) => json(planPath(id) + "/copy", "POST", { name: name || "", sort_by: sortBy ?? null }),
+
+    // 审核
+    review: (id, version) => json(planPath(id) + "/review", "POST", { version: version ?? null }),
+    getReview: reviewId => request("/api/hebei/reviews/" + enc(reviewId)),
+
+    // 浏览器任务
+    createTask: params => json("/api/hebei/tasks", "POST", {
+      plan_id: params.plan_id, version: params.version ?? null,
+      review_id: params.review_id, mode: params.mode || "内置模拟",
+    }),
+    tasks: profileId => request("/api/hebei/tasks" + query({ profile_id: profileId })),
+    task: id => request(taskPath(id)),
+    authorize: (id, task) => json(taskPath(id) + "/authorize", "POST", authorizeBody(task)),
+    pause: id => request(taskPath(id) + "/pause", { method: "POST" }),
+    resume: id => request(taskPath(id) + "/resume", { method: "POST" }),
+    stop: id => request(taskPath(id) + "/stop", { method: "POST" }),
+    confirmSubmit: id => request(taskPath(id) + "/confirm-submit", { method: "POST" }),
+    events: id => taskEventsUrl(id),
+
+    // 导出
+    exportPreview: params => json("/api/hebei/exports/preview", "POST", {
+      plan_id: params.plan_id, version: params.version ?? null,
+      format: params.format || "both", anonymized: params.anonymized ?? true,
+    }),
+    exportWrite: (requestId, path, overwrite) => json("/api/hebei/exports", "POST", {
+      request_id: requestId, path, overwrite: Boolean(overwrite),
+    }),
+    exportDownload: requestId => exportDownloadUrl(requestId),
+
+    // 模型设置
+    modelSettings: () => request("/api/hebei/settings/model"),
+    saveModelSettings: settings => json("/api/hebei/settings/model", "PUT", settings),
+    clearModelSettings: () => request("/api/hebei/settings/model", { method: "DELETE" }),
+    testModelSettings: () => request("/api/hebei/settings/model/test", { method: "POST" }),
+
+    // 对话
+    chat: (profileId, planId, message, context) =>
+      json("/api/hebei/chat", "POST", chatBody(profileId, planId, message, context)),
+
+    // 页面链接
+    mockPage: taskId => mockPageUrl(taskId),
   };
 }
 
 export const client = createClient();
-
-export const emptyProfile = {
-  first_subject: null, electives: [], rank: null, college: "", keyword: "",
-};

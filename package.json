@@ -1,12 +1,24 @@
 {
   "name": "admissions-assistant",
   "private": true,
+  "version": "1.0.0",
+  "description": "冀遇志愿助手 · 河北高考志愿本地桌面版",
+  "author": "冀遇科技教育",
+  "main": "desktop/main.mjs",
   "engines": { "node": ">=22.13.0" },
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "build:desktop": "pnpm --filter @admissions/pilotdeck-ui build",
     "desktop": "pnpm run build:desktop && pnpm --filter @admissions/desktop start",
     "test:desktop": "node --test desktop/tests/*.test.mjs frontend/pilotdeck/tests/*.test.mjs",
-    "test:desktop-e2e": "node desktop/tests/e2e.mjs"
+    "test:desktop-e2e": "node desktop/tests/e2e.mjs",
+    "prepare:runtime": "powershell -NoProfile -File scripts/prepare_python_runtime.ps1",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron-builder": "^26.0.12"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": ["electron-winstaller"]
   }
 }

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { _electron as electron } from "playwright";
@@ -11,12 +13,21 @@ import { checkBackend, openBackend, projectId, stopBackend } from "../backend.mj
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const desktop = join(root, "desktop");
-const temp = await mkdtemp(join(tmpdir(), "admissions-electron-e2e-"));
+const temp = await mkdtemp(join(tmpdir(), "hebei-electron-e2e-"));
 const project = projectId(resolve(root));
 const running = new Set();
+const python = join(root, ".venv", "Scripts", "python.exe");
 
-async function until(read, expected, label) {
-  const deadline = Date.now() + 35_000;
+// 合成回放快照（与后端单测同构）：8 条计划、三年投档、分段表。
+const snapshotPath = join(temp, "hebei_e2e_bundle.json");
+const made = spawnSync(python, ["-c",
+  "from tests.test_hebei_core import make_bundle; import pathlib,sys; " +
+  "pathlib.Path(sys.argv[1]).write_text(make_bundle(plan_count=8).model_dump_json(), encoding='utf-8')",
+  snapshotPath], { cwd: root, encoding: "utf-8" });
+assert.equal(made.status, 0, "合成快照生成失败: " + made.stderr);
+
+async function until(read, expected, label, timeout = 35_000) {
+  const deadline = Date.now() + timeout;
   let last;
   while (Date.now() < deadline) {
     last = await read();
@@ -31,11 +42,7 @@ async function listen(handler) {
   await new Promise(resolveListen => server.listen(0, "127.0.0.1", resolveListen));
   return { server, origin: "http://127.0.0.1:" + server.address().port };
 }
-
-async function closeServer(server) {
-  await new Promise(resolveClose => server.close(resolveClose));
-}
-
+async function closeServer(server) { await new Promise(resolveClose => server.close(resolveClose)); }
 async function freeOrigin() {
   const { server, origin } = await listen();
   await closeServer(server);
@@ -43,13 +50,17 @@ async function freeOrigin() {
 }
 
 function testEnv(origin, dir) {
-  return {
+  const env = {
     ...process.env,
     APP_PORT: new URL(origin).port,
     ADMISSIONS_DB_PATH: join(temp, dir + ".sqlite"),
+    ADMISSIONS_SNAPSHOT_PATH: snapshotPath,
     BROWSER_HEADLESS: "true",
     ADMISSIONS_ELECTRON_USER_DATA: join(temp, dir),
   };
+  // 宿主环境可能设置 ELECTRON_RUN_AS_NODE=1，会把 Electron 变成纯 Node。
+  delete env.ELECTRON_RUN_AS_NODE;
+  return env;
 }
 
 async function openDesktop(origin, name) {
@@ -59,24 +70,16 @@ async function openDesktop(origin, name) {
   running.add(app);
   return { app, page: await app.firstWindow() };
 }
+async function closeDesktop(app) { await app.close(); running.delete(app); }
 
-async function closeDesktop(app) {
-  await app.close();
-  running.delete(app);
-}
-
-function click(page, name) {
-  return page.getByRole("button", { name, exact: true }).click();
-}
-
+function click(page, name) { return page.getByRole("button", { name, exact: true }).click(); }
 async function send(page, text) {
-  const composer = page.getByRole("textbox", { name: "给志愿助手发消息" });
+  const composer = page.getByRole("textbox", { name: "给河北志愿助手发消息" });
   await composer.fill(text);
   await composer.press("Enter");
 }
-
 async function lastReply(page, text) {
-  await page.locator(".pd-message-row.assistant .message-text").last().filter({ hasText: text }).waitFor();
+  await page.locator(".pd-message-row.assistant .message-text").last().filter({ hasText: text }).waitFor({ timeout: 30000 });
 }
 
 async function testBusiness() {
@@ -84,93 +87,105 @@ async function testBusiness() {
   const { app, page } = await openDesktop(origin, "owned");
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.waitForURL(origin + "/desktop");
-  await page.getByRole("heading", { name: "高考志愿助手" }).waitFor();
+  page.on("response", response => {
+    if (response.url().includes("/api/hebei/chat")) console.log("chat response:", response.status());
+  });
+  await page.waitForURL(origin + "/desktop", { timeout: 60000 });
+  await page.getByRole("textbox", { name: "给河北志愿助手发消息" }).waitFor({ timeout: 30000 });
   await app.evaluate(({ shell }) => { shell.openExternal = async url => { globalThis.testExternalLink = url; }; });
   if (process.env.ADMISSIONS_E2E_SCREENSHOT) await page.screenshot({ path: process.env.ADMISSIONS_E2E_SCREENSHOT });
 
-  await click(page, "江苏官方数据");
-  await lastReply(page, "物理还是历史");
-  await click(page, "历史");
-  await lastReply(page, "两门再选科目");
-  await click(page, "思想政治");
-  await lastReply(page, "另一门");
-  await click(page, "地理");
-  await lastReply(page, "选科已填入");
-  await send(page, "位次 1630，想看汉语言文学");
-  await lastReply(page, "1,630");
-  await page.reload();
-  await page.getByText("首选 历史 / 再选 思想政治、地理 / 位次 1,630", { exact: false }).waitFor();
-  await click(page, "筛选专业");
-  const band = page.locator(".recommendation").filter({ hasText: "07 专业组" });
-  await band.getByText("同分位次 1,584–1,679", { exact: false }).waitFor();
-  await band.getByText("查看官方来源").click();
-  await band.getByRole("link", { name: /逐分段统计表/ }).click();
-  await until(() => app.evaluate(() => globalThis.testExternalLink), url => url?.startsWith("https://www.jseea.cn/"),
-    "official link routed to the external browser");
+  // 1. 建档补齐事实
+  await click(page, "考生档案");
+  await page.locator("label:has-text('首选科目') select").selectOption("物理");
+  await page.locator(".electives label:has-text('化学') input").check();
+  await page.locator(".electives label:has-text('生物') input").check();
+  await page.locator(".fact-row label:has-text('总分') input").fill("600");
+  await page.locator(".fact-row label:has-text('位次') input").fill("10000");
+  await click(page, "保存档案");
+  await page.getByText("档案已保存", { exact: false }).first().waitFor();
 
-  await click(page, "新对话");
-  await page.locator(".welcome").waitFor();
-  await send(page, "查江苏本科批，首选物理，再选化学和生物，位次 90000，想看计算机专业");
-  await lastReply(page, "90,000");
-  await page.getByText("手动调整筛选条件").click();
-  await page.locator(".official-form select").last().selectOption("wuxi");
-  await click(page, "筛选专业");
-  await page.getByText("最低分位次 91,584", { exact: false }).waitFor();
+  // 2. 对话生成方案
+  await click(page, "对话");
+  await send(page, "生成本科批方案 6 条");
+  await lastReply(page, "已生成");
 
-  await click(page, "新对话");
-  await page.getByRole("button", { name: /试填一份模拟志愿/ }).click();
-  await page.getByRole("textbox", { name: "给志愿助手发消息" }).press("Enter");
-  await lastReply(page, "加入第 2 志愿");
-  await page.getByLabel("成绩单图片").setInputFiles({
-    name: "invalid.png", mimeType: "image/png", buffer: Buffer.from("no image"),
-  });
-  await page.getByRole("alert").filter({ hasText: "无法打开" }).waitFor();
+  // 3. 长表编辑（版本递增）
+  await click(page, "方案长表");
+  await page.getByRole("button", { name: "上移第2条" }).click();
+  await page.getByText("版本 2", { exact: false }).first().waitFor({ timeout: 15000 });
+
+  // 4. 审核
+  await click(page, "审核");
+  await page.getByText("阻断", { exact: false }).first().waitFor();
+
+  // 5. 浏览器工作台闭环（抽屉内选择方案→审核所选→创建任务）
   await page.getByRole("button", { name: /填报工作台/ }).click();
   const desk = page.getByRole("dialog");
   await desk.waitFor();
-  await click(page, "试用示例照片");
-  await desk.getByText("照片识别 · 待核对").first().waitFor({ timeout: 45000 });
-  assert.equal(await desk.getByRole("spinbutton", { name: /总分/ }).inputValue(), "628");
-  assert.equal(await desk.getByRole("spinbutton", { name: /位次/ }).inputValue(), "12345");
-  await click(page, "保存并确认");
-  await desk.getByText("照片识别 · 已确认").first().waitFor();
-  await click(page, "预填并核对网页");
-  await desk.getByText("核对一致").waitFor({ timeout: 30000 });
-  const draftId = await page.evaluate(() => localStorage.getItem("admissions-pilotdeck-draft"));
-  const path = origin + "/api/drafts/" + draftId;
-  const old = (await (await fetch(path)).json()).review;
-
+  await desk.getByLabel("选择方案").selectOption({ index: 1 });
+  await click(page, "审核所选方案");
+  await desk.getByRole("button", { name: "创建任务" }).waitFor({ timeout: 15000 });
+  await click(page, "创建任务");
+  await desk.getByRole("button", { name: "授权开始" }).waitFor({ timeout: 15000 });
+  await click(page, "授权开始");
+  await desk.getByText("待本人提交", { exact: false }).first().waitFor({ timeout: 90000 });
   assert.ok(await desk.getByRole("button", { name: "确认并提交" }).isDisabled());
-  await click(page, "上移第 2 志愿");
-  await desk.getByRole("heading", { name: "网页核对", exact: true }).waitFor({ state: "hidden" });
-  function approve(review) {
-    return fetch(path + "/approve", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ revision: review.revision, review_id: review.review_id }),
-    });
-  }
-  assert.equal((await approve(old)).status, 409);
-
-  await click(page, "预填并核对网页");
-  await desk.getByText("核对一致").waitFor();
-  const current = (await (await fetch(path)).json()).review;
-  await desk.getByText("查看模拟站预填截图").click();
-  await desk.getByRole("img", { name: /模拟志愿网页/ }).waitFor();
-  await desk.getByRole("checkbox", { name: /我已核对当前志愿/ }).check();
+  await desk.locator(".confirmation input[type=checkbox]").check();
   await click(page, "确认并提交");
   await desk.getByRole("heading", { name: "模拟站已收件" }).waitFor({ timeout: 30000 });
   const receipt = await desk.getByLabel("回执号").innerText();
-  assert.match(receipt, /^SIM-/);
-  const repeated = await (await approve(current)).json();
-  assert.equal(repeated.receipt.number, receipt);
-  assert.deepEqual(repeated.receipt.choices.map(choice => choice.college_id), ["C03", "C01"]);
-  await click(page, "关闭填报工作台");
-  await lastReply(page, receipt);
+  assert.match(receipt, /^HBM2026-/);
+
+  // 6. 模拟站外链路由到系统浏览器
+  await desk.getByRole("link", { name: /在模拟站查看已提交志愿/ }).click();
+  await until(() => app.evaluate(() => globalThis.testExternalLink),
+    url => url?.startsWith(origin + "/hebei-mock/"), "mock link routed externally");
+
+  // 7. 变更后旧审核失效（工作台绑定所选方案版本）
+  await click(page, "关闭浏览器工作台");
+  await click(page, "对话");
+  await send(page, "把第 1 条移到第 3 位");
+  await lastReply(page, "移到第 3 位");
+  await page.getByRole("button", { name: /填报工作台/ }).click();
+  await desk.waitFor();
+  await desk.getByLabel("选择方案").selectOption({ index: 1 });
+  await click(page, "审核所选方案");
+  await page.getByText("当前审核：版本 3", { exact: false }).waitFor({ timeout: 15000 });
+  await click(page, "关闭浏览器工作台");
+
+  // 8. 授权导出（在主进程替换保存对话框处理器）
+  const exportPath = join(temp, "e2e-export.xlsx");
+  await app.evaluate(({ ipcMain }, path) => {
+    ipcMain.removeHandler("hebei:save-dialog");
+    ipcMain.handle("hebei:save-dialog", async () => ({ canceled: false, path }));
+  }, exportPath);
+  await click(page, "对话");
+  await send(page, "把这个方案保存成 Excel");
+  try {
+    await page.getByRole("button", { name: /选择保存位置/ }).waitFor({ timeout: 60000 });
+  } catch (error) {
+    await page.screenshot({ path: join(temp, "export-failure.png") });
+    const dump = await page.evaluate(() => document.body.innerText.slice(-3000));
+    await writeFile(join(temp, "export-failure.txt"), dump, "utf-8");
+    console.error("EXPORT CARD MISSING. Page tail:\n" + dump);
+    throw error;
+  }
+  await page.getByRole("button", { name: /选择保存位置/ }).click();
+  await until(() => existsSync(exportPath), value => value, "export file written");
+  await page.getByText("已导出", { exact: false }).first().waitFor();
+
+  // 9. OCR 无效图片提示
+  await click(page, "考生档案");
+  await page.locator(".upload-line input[type=file]").setInputFiles({
+    name: "invalid.png", mimeType: "image/png", buffer: Buffer.from("no image"),
+  });
+  await page.getByText("无法打开", { exact: false }).first().waitFor({ timeout: 30000 });
+
   assert.deepEqual(errors, []);
   await closeDesktop(app);
   await until(() => checkBackend(origin, project), value => value === "absent", "owned backend exit");
-  console.log("Desktop verified: both rank references, external link, OCR, preview, stale approval, receipt and owned backend exit.");
+  console.log("Desktop verified: profile, chat generation, long-table edit, review, visible-browser mock loop, receipt, stale review, export authorization, OCR guard.");
 }
 
 async function testReuse() {
@@ -180,7 +195,7 @@ async function testReuse() {
     await until(() => checkBackend(origin, project), value => value === "ready", "standalone backend startup");
     const { app, page } = await openDesktop(origin, "reused-window");
     await page.waitForURL(origin + "/desktop");
-  await page.getByRole("heading", { name: "高考志愿助手" }).waitFor();
+    await page.getByRole("textbox", { name: "给河北志愿助手发消息" }).waitFor({ timeout: 30000 });
     await closeDesktop(app);
     assert.equal(await checkBackend(origin, project), "ready");
     console.log("Desktop reused the existing backend and left it running on exit.");

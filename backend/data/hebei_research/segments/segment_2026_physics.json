@@ -1,0 +1,2834 @@
+{
+ "year": 2026,
+ "province": "河北",
+ "first_subject": "物理",
+ "source": {
+  "id": "src-seg-p",
+  "publisher": "赶考生（gankaosheng.com，转载河北省教育考试院考生成绩统计表）",
+  "title": "最新：2026河北高考一分一段表物理类位次查询（2025排名对比）",
+  "url": "http://www.gankaosheng.com/line/9y008953.html",
+  "published": "2026-07-31",
+  "retrieved": "2026-12-08",
+  "locator": "页面表格『2026年』列：分数/位次区间/同分人数（701~750合并档及700–140逐分行）；cumulative取位次区间上限"
+ },
+ "coverage": {
+  "score_min": 140,
+  "score_max": 700,
+  "complete": false
+ },
+ "rows": [
+  {
+   "score": 700,
+   "cumulative": 36,
+   "same_count": 2
+  },
+  {
+   "score": 699,
+   "cumulative": 46,
+   "same_count": 10
+  },
+  {
+   "score": 698,
+   "cumulative": 52,
+   "same_count": 6
+  },
+  {
+   "score": 697,
+   "cumulative": 66,
+   "same_count": 14
+  },
+  {
+   "score": 696,
+   "cumulative": 75,
+   "same_count": 9
+  },
+  {
+   "score": 695,
+   "cumulative": 83,
+   "same_count": 8
+  },
+  {
+   "score": 694,
+   "cumulative": 92,
+   "same_count": 9
+  },
+  {
+   "score": 693,
+   "cumulative": 111,
+   "same_count": 19
+  },
+  {
+   "score": 692,
+   "cumulative": 130,
+   "same_count": 19
+  },
+  {
+   "score": 691,
+   "cumulative": 151,
+   "same_count": 21
+  },
+  {
+   "score": 690,
+   "cumulative": 177,
+   "same_count": 26
+  },
+  {
+   "score": 689,
+   "cumulative": 202,
+   "same_count": 25
+  },
+  {
+   "score": 688,
+   "cumulative": 228,
+   "same_count": 26
+  },
+  {
+   "score": 687,
+   "cumulative": 258,
+   "same_count": 30
+  },
+  {
+   "score": 686,
+   "cumulative": 286,
+   "same_count": 28
+  },
+  {
+   "score": 685,
+   "cumulative": 326,
+   "same_count": 40
+  },
+  {
+   "score": 684,
+   "cumulative": 364,
+   "same_count": 38
+  },
+  {
+   "score": 683,
+   "cumulative": 402,
+   "same_count": 38
+  },
+  {
+   "score": 682,
+   "cumulative": 444,
+   "same_count": 42
+  },
+  {
+   "score": 681,
+   "cumulative": 479,
+   "same_count": 35
+  },
+  {
+   "score": 680,
+   "cumulative": 527,
+   "same_count": 48
+  },
+  {
+   "score": 679,
+   "cumulative": 578,
+   "same_count": 51
+  },
+  {
+   "score": 678,
+   "cumulative": 645,
+   "same_count": 67
+  },
+  {
+   "score": 677,
+   "cumulative": 712,
+   "same_count": 67
+  },
+  {
+   "score": 676,
+   "cumulative": 779,
+   "same_count": 67
+  },
+  {
+   "score": 675,
+   "cumulative": 852,
+   "same_count": 73
+  },
+  {
+   "score": 674,
+   "cumulative": 927,
+   "same_count": 75
+  },
+  {
+   "score": 673,
+   "cumulative": 989,
+   "same_count": 62
+  },
+  {
+   "score": 672,
+   "cumulative": 1070,
+   "same_count": 81
+  },
+  {
+   "score": 671,
+   "cumulative": 1164,
+   "same_count": 94
+  },
+  {
+   "score": 670,
+   "cumulative": 1262,
+   "same_count": 98
+  },
+  {
+   "score": 669,
+   "cumulative": 1370,
+   "same_count": 108
+  },
+  {
+   "score": 668,
+   "cumulative": 1490,
+   "same_count": 120
+  },
+  {
+   "score": 667,
+   "cumulative": 1593,
+   "same_count": 103
+  },
+  {
+   "score": 666,
+   "cumulative": 1697,
+   "same_count": 104
+  },
+  {
+   "score": 665,
+   "cumulative": 1827,
+   "same_count": 130
+  },
+  {
+   "score": 664,
+   "cumulative": 1965,
+   "same_count": 138
+  },
+  {
+   "score": 663,
+   "cumulative": 2107,
+   "same_count": 142
+  },
+  {
+   "score": 662,
+   "cumulative": 2258,
+   "same_count": 151
+  },
+  {
+   "score": 661,
+   "cumulative": 2421,
+   "same_count": 163
+  },
+  {
+   "score": 660,
+   "cumulative": 2538,
+   "same_count": 117
+  },
+  {
+   "score": 659,
+   "cumulative": 2706,
+   "same_count": 168
+  },
+  {
+   "score": 658,
+   "cumulative": 2863,
+   "same_count": 157
+  },
+  {
+   "score": 657,
+   "cumulative": 3041,
+   "same_count": 178
+  },
+  {
+   "score": 656,
+   "cumulative": 3224,
+   "same_count": 183
+  },
+  {
+   "score": 655,
+   "cumulative": 3429,
+   "same_count": 205
+  },
+  {
+   "score": 654,
+   "cumulative": 3635,
+   "same_count": 206
+  },
+  {
+   "score": 653,
+   "cumulative": 3853,
+   "same_count": 218
+  },
+  {
+   "score": 652,
+   "cumulative": 4084,
+   "same_count": 231
+  },
+  {
+   "score": 651,
+   "cumulative": 4314,
+   "same_count": 230
+  },
+  {
+   "score": 650,
+   "cumulative": 4538,
+   "same_count": 224
+  },
+  {
+   "score": 649,
+   "cumulative": 4748,
+   "same_count": 210
+  },
+  {
+   "score": 648,
+   "cumulative": 5000,
+   "same_count": 252
+  },
+  {
+   "score": 647,
+   "cumulative": 5256,
+   "same_count": 256
+  },
+  {
+   "score": 646,
+   "cumulative": 5499,
+   "same_count": 243
+  },
+  {
+   "score": 645,
+   "cumulative": 5770,
+   "same_count": 271
+  },
+  {
+   "score": 644,
+   "cumulative": 6047,
+   "same_count": 277
+  },
+  {
+   "score": 643,
+   "cumulative": 6322,
+   "same_count": 275
+  },
+  {
+   "score": 642,
+   "cumulative": 6621,
+   "same_count": 299
+  },
+  {
+   "score": 641,
+   "cumulative": 6918,
+   "same_count": 297
+  },
+  {
+   "score": 640,
+   "cumulative": 7230,
+   "same_count": 312
+  },
+  {
+   "score": 639,
+   "cumulative": 7575,
+   "same_count": 345
+  },
+  {
+   "score": 638,
+   "cumulative": 7927,
+   "same_count": 352
+  },
+  {
+   "score": 637,
+   "cumulative": 8285,
+   "same_count": 358
+  },
+  {
+   "score": 636,
+   "cumulative": 8644,
+   "same_count": 359
+  },
+  {
+   "score": 635,
+   "cumulative": 9053,
+   "same_count": 409
+  },
+  {
+   "score": 634,
+   "cumulative": 9476,
+   "same_count": 423
+  },
+  {
+   "score": 633,
+   "cumulative": 9865,
+   "same_count": 389
+  },
+  {
+   "score": 632,
+   "cumulative": 10279,
+   "same_count": 414
+  },
+  {
+   "score": 631,
+   "cumulative": 10717,
+   "same_count": 438
+  },
+  {
+   "score": 630,
+   "cumulative": 11130,
+   "same_count": 413
+  },
+  {
+   "score": 629,
+   "cumulative": 11570,
+   "same_count": 440
+  },
+  {
+   "score": 628,
+   "cumulative": 12017,
+   "same_count": 447
+  },
+  {
+   "score": 627,
+   "cumulative": 12453,
+   "same_count": 436
+  },
+  {
+   "score": 626,
+   "cumulative": 12961,
+   "same_count": 508
+  },
+  {
+   "score": 625,
+   "cumulative": 13463,
+   "same_count": 502
+  },
+  {
+   "score": 624,
+   "cumulative": 13982,
+   "same_count": 519
+  },
+  {
+   "score": 623,
+   "cumulative": 14471,
+   "same_count": 489
+  },
+  {
+   "score": 622,
+   "cumulative": 15009,
+   "same_count": 538
+  },
+  {
+   "score": 621,
+   "cumulative": 15518,
+   "same_count": 509
+  },
+  {
+   "score": 620,
+   "cumulative": 16111,
+   "same_count": 593
+  },
+  {
+   "score": 619,
+   "cumulative": 16640,
+   "same_count": 529
+  },
+  {
+   "score": 618,
+   "cumulative": 17200,
+   "same_count": 560
+  },
+  {
+   "score": 617,
+   "cumulative": 17804,
+   "same_count": 604
+  },
+  {
+   "score": 616,
+   "cumulative": 18417,
+   "same_count": 613
+  },
+  {
+   "score": 615,
+   "cumulative": 19050,
+   "same_count": 633
+  },
+  {
+   "score": 614,
+   "cumulative": 19645,
+   "same_count": 595
+  },
+  {
+   "score": 613,
+   "cumulative": 20307,
+   "same_count": 662
+  },
+  {
+   "score": 612,
+   "cumulative": 20950,
+   "same_count": 643
+  },
+  {
+   "score": 611,
+   "cumulative": 21569,
+   "same_count": 619
+  },
+  {
+   "score": 610,
+   "cumulative": 22246,
+   "same_count": 677
+  },
+  {
+   "score": 609,
+   "cumulative": 22888,
+   "same_count": 642
+  },
+  {
+   "score": 608,
+   "cumulative": 23623,
+   "same_count": 735
+  },
+  {
+   "score": 607,
+   "cumulative": 24337,
+   "same_count": 714
+  },
+  {
+   "score": 606,
+   "cumulative": 24996,
+   "same_count": 659
+  },
+  {
+   "score": 605,
+   "cumulative": 25720,
+   "same_count": 724
+  },
+  {
+   "score": 604,
+   "cumulative": 26476,
+   "same_count": 756
+  },
+  {
+   "score": 603,
+   "cumulative": 27197,
+   "same_count": 721
+  },
+  {
+   "score": 602,
+   "cumulative": 27910,
+   "same_count": 713
+  },
+  {
+   "score": 601,
+   "cumulative": 28673,
+   "same_count": 763
+  },
+  {
+   "score": 600,
+   "cumulative": 29425,
+   "same_count": 752
+  },
+  {
+   "score": 599,
+   "cumulative": 30188,
+   "same_count": 763
+  },
+  {
+   "score": 598,
+   "cumulative": 31006,
+   "same_count": 818
+  },
+  {
+   "score": 597,
+   "cumulative": 31870,
+   "same_count": 864
+  },
+  {
+   "score": 596,
+   "cumulative": 32707,
+   "same_count": 837
+  },
+  {
+   "score": 595,
+   "cumulative": 33556,
+   "same_count": 849
+  },
+  {
+   "score": 594,
+   "cumulative": 34437,
+   "same_count": 881
+  },
+  {
+   "score": 593,
+   "cumulative": 35345,
+   "same_count": 908
+  },
+  {
+   "score": 592,
+   "cumulative": 36216,
+   "same_count": 871
+  },
+  {
+   "score": 591,
+   "cumulative": 37093,
+   "same_count": 877
+  },
+  {
+   "score": 590,
+   "cumulative": 38006,
+   "same_count": 913
+  },
+  {
+   "score": 589,
+   "cumulative": 38907,
+   "same_count": 901
+  },
+  {
+   "score": 588,
+   "cumulative": 39801,
+   "same_count": 894
+  },
+  {
+   "score": 587,
+   "cumulative": 40741,
+   "same_count": 940
+  },
+  {
+   "score": 586,
+   "cumulative": 41715,
+   "same_count": 974
+  },
+  {
+   "score": 585,
+   "cumulative": 42645,
+   "same_count": 930
+  },
+  {
+   "score": 584,
+   "cumulative": 43636,
+   "same_count": 991
+  },
+  {
+   "score": 583,
+   "cumulative": 44667,
+   "same_count": 1031
+  },
+  {
+   "score": 582,
+   "cumulative": 45624,
+   "same_count": 957
+  },
+  {
+   "score": 581,
+   "cumulative": 46657,
+   "same_count": 1033
+  },
+  {
+   "score": 580,
+   "cumulative": 47745,
+   "same_count": 1088
+  },
+  {
+   "score": 579,
+   "cumulative": 48769,
+   "same_count": 1024
+  },
+  {
+   "score": 578,
+   "cumulative": 49845,
+   "same_count": 1076
+  },
+  {
+   "score": 577,
+   "cumulative": 50893,
+   "same_count": 1048
+  },
+  {
+   "score": 576,
+   "cumulative": 51943,
+   "same_count": 1050
+  },
+  {
+   "score": 575,
+   "cumulative": 53063,
+   "same_count": 1120
+  },
+  {
+   "score": 574,
+   "cumulative": 54087,
+   "same_count": 1024
+  },
+  {
+   "score": 573,
+   "cumulative": 55216,
+   "same_count": 1129
+  },
+  {
+   "score": 572,
+   "cumulative": 56338,
+   "same_count": 1122
+  },
+  {
+   "score": 571,
+   "cumulative": 57485,
+   "same_count": 1147
+  },
+  {
+   "score": 570,
+   "cumulative": 58551,
+   "same_count": 1066
+  },
+  {
+   "score": 569,
+   "cumulative": 59686,
+   "same_count": 1135
+  },
+  {
+   "score": 568,
+   "cumulative": 60865,
+   "same_count": 1179
+  },
+  {
+   "score": 567,
+   "cumulative": 62025,
+   "same_count": 1160
+  },
+  {
+   "score": 566,
+   "cumulative": 63251,
+   "same_count": 1226
+  },
+  {
+   "score": 565,
+   "cumulative": 64426,
+   "same_count": 1175
+  },
+  {
+   "score": 564,
+   "cumulative": 65638,
+   "same_count": 1212
+  },
+  {
+   "score": 563,
+   "cumulative": 66892,
+   "same_count": 1254
+  },
+  {
+   "score": 562,
+   "cumulative": 68137,
+   "same_count": 1245
+  },
+  {
+   "score": 561,
+   "cumulative": 69434,
+   "same_count": 1297
+  },
+  {
+   "score": 560,
+   "cumulative": 70713,
+   "same_count": 1279
+  },
+  {
+   "score": 559,
+   "cumulative": 72024,
+   "same_count": 1311
+  },
+  {
+   "score": 558,
+   "cumulative": 73319,
+   "same_count": 1295
+  },
+  {
+   "score": 557,
+   "cumulative": 74537,
+   "same_count": 1218
+  },
+  {
+   "score": 556,
+   "cumulative": 75834,
+   "same_count": 1297
+  },
+  {
+   "score": 555,
+   "cumulative": 77185,
+   "same_count": 1351
+  },
+  {
+   "score": 554,
+   "cumulative": 78493,
+   "same_count": 1308
+  },
+  {
+   "score": 553,
+   "cumulative": 79895,
+   "same_count": 1402
+  },
+  {
+   "score": 552,
+   "cumulative": 81206,
+   "same_count": 1311
+  },
+  {
+   "score": 551,
+   "cumulative": 82541,
+   "same_count": 1335
+  },
+  {
+   "score": 550,
+   "cumulative": 83942,
+   "same_count": 1401
+  },
+  {
+   "score": 549,
+   "cumulative": 85262,
+   "same_count": 1320
+  },
+  {
+   "score": 548,
+   "cumulative": 86628,
+   "same_count": 1366
+  },
+  {
+   "score": 547,
+   "cumulative": 88110,
+   "same_count": 1482
+  },
+  {
+   "score": 546,
+   "cumulative": 89462,
+   "same_count": 1352
+  },
+  {
+   "score": 545,
+   "cumulative": 90968,
+   "same_count": 1506
+  },
+  {
+   "score": 544,
+   "cumulative": 92340,
+   "same_count": 1372
+  },
+  {
+   "score": 543,
+   "cumulative": 93712,
+   "same_count": 1372
+  },
+  {
+   "score": 542,
+   "cumulative": 95109,
+   "same_count": 1397
+  },
+  {
+   "score": 541,
+   "cumulative": 96586,
+   "same_count": 1477
+  },
+  {
+   "score": 540,
+   "cumulative": 98045,
+   "same_count": 1459
+  },
+  {
+   "score": 539,
+   "cumulative": 99536,
+   "same_count": 1491
+  },
+  {
+   "score": 538,
+   "cumulative": 101020,
+   "same_count": 1484
+  },
+  {
+   "score": 537,
+   "cumulative": 102475,
+   "same_count": 1455
+  },
+  {
+   "score": 536,
+   "cumulative": 103975,
+   "same_count": 1500
+  },
+  {
+   "score": 535,
+   "cumulative": 105462,
+   "same_count": 1487
+  },
+  {
+   "score": 534,
+   "cumulative": 106990,
+   "same_count": 1528
+  },
+  {
+   "score": 533,
+   "cumulative": 108479,
+   "same_count": 1489
+  },
+  {
+   "score": 532,
+   "cumulative": 109920,
+   "same_count": 1441
+  },
+  {
+   "score": 531,
+   "cumulative": 111428,
+   "same_count": 1508
+  },
+  {
+   "score": 530,
+   "cumulative": 112964,
+   "same_count": 1536
+  },
+  {
+   "score": 529,
+   "cumulative": 114491,
+   "same_count": 1527
+  },
+  {
+   "score": 528,
+   "cumulative": 115973,
+   "same_count": 1482
+  },
+  {
+   "score": 527,
+   "cumulative": 117436,
+   "same_count": 1463
+  },
+  {
+   "score": 526,
+   "cumulative": 118940,
+   "same_count": 1504
+  },
+  {
+   "score": 525,
+   "cumulative": 120394,
+   "same_count": 1454
+  },
+  {
+   "score": 524,
+   "cumulative": 121914,
+   "same_count": 1520
+  },
+  {
+   "score": 523,
+   "cumulative": 123430,
+   "same_count": 1516
+  },
+  {
+   "score": 522,
+   "cumulative": 124922,
+   "same_count": 1492
+  },
+  {
+   "score": 521,
+   "cumulative": 126424,
+   "same_count": 1502
+  },
+  {
+   "score": 520,
+   "cumulative": 127916,
+   "same_count": 1492
+  },
+  {
+   "score": 519,
+   "cumulative": 129452,
+   "same_count": 1536
+  },
+  {
+   "score": 518,
+   "cumulative": 131007,
+   "same_count": 1555
+  },
+  {
+   "score": 517,
+   "cumulative": 132612,
+   "same_count": 1605
+  },
+  {
+   "score": 516,
+   "cumulative": 134079,
+   "same_count": 1467
+  },
+  {
+   "score": 515,
+   "cumulative": 135611,
+   "same_count": 1532
+  },
+  {
+   "score": 514,
+   "cumulative": 137134,
+   "same_count": 1523
+  },
+  {
+   "score": 513,
+   "cumulative": 138630,
+   "same_count": 1496
+  },
+  {
+   "score": 512,
+   "cumulative": 140171,
+   "same_count": 1541
+  },
+  {
+   "score": 511,
+   "cumulative": 141735,
+   "same_count": 1564
+  },
+  {
+   "score": 510,
+   "cumulative": 143249,
+   "same_count": 1514
+  },
+  {
+   "score": 509,
+   "cumulative": 144828,
+   "same_count": 1579
+  },
+  {
+   "score": 508,
+   "cumulative": 146380,
+   "same_count": 1552
+  },
+  {
+   "score": 507,
+   "cumulative": 147898,
+   "same_count": 1518
+  },
+  {
+   "score": 506,
+   "cumulative": 149381,
+   "same_count": 1483
+  },
+  {
+   "score": 505,
+   "cumulative": 150896,
+   "same_count": 1515
+  },
+  {
+   "score": 504,
+   "cumulative": 152414,
+   "same_count": 1518
+  },
+  {
+   "score": 503,
+   "cumulative": 153936,
+   "same_count": 1522
+  },
+  {
+   "score": 502,
+   "cumulative": 155486,
+   "same_count": 1550
+  },
+  {
+   "score": 501,
+   "cumulative": 157034,
+   "same_count": 1548
+  },
+  {
+   "score": 500,
+   "cumulative": 158553,
+   "same_count": 1519
+  },
+  {
+   "score": 499,
+   "cumulative": 160114,
+   "same_count": 1561
+  },
+  {
+   "score": 498,
+   "cumulative": 161636,
+   "same_count": 1522
+  },
+  {
+   "score": 497,
+   "cumulative": 163206,
+   "same_count": 1570
+  },
+  {
+   "score": 496,
+   "cumulative": 164764,
+   "same_count": 1558
+  },
+  {
+   "score": 495,
+   "cumulative": 166284,
+   "same_count": 1520
+  },
+  {
+   "score": 494,
+   "cumulative": 167824,
+   "same_count": 1540
+  },
+  {
+   "score": 493,
+   "cumulative": 169281,
+   "same_count": 1457
+  },
+  {
+   "score": 492,
+   "cumulative": 170737,
+   "same_count": 1456
+  },
+  {
+   "score": 491,
+   "cumulative": 172261,
+   "same_count": 1524
+  },
+  {
+   "score": 490,
+   "cumulative": 173693,
+   "same_count": 1432
+  },
+  {
+   "score": 489,
+   "cumulative": 175146,
+   "same_count": 1453
+  },
+  {
+   "score": 488,
+   "cumulative": 176590,
+   "same_count": 1444
+  },
+  {
+   "score": 487,
+   "cumulative": 178108,
+   "same_count": 1518
+  },
+  {
+   "score": 486,
+   "cumulative": 179577,
+   "same_count": 1469
+  },
+  {
+   "score": 485,
+   "cumulative": 181043,
+   "same_count": 1466
+  },
+  {
+   "score": 484,
+   "cumulative": 182515,
+   "same_count": 1472
+  },
+  {
+   "score": 483,
+   "cumulative": 184035,
+   "same_count": 1520
+  },
+  {
+   "score": 482,
+   "cumulative": 185537,
+   "same_count": 1502
+  },
+  {
+   "score": 481,
+   "cumulative": 187027,
+   "same_count": 1490
+  },
+  {
+   "score": 480,
+   "cumulative": 188462,
+   "same_count": 1435
+  },
+  {
+   "score": 479,
+   "cumulative": 189846,
+   "same_count": 1384
+  },
+  {
+   "score": 478,
+   "cumulative": 191296,
+   "same_count": 1450
+  },
+  {
+   "score": 477,
+   "cumulative": 192773,
+   "same_count": 1477
+  },
+  {
+   "score": 476,
+   "cumulative": 194176,
+   "same_count": 1403
+  },
+  {
+   "score": 475,
+   "cumulative": 195581,
+   "same_count": 1405
+  },
+  {
+   "score": 474,
+   "cumulative": 196973,
+   "same_count": 1392
+  },
+  {
+   "score": 473,
+   "cumulative": 198397,
+   "same_count": 1424
+  },
+  {
+   "score": 472,
+   "cumulative": 199839,
+   "same_count": 1442
+  },
+  {
+   "score": 471,
+   "cumulative": 201256,
+   "same_count": 1417
+  },
+  {
+   "score": 470,
+   "cumulative": 202675,
+   "same_count": 1419
+  },
+  {
+   "score": 469,
+   "cumulative": 204039,
+   "same_count": 1364
+  },
+  {
+   "score": 468,
+   "cumulative": 205400,
+   "same_count": 1361
+  },
+  {
+   "score": 467,
+   "cumulative": 206780,
+   "same_count": 1380
+  },
+  {
+   "score": 466,
+   "cumulative": 208197,
+   "same_count": 1417
+  },
+  {
+   "score": 465,
+   "cumulative": 209537,
+   "same_count": 1340
+  },
+  {
+   "score": 464,
+   "cumulative": 210848,
+   "same_count": 1311
+  },
+  {
+   "score": 463,
+   "cumulative": 212188,
+   "same_count": 1340
+  },
+  {
+   "score": 462,
+   "cumulative": 213546,
+   "same_count": 1358
+  },
+  {
+   "score": 461,
+   "cumulative": 214906,
+   "same_count": 1360
+  },
+  {
+   "score": 460,
+   "cumulative": 216133,
+   "same_count": 1227
+  },
+  {
+   "score": 459,
+   "cumulative": 217524,
+   "same_count": 1391
+  },
+  {
+   "score": 458,
+   "cumulative": 218886,
+   "same_count": 1362
+  },
+  {
+   "score": 457,
+   "cumulative": 220130,
+   "same_count": 1244
+  },
+  {
+   "score": 456,
+   "cumulative": 221390,
+   "same_count": 1260
+  },
+  {
+   "score": 455,
+   "cumulative": 222700,
+   "same_count": 1310
+  },
+  {
+   "score": 454,
+   "cumulative": 223984,
+   "same_count": 1284
+  },
+  {
+   "score": 453,
+   "cumulative": 225194,
+   "same_count": 1210
+  },
+  {
+   "score": 452,
+   "cumulative": 226442,
+   "same_count": 1248
+  },
+  {
+   "score": 451,
+   "cumulative": 227643,
+   "same_count": 1201
+  },
+  {
+   "score": 450,
+   "cumulative": 228907,
+   "same_count": 1264
+  },
+  {
+   "score": 449,
+   "cumulative": 230170,
+   "same_count": 1263
+  },
+  {
+   "score": 448,
+   "cumulative": 231430,
+   "same_count": 1260
+  },
+  {
+   "score": 447,
+   "cumulative": 232622,
+   "same_count": 1192
+  },
+  {
+   "score": 446,
+   "cumulative": 233830,
+   "same_count": 1208
+  },
+  {
+   "score": 445,
+   "cumulative": 235017,
+   "same_count": 1187
+  },
+  {
+   "score": 444,
+   "cumulative": 236241,
+   "same_count": 1224
+  },
+  {
+   "score": 443,
+   "cumulative": 237416,
+   "same_count": 1175
+  },
+  {
+   "score": 442,
+   "cumulative": 238681,
+   "same_count": 1265
+  },
+  {
+   "score": 441,
+   "cumulative": 239863,
+   "same_count": 1182
+  },
+  {
+   "score": 440,
+   "cumulative": 241037,
+   "same_count": 1174
+  },
+  {
+   "score": 439,
+   "cumulative": 242189,
+   "same_count": 1152
+  },
+  {
+   "score": 438,
+   "cumulative": 243388,
+   "same_count": 1199
+  },
+  {
+   "score": 437,
+   "cumulative": 244559,
+   "same_count": 1171
+  },
+  {
+   "score": 436,
+   "cumulative": 245648,
+   "same_count": 1089
+  },
+  {
+   "score": 435,
+   "cumulative": 246820,
+   "same_count": 1172
+  },
+  {
+   "score": 434,
+   "cumulative": 247926,
+   "same_count": 1106
+  },
+  {
+   "score": 433,
+   "cumulative": 249034,
+   "same_count": 1108
+  },
+  {
+   "score": 432,
+   "cumulative": 250132,
+   "same_count": 1098
+  },
+  {
+   "score": 431,
+   "cumulative": 251226,
+   "same_count": 1094
+  },
+  {
+   "score": 430,
+   "cumulative": 252364,
+   "same_count": 1138
+  },
+  {
+   "score": 429,
+   "cumulative": 253495,
+   "same_count": 1131
+  },
+  {
+   "score": 428,
+   "cumulative": 254563,
+   "same_count": 1068
+  },
+  {
+   "score": 427,
+   "cumulative": 255672,
+   "same_count": 1109
+  },
+  {
+   "score": 426,
+   "cumulative": 256696,
+   "same_count": 1024
+  },
+  {
+   "score": 425,
+   "cumulative": 257775,
+   "same_count": 1079
+  },
+  {
+   "score": 424,
+   "cumulative": 258839,
+   "same_count": 1064
+  },
+  {
+   "score": 423,
+   "cumulative": 259811,
+   "same_count": 972
+  },
+  {
+   "score": 422,
+   "cumulative": 260802,
+   "same_count": 991
+  },
+  {
+   "score": 421,
+   "cumulative": 261867,
+   "same_count": 1065
+  },
+  {
+   "score": 420,
+   "cumulative": 262892,
+   "same_count": 1025
+  },
+  {
+   "score": 419,
+   "cumulative": 263938,
+   "same_count": 1046
+  },
+  {
+   "score": 418,
+   "cumulative": 264969,
+   "same_count": 1031
+  },
+  {
+   "score": 417,
+   "cumulative": 265951,
+   "same_count": 982
+  },
+  {
+   "score": 416,
+   "cumulative": 267000,
+   "same_count": 1049
+  },
+  {
+   "score": 415,
+   "cumulative": 267978,
+   "same_count": 978
+  },
+  {
+   "score": 414,
+   "cumulative": 268949,
+   "same_count": 971
+  },
+  {
+   "score": 413,
+   "cumulative": 269899,
+   "same_count": 950
+  },
+  {
+   "score": 412,
+   "cumulative": 270863,
+   "same_count": 964
+  },
+  {
+   "score": 411,
+   "cumulative": 271767,
+   "same_count": 904
+  },
+  {
+   "score": 410,
+   "cumulative": 272746,
+   "same_count": 979
+  },
+  {
+   "score": 409,
+   "cumulative": 273654,
+   "same_count": 908
+  },
+  {
+   "score": 408,
+   "cumulative": 274604,
+   "same_count": 950
+  },
+  {
+   "score": 407,
+   "cumulative": 275547,
+   "same_count": 943
+  },
+  {
+   "score": 406,
+   "cumulative": 276484,
+   "same_count": 937
+  },
+  {
+   "score": 405,
+   "cumulative": 277409,
+   "same_count": 925
+  },
+  {
+   "score": 404,
+   "cumulative": 278285,
+   "same_count": 876
+  },
+  {
+   "score": 403,
+   "cumulative": 279171,
+   "same_count": 886
+  },
+  {
+   "score": 402,
+   "cumulative": 280078,
+   "same_count": 907
+  },
+  {
+   "score": 401,
+   "cumulative": 281003,
+   "same_count": 925
+  },
+  {
+   "score": 400,
+   "cumulative": 281911,
+   "same_count": 908
+  },
+  {
+   "score": 399,
+   "cumulative": 282724,
+   "same_count": 813
+  },
+  {
+   "score": 398,
+   "cumulative": 283617,
+   "same_count": 893
+  },
+  {
+   "score": 397,
+   "cumulative": 284422,
+   "same_count": 805
+  },
+  {
+   "score": 396,
+   "cumulative": 285233,
+   "same_count": 811
+  },
+  {
+   "score": 395,
+   "cumulative": 286071,
+   "same_count": 838
+  },
+  {
+   "score": 394,
+   "cumulative": 286873,
+   "same_count": 802
+  },
+  {
+   "score": 393,
+   "cumulative": 287701,
+   "same_count": 828
+  },
+  {
+   "score": 392,
+   "cumulative": 288542,
+   "same_count": 841
+  },
+  {
+   "score": 391,
+   "cumulative": 289321,
+   "same_count": 779
+  },
+  {
+   "score": 390,
+   "cumulative": 290111,
+   "same_count": 790
+  },
+  {
+   "score": 389,
+   "cumulative": 290853,
+   "same_count": 742
+  },
+  {
+   "score": 388,
+   "cumulative": 291608,
+   "same_count": 755
+  },
+  {
+   "score": 387,
+   "cumulative": 292363,
+   "same_count": 755
+  },
+  {
+   "score": 386,
+   "cumulative": 293141,
+   "same_count": 778
+  },
+  {
+   "score": 385,
+   "cumulative": 293941,
+   "same_count": 800
+  },
+  {
+   "score": 384,
+   "cumulative": 294698,
+   "same_count": 757
+  },
+  {
+   "score": 383,
+   "cumulative": 295439,
+   "same_count": 741
+  },
+  {
+   "score": 382,
+   "cumulative": 296141,
+   "same_count": 702
+  },
+  {
+   "score": 381,
+   "cumulative": 296876,
+   "same_count": 735
+  },
+  {
+   "score": 380,
+   "cumulative": 297556,
+   "same_count": 680
+  },
+  {
+   "score": 379,
+   "cumulative": 298298,
+   "same_count": 742
+  },
+  {
+   "score": 378,
+   "cumulative": 298991,
+   "same_count": 693
+  },
+  {
+   "score": 377,
+   "cumulative": 299702,
+   "same_count": 711
+  },
+  {
+   "score": 376,
+   "cumulative": 300382,
+   "same_count": 680
+  },
+  {
+   "score": 375,
+   "cumulative": 301068,
+   "same_count": 686
+  },
+  {
+   "score": 374,
+   "cumulative": 301744,
+   "same_count": 676
+  },
+  {
+   "score": 373,
+   "cumulative": 302358,
+   "same_count": 614
+  },
+  {
+   "score": 372,
+   "cumulative": 302979,
+   "same_count": 621
+  },
+  {
+   "score": 371,
+   "cumulative": 303657,
+   "same_count": 678
+  },
+  {
+   "score": 370,
+   "cumulative": 304290,
+   "same_count": 633
+  },
+  {
+   "score": 369,
+   "cumulative": 304953,
+   "same_count": 663
+  },
+  {
+   "score": 368,
+   "cumulative": 305626,
+   "same_count": 673
+  },
+  {
+   "score": 367,
+   "cumulative": 306258,
+   "same_count": 632
+  },
+  {
+   "score": 366,
+   "cumulative": 306877,
+   "same_count": 619
+  },
+  {
+   "score": 365,
+   "cumulative": 307507,
+   "same_count": 630
+  },
+  {
+   "score": 364,
+   "cumulative": 308128,
+   "same_count": 621
+  },
+  {
+   "score": 363,
+   "cumulative": 308677,
+   "same_count": 549
+  },
+  {
+   "score": 362,
+   "cumulative": 309269,
+   "same_count": 592
+  },
+  {
+   "score": 361,
+   "cumulative": 309862,
+   "same_count": 593
+  },
+  {
+   "score": 360,
+   "cumulative": 310456,
+   "same_count": 594
+  },
+  {
+   "score": 359,
+   "cumulative": 311015,
+   "same_count": 559
+  },
+  {
+   "score": 358,
+   "cumulative": 311597,
+   "same_count": 582
+  },
+  {
+   "score": 357,
+   "cumulative": 312181,
+   "same_count": 584
+  },
+  {
+   "score": 356,
+   "cumulative": 312733,
+   "same_count": 552
+  },
+  {
+   "score": 355,
+   "cumulative": 313275,
+   "same_count": 542
+  },
+  {
+   "score": 354,
+   "cumulative": 313779,
+   "same_count": 504
+  },
+  {
+   "score": 353,
+   "cumulative": 314341,
+   "same_count": 562
+  },
+  {
+   "score": 352,
+   "cumulative": 314855,
+   "same_count": 514
+  },
+  {
+   "score": 351,
+   "cumulative": 315369,
+   "same_count": 514
+  },
+  {
+   "score": 350,
+   "cumulative": 315888,
+   "same_count": 519
+  },
+  {
+   "score": 349,
+   "cumulative": 316434,
+   "same_count": 546
+  },
+  {
+   "score": 348,
+   "cumulative": 316947,
+   "same_count": 513
+  },
+  {
+   "score": 347,
+   "cumulative": 317450,
+   "same_count": 503
+  },
+  {
+   "score": 346,
+   "cumulative": 317967,
+   "same_count": 517
+  },
+  {
+   "score": 345,
+   "cumulative": 318465,
+   "same_count": 498
+  },
+  {
+   "score": 344,
+   "cumulative": 318951,
+   "same_count": 486
+  },
+  {
+   "score": 343,
+   "cumulative": 319440,
+   "same_count": 489
+  },
+  {
+   "score": 342,
+   "cumulative": 319924,
+   "same_count": 484
+  },
+  {
+   "score": 341,
+   "cumulative": 320376,
+   "same_count": 452
+  },
+  {
+   "score": 340,
+   "cumulative": 320838,
+   "same_count": 462
+  },
+  {
+   "score": 339,
+   "cumulative": 321303,
+   "same_count": 465
+  },
+  {
+   "score": 338,
+   "cumulative": 321755,
+   "same_count": 452
+  },
+  {
+   "score": 337,
+   "cumulative": 322196,
+   "same_count": 441
+  },
+  {
+   "score": 336,
+   "cumulative": 322624,
+   "same_count": 428
+  },
+  {
+   "score": 335,
+   "cumulative": 323065,
+   "same_count": 441
+  },
+  {
+   "score": 334,
+   "cumulative": 323492,
+   "same_count": 427
+  },
+  {
+   "score": 333,
+   "cumulative": 323878,
+   "same_count": 386
+  },
+  {
+   "score": 332,
+   "cumulative": 324333,
+   "same_count": 455
+  },
+  {
+   "score": 331,
+   "cumulative": 324752,
+   "same_count": 419
+  },
+  {
+   "score": 330,
+   "cumulative": 325146,
+   "same_count": 394
+  },
+  {
+   "score": 329,
+   "cumulative": 325534,
+   "same_count": 388
+  },
+  {
+   "score": 328,
+   "cumulative": 325970,
+   "same_count": 436
+  },
+  {
+   "score": 327,
+   "cumulative": 326379,
+   "same_count": 409
+  },
+  {
+   "score": 326,
+   "cumulative": 326760,
+   "same_count": 381
+  },
+  {
+   "score": 325,
+   "cumulative": 327163,
+   "same_count": 403
+  },
+  {
+   "score": 324,
+   "cumulative": 327515,
+   "same_count": 352
+  },
+  {
+   "score": 323,
+   "cumulative": 327908,
+   "same_count": 393
+  },
+  {
+   "score": 322,
+   "cumulative": 328285,
+   "same_count": 377
+  },
+  {
+   "score": 321,
+   "cumulative": 328668,
+   "same_count": 383
+  },
+  {
+   "score": 320,
+   "cumulative": 329011,
+   "same_count": 343
+  },
+  {
+   "score": 319,
+   "cumulative": 329359,
+   "same_count": 348
+  },
+  {
+   "score": 318,
+   "cumulative": 329728,
+   "same_count": 369
+  },
+  {
+   "score": 317,
+   "cumulative": 330057,
+   "same_count": 329
+  },
+  {
+   "score": 316,
+   "cumulative": 330372,
+   "same_count": 315
+  },
+  {
+   "score": 315,
+   "cumulative": 330712,
+   "same_count": 340
+  },
+  {
+   "score": 314,
+   "cumulative": 331054,
+   "same_count": 342
+  },
+  {
+   "score": 313,
+   "cumulative": 331394,
+   "same_count": 340
+  },
+  {
+   "score": 312,
+   "cumulative": 331744,
+   "same_count": 350
+  },
+  {
+   "score": 311,
+   "cumulative": 332041,
+   "same_count": 297
+  },
+  {
+   "score": 310,
+   "cumulative": 332322,
+   "same_count": 281
+  },
+  {
+   "score": 309,
+   "cumulative": 332626,
+   "same_count": 304
+  },
+  {
+   "score": 308,
+   "cumulative": 332932,
+   "same_count": 306
+  },
+  {
+   "score": 307,
+   "cumulative": 333257,
+   "same_count": 325
+  },
+  {
+   "score": 306,
+   "cumulative": 333552,
+   "same_count": 295
+  },
+  {
+   "score": 305,
+   "cumulative": 333837,
+   "same_count": 285
+  },
+  {
+   "score": 304,
+   "cumulative": 334139,
+   "same_count": 302
+  },
+  {
+   "score": 303,
+   "cumulative": 334423,
+   "same_count": 284
+  },
+  {
+   "score": 302,
+   "cumulative": 334709,
+   "same_count": 286
+  },
+  {
+   "score": 301,
+   "cumulative": 334985,
+   "same_count": 276
+  },
+  {
+   "score": 300,
+   "cumulative": 335276,
+   "same_count": 291
+  },
+  {
+   "score": 299,
+   "cumulative": 335551,
+   "same_count": 275
+  },
+  {
+   "score": 298,
+   "cumulative": 335832,
+   "same_count": 281
+  },
+  {
+   "score": 297,
+   "cumulative": 336104,
+   "same_count": 272
+  },
+  {
+   "score": 296,
+   "cumulative": 336361,
+   "same_count": 257
+  },
+  {
+   "score": 295,
+   "cumulative": 336631,
+   "same_count": 270
+  },
+  {
+   "score": 294,
+   "cumulative": 336862,
+   "same_count": 231
+  },
+  {
+   "score": 293,
+   "cumulative": 337093,
+   "same_count": 231
+  },
+  {
+   "score": 292,
+   "cumulative": 337366,
+   "same_count": 273
+  },
+  {
+   "score": 291,
+   "cumulative": 337602,
+   "same_count": 236
+  },
+  {
+   "score": 290,
+   "cumulative": 337804,
+   "same_count": 202
+  },
+  {
+   "score": 289,
+   "cumulative": 338024,
+   "same_count": 220
+  },
+  {
+   "score": 288,
+   "cumulative": 338275,
+   "same_count": 251
+  },
+  {
+   "score": 287,
+   "cumulative": 338493,
+   "same_count": 218
+  },
+  {
+   "score": 286,
+   "cumulative": 338713,
+   "same_count": 220
+  },
+  {
+   "score": 285,
+   "cumulative": 338965,
+   "same_count": 252
+  },
+  {
+   "score": 284,
+   "cumulative": 339189,
+   "same_count": 224
+  },
+  {
+   "score": 283,
+   "cumulative": 339414,
+   "same_count": 225
+  },
+  {
+   "score": 282,
+   "cumulative": 339611,
+   "same_count": 197
+  },
+  {
+   "score": 281,
+   "cumulative": 339842,
+   "same_count": 231
+  },
+  {
+   "score": 280,
+   "cumulative": 340075,
+   "same_count": 233
+  },
+  {
+   "score": 279,
+   "cumulative": 340271,
+   "same_count": 196
+  },
+  {
+   "score": 278,
+   "cumulative": 340473,
+   "same_count": 202
+  },
+  {
+   "score": 277,
+   "cumulative": 340677,
+   "same_count": 204
+  },
+  {
+   "score": 276,
+   "cumulative": 340871,
+   "same_count": 194
+  },
+  {
+   "score": 275,
+   "cumulative": 341076,
+   "same_count": 205
+  },
+  {
+   "score": 274,
+   "cumulative": 341265,
+   "same_count": 189
+  },
+  {
+   "score": 273,
+   "cumulative": 341442,
+   "same_count": 177
+  },
+  {
+   "score": 272,
+   "cumulative": 341632,
+   "same_count": 190
+  },
+  {
+   "score": 271,
+   "cumulative": 341823,
+   "same_count": 191
+  },
+  {
+   "score": 270,
+   "cumulative": 342001,
+   "same_count": 178
+  },
+  {
+   "score": 269,
+   "cumulative": 342197,
+   "same_count": 196
+  },
+  {
+   "score": 268,
+   "cumulative": 342378,
+   "same_count": 181
+  },
+  {
+   "score": 267,
+   "cumulative": 342554,
+   "same_count": 176
+  },
+  {
+   "score": 266,
+   "cumulative": 342727,
+   "same_count": 173
+  },
+  {
+   "score": 265,
+   "cumulative": 342915,
+   "same_count": 188
+  },
+  {
+   "score": 264,
+   "cumulative": 343085,
+   "same_count": 170
+  },
+  {
+   "score": 263,
+   "cumulative": 343244,
+   "same_count": 159
+  },
+  {
+   "score": 262,
+   "cumulative": 343412,
+   "same_count": 168
+  },
+  {
+   "score": 261,
+   "cumulative": 343582,
+   "same_count": 170
+  },
+  {
+   "score": 260,
+   "cumulative": 343750,
+   "same_count": 168
+  },
+  {
+   "score": 259,
+   "cumulative": 343915,
+   "same_count": 165
+  },
+  {
+   "score": 258,
+   "cumulative": 344077,
+   "same_count": 162
+  },
+  {
+   "score": 257,
+   "cumulative": 344244,
+   "same_count": 167
+  },
+  {
+   "score": 256,
+   "cumulative": 344401,
+   "same_count": 157
+  },
+  {
+   "score": 255,
+   "cumulative": 344556,
+   "same_count": 155
+  },
+  {
+   "score": 254,
+   "cumulative": 344705,
+   "same_count": 149
+  },
+  {
+   "score": 253,
+   "cumulative": 344858,
+   "same_count": 153
+  },
+  {
+   "score": 252,
+   "cumulative": 345011,
+   "same_count": 153
+  },
+  {
+   "score": 251,
+   "cumulative": 345139,
+   "same_count": 128
+  },
+  {
+   "score": 250,
+   "cumulative": 345273,
+   "same_count": 134
+  },
+  {
+   "score": 249,
+   "cumulative": 345437,
+   "same_count": 164
+  },
+  {
+   "score": 248,
+   "cumulative": 345561,
+   "same_count": 124
+  },
+  {
+   "score": 247,
+   "cumulative": 345698,
+   "same_count": 137
+  },
+  {
+   "score": 246,
+   "cumulative": 345842,
+   "same_count": 144
+  },
+  {
+   "score": 245,
+   "cumulative": 345972,
+   "same_count": 130
+  },
+  {
+   "score": 244,
+   "cumulative": 346095,
+   "same_count": 123
+  },
+  {
+   "score": 243,
+   "cumulative": 346212,
+   "same_count": 117
+  },
+  {
+   "score": 242,
+   "cumulative": 346317,
+   "same_count": 105
+  },
+  {
+   "score": 241,
+   "cumulative": 346442,
+   "same_count": 125
+  },
+  {
+   "score": 240,
+   "cumulative": 346577,
+   "same_count": 135
+  },
+  {
+   "score": 239,
+   "cumulative": 346702,
+   "same_count": 125
+  },
+  {
+   "score": 238,
+   "cumulative": 346839,
+   "same_count": 137
+  },
+  {
+   "score": 237,
+   "cumulative": 346965,
+   "same_count": 126
+  },
+  {
+   "score": 236,
+   "cumulative": 347080,
+   "same_count": 115
+  },
+  {
+   "score": 235,
+   "cumulative": 347201,
+   "same_count": 121
+  },
+  {
+   "score": 234,
+   "cumulative": 347310,
+   "same_count": 109
+  },
+  {
+   "score": 233,
+   "cumulative": 347425,
+   "same_count": 115
+  },
+  {
+   "score": 232,
+   "cumulative": 347516,
+   "same_count": 91
+  },
+  {
+   "score": 231,
+   "cumulative": 347613,
+   "same_count": 97
+  },
+  {
+   "score": 230,
+   "cumulative": 347720,
+   "same_count": 107
+  },
+  {
+   "score": 229,
+   "cumulative": 347811,
+   "same_count": 91
+  },
+  {
+   "score": 228,
+   "cumulative": 347906,
+   "same_count": 95
+  },
+  {
+   "score": 227,
+   "cumulative": 348004,
+   "same_count": 98
+  },
+  {
+   "score": 226,
+   "cumulative": 348102,
+   "same_count": 98
+  },
+  {
+   "score": 225,
+   "cumulative": 348186,
+   "same_count": 84
+  },
+  {
+   "score": 224,
+   "cumulative": 348277,
+   "same_count": 91
+  },
+  {
+   "score": 223,
+   "cumulative": 348357,
+   "same_count": 80
+  },
+  {
+   "score": 222,
+   "cumulative": 348442,
+   "same_count": 85
+  },
+  {
+   "score": 221,
+   "cumulative": 348513,
+   "same_count": 71
+  },
+  {
+   "score": 220,
+   "cumulative": 348586,
+   "same_count": 73
+  },
+  {
+   "score": 219,
+   "cumulative": 348666,
+   "same_count": 80
+  },
+  {
+   "score": 218,
+   "cumulative": 348734,
+   "same_count": 68
+  },
+  {
+   "score": 217,
+   "cumulative": 348792,
+   "same_count": 58
+  },
+  {
+   "score": 216,
+   "cumulative": 348861,
+   "same_count": 69
+  },
+  {
+   "score": 215,
+   "cumulative": 348935,
+   "same_count": 74
+  },
+  {
+   "score": 214,
+   "cumulative": 348998,
+   "same_count": 63
+  },
+  {
+   "score": 213,
+   "cumulative": 349081,
+   "same_count": 83
+  },
+  {
+   "score": 212,
+   "cumulative": 349141,
+   "same_count": 60
+  },
+  {
+   "score": 211,
+   "cumulative": 349198,
+   "same_count": 57
+  },
+  {
+   "score": 210,
+   "cumulative": 349256,
+   "same_count": 58
+  },
+  {
+   "score": 209,
+   "cumulative": 349311,
+   "same_count": 55
+  },
+  {
+   "score": 208,
+   "cumulative": 349364,
+   "same_count": 53
+  },
+  {
+   "score": 207,
+   "cumulative": 349418,
+   "same_count": 54
+  },
+  {
+   "score": 206,
+   "cumulative": 349470,
+   "same_count": 52
+  },
+  {
+   "score": 205,
+   "cumulative": 349531,
+   "same_count": 61
+  },
+  {
+   "score": 204,
+   "cumulative": 349580,
+   "same_count": 49
+  },
+  {
+   "score": 203,
+   "cumulative": 349623,
+   "same_count": 43
+  },
+  {
+   "score": 202,
+   "cumulative": 349664,
+   "same_count": 41
+  },
+  {
+   "score": 201,
+   "cumulative": 349720,
+   "same_count": 56
+  },
+  {
+   "score": 200,
+   "cumulative": 349763,
+   "same_count": 43
+  },
+  {
+   "score": 199,
+   "cumulative": 349806,
+   "same_count": 43
+  },
+  {
+   "score": 198,
+   "cumulative": 349837,
+   "same_count": 31
+  },
+  {
+   "score": 197,
+   "cumulative": 349885,
+   "same_count": 48
+  },
+  {
+   "score": 196,
+   "cumulative": 349912,
+   "same_count": 27
+  },
+  {
+   "score": 195,
+   "cumulative": 349949,
+   "same_count": 37
+  },
+  {
+   "score": 194,
+   "cumulative": 349992,
+   "same_count": 43
+  },
+  {
+   "score": 193,
+   "cumulative": 350026,
+   "same_count": 34
+  },
+  {
+   "score": 192,
+   "cumulative": 350057,
+   "same_count": 31
+  },
+  {
+   "score": 191,
+   "cumulative": 350090,
+   "same_count": 33
+  },
+  {
+   "score": 190,
+   "cumulative": 350121,
+   "same_count": 31
+  },
+  {
+   "score": 189,
+   "cumulative": 350154,
+   "same_count": 33
+  },
+  {
+   "score": 188,
+   "cumulative": 350196,
+   "same_count": 42
+  },
+  {
+   "score": 187,
+   "cumulative": 350219,
+   "same_count": 23
+  },
+  {
+   "score": 186,
+   "cumulative": 350239,
+   "same_count": 20
+  },
+  {
+   "score": 185,
+   "cumulative": 350264,
+   "same_count": 25
+  },
+  {
+   "score": 184,
+   "cumulative": 350287,
+   "same_count": 23
+  },
+  {
+   "score": 183,
+   "cumulative": 350313,
+   "same_count": 26
+  },
+  {
+   "score": 182,
+   "cumulative": 350336,
+   "same_count": 23
+  },
+  {
+   "score": 181,
+   "cumulative": 350359,
+   "same_count": 23
+  },
+  {
+   "score": 180,
+   "cumulative": 350382,
+   "same_count": 23
+  },
+  {
+   "score": 179,
+   "cumulative": 350408,
+   "same_count": 26
+  },
+  {
+   "score": 178,
+   "cumulative": 350428,
+   "same_count": 20
+  },
+  {
+   "score": 177,
+   "cumulative": 350445,
+   "same_count": 17
+  },
+  {
+   "score": 176,
+   "cumulative": 350463,
+   "same_count": 18
+  },
+  {
+   "score": 175,
+   "cumulative": 350488,
+   "same_count": 25
+  },
+  {
+   "score": 174,
+   "cumulative": 350514,
+   "same_count": 26
+  },
+  {
+   "score": 173,
+   "cumulative": 350547,
+   "same_count": 33
+  },
+  {
+   "score": 172,
+   "cumulative": 350570,
+   "same_count": 23
+  },
+  {
+   "score": 171,
+   "cumulative": 350589,
+   "same_count": 19
+  },
+  {
+   "score": 170,
+   "cumulative": 350603,
+   "same_count": 14
+  },
+  {
+   "score": 169,
+   "cumulative": 350622,
+   "same_count": 19
+  },
+  {
+   "score": 168,
+   "cumulative": 350639,
+   "same_count": 17
+  },
+  {
+   "score": 167,
+   "cumulative": 350654,
+   "same_count": 15
+  },
+  {
+   "score": 166,
+   "cumulative": 350670,
+   "same_count": 16
+  },
+  {
+   "score": 165,
+   "cumulative": 350686,
+   "same_count": 16
+  },
+  {
+   "score": 164,
+   "cumulative": 350704,
+   "same_count": 18
+  },
+  {
+   "score": 163,
+   "cumulative": 350718,
+   "same_count": 14
+  },
+  {
+   "score": 162,
+   "cumulative": 350735,
+   "same_count": 17
+  },
+  {
+   "score": 161,
+   "cumulative": 350749,
+   "same_count": 14
+  },
+  {
+   "score": 160,
+   "cumulative": 350756,
+   "same_count": 7
+  },
+  {
+   "score": 159,
+   "cumulative": 350774,
+   "same_count": 18
+  },
+  {
+   "score": 158,
+   "cumulative": 350788,
+   "same_count": 14
+  },
+  {
+   "score": 157,
+   "cumulative": 350800,
+   "same_count": 12
+  },
+  {
+   "score": 156,
+   "cumulative": 350812,
+   "same_count": 12
+  },
+  {
+   "score": 155,
+   "cumulative": 350823,
+   "same_count": 11
+  },
+  {
+   "score": 154,
+   "cumulative": 350837,
+   "same_count": 14
+  },
+  {
+   "score": 153,
+   "cumulative": 350849,
+   "same_count": 12
+  },
+  {
+   "score": 152,
+   "cumulative": 350869,
+   "same_count": 20
+  },
+  {
+   "score": 151,
+   "cumulative": 350881,
+   "same_count": 12
+  },
+  {
+   "score": 150,
+   "cumulative": 350890,
+   "same_count": 9
+  },
+  {
+   "score": 149,
+   "cumulative": 350909,
+   "same_count": 19
+  },
+  {
+   "score": 148,
+   "cumulative": 350914,
+   "same_count": 5
+  },
+  {
+   "score": 147,
+   "cumulative": 350927,
+   "same_count": 13
+  },
+  {
+   "score": 146,
+   "cumulative": 350933,
+   "same_count": 6
+  },
+  {
+   "score": 145,
+   "cumulative": 350944,
+   "same_count": 11
+  },
+  {
+   "score": 144,
+   "cumulative": 350953,
+   "same_count": 9
+  },
+  {
+   "score": 143,
+   "cumulative": 350962,
+   "same_count": 9
+  },
+  {
+   "score": 142,
+   "cumulative": 350971,
+   "same_count": 9
+  },
+  {
+   "score": 141,
+   "cumulative": 350978,
+   "same_count": 7
+  },
+  {
+   "score": 140,
+   "cumulative": 350991,
+   "same_count": 13
+  }
+ ],
+ "gaps": [
+  "701及以上（701~750）为官方合并公布档（累计34人），未逐分拆分，不列入rows；701–700分无逐分数据。",
+  "rows覆盖700–140分共561行（逐分连续）；其中300–700分区间401行。任务要求300–700每1分：已全覆盖。",
+  "交叉核对：700–677分段与教育在线转载页（https://gaokao.eol.cn/he_bei/dongtai/202606/t20260625_2748920.shtml，2026-06-25发布，web_fetch成功）逐行一致（人数与累计人数均一致）。",
+  "交叉核对：660/640/620/600/590/560/540/490/460/440分累计人数与高考100（https://www.gk100.com/read_45465773.htm，web_fetch成功）一致。",
+  "微信公众号转载（mp.weixin.qq.com，biz=MjM5OTM5MTQzOA==）被验证码拦截，未能抓取。",
+  "官方原文为PDF附件（https://file.hebeea.edu.cn/upload/resources/file/2026/06/24/27144.pdf，链接自 https://www.hebeea.edu.cn/c/2026-06-24/493215.html，2026-06-24发布，索引页 web_fetch 成功），web_fetch 不支持 application/pdf 未能直接解析；行数据取自赶考生转载页（web_fetch 成功），并通过位次区间连续性校验（每行累计=上一行累计+同分人数）及下列交叉核对。"
+ ]
+}

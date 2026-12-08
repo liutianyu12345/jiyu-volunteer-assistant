@@ -1,0 +1,107 @@
+/* 外围业务面板局部样式（蓝白色板）：配合 shell.css 共用原语使用。
+   画布/卡片/边线/主色/选中/正文/次要均走 shell.css 变量（--shell-*）；
+   强调金（数量提示）与窗体边线用带蓝白回退值的变量；语义色（红/橙/黄/绿）保留且带文字。
+   仅作用于面板局部类；不覆盖全局 button / input / textarea / 字体。
+   注意：本文件可能先于 style.css / shell.css 注入，覆盖共用原语时须提高选择器特异性。 */
+
+/* ---------- 通用：网格间距与卡片相邻 margin 去重 ---------- */
+.panel-view > .shell-card + .shell-card,
+.task-tab > .shell-card + .shell-card,
+.model-form > .shell-card + .shell-card { margin-top: 0; }
+.panel-view .shell-group-title { margin: 6px 0 0; }
+.panel-view .shell-group-title:first-child { margin-top: 0; }
+.panel-sub-title { font-size: 13px; font-weight: 650; color: var(--shell-text); margin: 12px 0 6px; }
+.panel-sub-title:first-child { margin-top: 0; }
+
+/* ---------- 档案面板 ---------- */
+.panel-header.profile-head { margin-bottom: 2px; }
+.profile-view .fact-field.shell-field { font-size: 13px; }
+.profile-view .upload-line { margin-top: 10px; }
+.profile-busy { font-size: 12px; color: var(--shell-muted); }
+
+/* ---------- 窗体边线（蓝白 #B8CDE5，优先取 shell 变量） ---------- */
+.panel-view .shell-field input, .panel-view .shell-field select,
+.panel-view .shell-toolbar input[type="search"], .panel-view .shell-toolbar select,
+.generate-form .shell-field input, .generate-form .shell-field select { border-color: var(--shell-field-border, #B8CDE5); }
+
+/* ---------- 候选面板 ---------- */
+.candidate-toolbar { margin-bottom: 4px; }
+.candidate-toolbar input[type="search"] { flex: 1; min-width: 150px; max-width: 320px; }
+.candidate-toolbar select { max-width: 170px; }
+/* 数量提示：强调金底 + 深字（#F5B53A / 正文色） */
+.candidate-toolbar .shell-result-count {
+  background: var(--shell-gold, #F5B53A); color: var(--shell-text);
+  font-weight: 650; padding: 2px 8px; border-radius: 6px;
+}
+.candidate-results { display: grid; gap: 10px; align-content: start; }
+.candidate-details { margin-top: 4px; }
+.candidate-details .candidate-meta { margin: 4px 0; }
+.candidate-sources { margin-top: 6px; }
+
+/* ---------- 方案长表 ---------- */
+.shell-table-wrap.plan-table-wrap { max-height: 560px; container-type: inline-size; container-name: plantable; }
+.shell-table.long-table tbody tr.locked { background: var(--shell-selected); }
+/* 外部跳转聚焦行：选中蓝底、不显示焦点环（focusVisible:false） */
+.shell-table.long-table tbody tr:focus { background: var(--shell-selected); outline: none; }
+.plan-current-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0 0 8px; font-size: 13px; color: var(--shell-text); }
+/* 代号等宽（字体来自全局 code 规则）、表格数字对齐，字符串渲染保留前导零 */
+.plan-table-wrap code { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-table-wrap .name-cell { white-space: normal; min-width: 180px; }
+.plan-table-wrap .name-cell span { display: block; font-size: 12px; }
+.plan-table-wrap .name-cell .merged-codes { display: none; }
+.plan-table-wrap .reason-cell { white-space: normal; max-width: 260px; overflow: hidden; text-overflow: ellipsis; color: var(--shell-muted); font-size: 12px; }
+.plan-names-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.plan-toolbar .segment-jump { display: flex; flex-wrap: wrap; gap: 4px; }
+.plan-toolbar .segment-jump button { padding: 2px 7px; font-size: 12px; }
+
+/* 窄容器（<=700px）：院校/专业代号两列并入名称列，行 id 与原始序号不变 */
+@container plantable (max-width: 700px) {
+  .long-table .col-college-code, .long-table .col-major-code { display: none; }
+  .plan-table-wrap .name-cell .merged-codes { display: block; color: var(--shell-muted); }
+  .plan-table-wrap .name-cell { min-width: 150px; }
+}
+
+/* ---------- 审核面板 ---------- */
+.review-topline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.review-topline .review-stats { margin: 0; }
+.review-stale { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.review-stale > span { flex: 1; min-width: 220px; }
+.review-view .shell-card-header h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- 快照面板 ---------- */
+.snapshot-ok { color: #2f6b34; font-size: 13px; font-weight: 650; display: flex; gap: 6px; align-items: center; margin: 6px 0 0; }
+.snapshot-feedback-error { margin: 6px 0 0; }
+.snapshot-topline { row-gap: 6px; }
+.coverage-counts { font-size: 12px; color: var(--shell-muted); }
+.coverage-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.gaps-details { margin-top: 8px; }
+.snapshot-sources { margin-top: 4px; }
+
+/* ---------- 表单区内联反馈（档案等）：成功绿行为语义色，失败走 .shell-retry ---------- */
+.panel-inline-ok { color: #2f6b34; font-size: 13px; font-weight: 650; margin: 6px 0 0; }
+.panel-inline-feedback { margin: 6px 0 0; flex-basis: 100%; }
+
+/* ---------- 模型设置 ---------- */
+.model-test-ok { color: #2f6b34; font-size: 13px; font-weight: 650; display: flex; gap: 6px; align-items: center; margin: 6px 0 0; }
+.model-form .key-status { margin: 6px 0; }
+.model-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- 浏览器工作台 ---------- */
+.binding-info.workbench-info { margin: 0 0 8px; }
+.feed-status {
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px;
+  background: #fdf0e3; border: 1px solid #f3dcc0; color: #9a5b1f; font-size: 13px; font-weight: 650;
+}
+.shell-table.readback-table tbody tr.mismatch,
+.shell-table.readback-table tbody tr.mismatch:hover { background: #fdecea; }
+.shell-table-wrap.readback-wrap { max-height: 320px; }
+.receipt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.receipt-head h4 { font-size: 15px; }
+.yuanmeng-note { margin-top: 6px; }
+
+/* ---------- 窄窗：表格在容器内横向滚动，页面不横向滚动 ---------- */
+@media (max-width: 640px) {
+  .candidate-toolbar input[type="search"] { max-width: none; }
+  .candidate-toolbar select { max-width: none; flex: 1; }
+  .shell-table-wrap.plan-table-wrap { max-height: 480px; }
+}

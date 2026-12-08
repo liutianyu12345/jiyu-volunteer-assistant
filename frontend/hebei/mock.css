@@ -1,0 +1,125 @@
+/* 河北内置模拟站：96 行长表，紧凑行高、可滚动。风格参考旧 mock.css，独立维护。 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #edf2f5;
+  color: #192b3c;
+  font: 15px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+main {
+  max-width: 1040px;
+  margin: auto;
+  padding: 24px 28px;
+  background: #fff;
+  border: 1px solid #d5e0e9;
+  border-radius: 10px;
+}
+header { padding-bottom: 12px; border-bottom: 1px solid #d5e0e9; }
+.tag {
+  display: inline-block;
+  color: #7a4a12;
+  background: #fdf3e3;
+  border: 1px solid #ecd3ab;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-weight: 650;
+  font-size: 13px;
+}
+h1 { margin: 6px 0; font-size: 24px; }
+p { margin: 6px 0; color: #496378; }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0 10px;
+}
+#row-search {
+  flex: 1 1 240px;
+  min-height: 36px;
+  border: 1px solid #9baebd;
+  border-radius: 5px;
+  padding: 6px 10px;
+  font: inherit;
+}
+.jumps { display: flex; gap: 6px; flex-wrap: wrap; }
+.jump {
+  background: #eef3f7;
+  color: #224c70;
+  border: 1px solid #c3d2de;
+  border-radius: 5px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.jump:hover { background: #dfe9f1; }
+
+.rows-wrap {
+  max-height: 62vh;
+  overflow-y: auto;
+  border: 1px solid #d5e0e9;
+  border-radius: 6px;
+  margin: 8px 0 14px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 44px 96px 84px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border-bottom: 1px solid #eef2f5;
+}
+.row:last-child { border-bottom: 0; }
+.row.labels {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f4f7fa;
+  color: #496378;
+  font-weight: 650;
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.row-number { color: #6a7f91; font-variant-numeric: tabular-nums; text-align: right; }
+.row input {
+  width: 100%;
+  min-height: 30px;
+  border: 1px solid #9baebd;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  background: #fff;
+}
+.row input:focus { outline: 2px solid #7fa8c9; outline-offset: 0; }
+.row-name { font-size: 13.5px; overflow-wrap: anywhere; }
+.row-feedback { font-size: 12.5px; color: #982d24; }
+.row.invalid input { border-color: #c4574d; background: #fdf1f0; }
+.row.located { background: #fff7e0; }
+.row input:disabled { background: #f2f5f8; color: #4c6172; }
+
+button { font: inherit; border-radius: 5px; }
+#submit-choices {
+  background: #224c70;
+  border: 0;
+  color: #fff;
+  padding: 9px 18px;
+  cursor: pointer;
+}
+#submit-choices:disabled { opacity: .64; cursor: default; }
+#form-result { margin-top: 12px; min-height: 22px; }
+#form-result[data-status="success"] { color: #215f42; }
+#form-result[data-status="error"] { color: #982d24; }
+#receipt-number { letter-spacing: 1px; }
+
+@media (max-width: 720px) {
+  body { padding: 10px; }
+  main { padding: 14px; }
+  .row { grid-template-columns: 32px 72px 62px minmax(0, 1fr); gap: 6px; }
+  .row-feedback { grid-column: 3 / 5; }
+  .row.labels span:last-child { display: none; }
+}

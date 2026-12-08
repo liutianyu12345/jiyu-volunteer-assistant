@@ -1,27 +1,20 @@
 import asyncio
 import hashlib
-import json
 import os
-import re
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
 
-from backend.agent.browser import AdmissionBrowser
-from backend.agent.catalog import public_catalog, validate_choices
-from backend.agent.conversation import record_scores
-from backend.agent.graph import build_admissions_graph
-from backend.agent.jiangsu import JiangsuCatalog, RecommendationQuery, ResearchProfile
-from backend.agent.ocr import MAX_UPLOAD_BYTES, read_scorecard
-from backend.agent.state import MAX_CHOICES, Choice, Draft, ScoreFact, WorkflowError
-from backend.agent.store import DraftStore
+from backend.agent.hebei.api import build_hebei_router, build_mock_router
+from backend.agent.hebei.data import HebeiCatalog
+from backend.agent.hebei.models import WorkflowError
+from backend.agent.hebei.settings import SettingsService
+from backend.agent.hebei.store import HebeiStore
 from backend.mcp_server.browser_mcp_server import reset_browser
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,12 +22,14 @@ load_dotenv(ROOT / ".env")
 FRONTEND = ROOT / "frontend"
 DESKTOP_UI = FRONTEND / "pilotdeck" / "dist"
 DESKTOP_ASSETS = DESKTOP_UI / "pilotdeck-assets"
+HEBEI_MOCK = FRONTEND / "hebei"
 PROJECT_ID = hashlib.sha256(os.path.normcase(str(ROOT)).encode()).hexdigest()
 APP_PORT = int(os.getenv("APP_PORT", "8000"))
-store = DraftStore(os.getenv("ADMISSIONS_DB_PATH", "admissions.sqlite"))
-jiangsu = JiangsuCatalog(store)
-graph = build_admissions_graph(store, AdmissionBrowser(f"http://127.0.0.1:{APP_PORT}"))
-DRAFT_ID = re.compile(r"[A-Za-z0-9_-]{32}")
+ORIGIN = f"http://127.0.0.1:{APP_PORT}"
+
+store = HebeiStore(os.getenv("ADMISSIONS_DB_PATH", "admissions.sqlite"))
+catalog = HebeiCatalog(store)
+settings_service = SettingsService(store)
 
 
 def proactor_loop_factory(use_subprocess: bool = False):
@@ -43,46 +38,37 @@ def proactor_loop_factory(use_subprocess: bool = False):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from backend.agent.hebei.browser import TaskService
+    from backend.agent.hebei import export as _export_warmup  # 预热导出依赖，避免首次请求阻塞
     store.setup()
-    jiangsu.setup()
-    store.recover_interrupted_submissions()
+    catalog.setup()
+    task_service = TaskService(store, catalog, ORIGIN)
+    task_service.recover()
+    app.include_router(build_hebei_router(store, catalog, settings_service, task_service))
+    app.include_router(build_mock_router(store, task_service))
+    app.state.task_service = task_service
+
+    async def periodic_snapshot_check():
+        # 考季内默认每 4 小时检查已配置来源（当前为本地快照文件；远端来源待配置）。
+        while True:
+            await asyncio.sleep(4 * 3600)
+            try:
+                catalog.refresh()
+            except Exception:
+                pass  # 网络/文件异常时继续查看已验证快照
+
+    checker = asyncio.create_task(periodic_snapshot_check())
     try:
         yield
     finally:
+        checker.cancel()
         await reset_browser()
 
 
-app = FastAPI(title="高考志愿填报助手", lifespan=lifespan)
+app = FastAPI(title="河北高考志愿助手", lifespan=lifespan)
 app.mount("/assets", StaticFiles(directory=FRONTEND), name="assets")
 app.mount("/pilotdeck-assets", StaticFiles(directory=DESKTOP_ASSETS, check_dir=False), name="pilotdeck-assets")
-
-
-class Version(BaseModel):
-    revision: int = Field(ge=0)
-
-
-class DraftChoices(Version):
-    choices: list[Choice] = Field(max_length=MAX_CHOICES)
-
-
-class Approval(Version):
-    review_id: str = Field(min_length=1, max_length=32)
-
-
-class CandidateScores(BaseModel):
-    score: int | None = Field(default=None, ge=0, le=900)
-    rank: int | None = Field(default=None, ge=1, le=9_999_999)
-
-
-class ChatMessage(BaseModel):
-    message: str = Field(min_length=1, max_length=1600)
-    topic: Literal["jiangsu"] | None = None
-    official_profile: ResearchProfile | None = None
-
-
-class MockSubmission(BaseModel):
-    approval: str = Field(max_length=100)
-    choices: list[Choice] = Field(max_length=MAX_CHOICES)
+app.mount("/hebei-assets", StaticFiles(directory=HEBEI_MOCK, check_dir=False), name="hebei-assets")
 
 
 @app.exception_handler(WorkflowError)
@@ -90,18 +76,22 @@ async def workflow_error(request: Request, error: WorkflowError):
     return JSONResponse({"detail": str(error)}, status_code=error.status_code)
 
 
-def require_revision(draft: Draft, revision: int) -> None:
-    if draft.revision != revision:
-        raise WorkflowError("当前草稿已更新，请刷新后再操作。")
+def desktop_ready() -> bool:
+    return (DESKTOP_UI / "index.html").is_file() and DESKTOP_ASSETS.is_dir()
 
 
 @app.get("/", include_in_schema=False)
 async def home():
-    return FileResponse(FRONTEND / "index.html")
-
-
-def desktop_ready() -> bool:
-    return (DESKTOP_UI / "index.html").is_file() and DESKTOP_ASSETS.is_dir()
+    if desktop_ready():
+        return FileResponse(DESKTOP_UI / "index.html", headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(
+        "<!doctype html><html lang='zh-CN'><meta charset='utf-8'>"
+        "<title>河北高考志愿助手</title>"
+        "<body style='font:16px/1.8 \"Microsoft YaHei\",sans-serif;padding:8vh 9vw'>"
+        "<h1>河北高考志愿助手</h1><p>桌面前端尚未构建。请在项目根目录运行 "
+        "<code>pnpm build:desktop</code> 后刷新，或使用 Electron 桌面版。</p></body></html>",
+        status_code=503,
+    )
 
 
 @app.get("/api/desktop/health", include_in_schema=False)
@@ -125,162 +115,13 @@ async def desktop_ui():
     })
 
 
-@app.get("/mock/{draft_id}", include_in_schema=False)
-async def mock_site(draft_id: str):
-    if not DRAFT_ID.fullmatch(draft_id):
-        raise WorkflowError("找不到这份志愿草稿。", 404)
-    store.get(draft_id)
-    return FileResponse(FRONTEND / "mock.html")
-
-
-@app.get("/api/catalog")
-async def catalog():
-    return public_catalog()
-
-
-@app.get("/api/jiangsu/catalog")
-async def jiangsu_catalog():
-    return jiangsu.info
-
-
-@app.post("/api/jiangsu/recommendations")
-async def jiangsu_recommendations(query: RecommendationQuery):
-    return jiangsu.recommend(query)
-
-
-@app.post("/api/drafts", status_code=201)
-async def create_draft():
-    return store.create()
-
-
-@app.get("/api/drafts/{draft_id}")
-async def get_draft(draft_id: str):
-    return store.get(draft_id)
-
-
-@app.put("/api/drafts/{draft_id}/choices")
-async def set_choices(draft_id: str, data: DraftChoices):
-    validate_choices(data.choices, require_choice=False)
-
-    def apply(draft: Draft) -> None:
-        require_revision(draft, data.revision)
-        if data.choices != draft.choices:
-            draft.choices = data.choices
-            draft.invalidate_review()
-
-    return store.edit(draft_id, apply)
-
-
-@app.put("/api/drafts/{draft_id}/scores")
-async def set_scores(draft_id: str, data: CandidateScores):
-    def apply(draft: Draft) -> None:
-        for field, value in data.model_dump(exclude_unset=True).items():
-            existing = getattr(draft, field)
-            source = existing.source if existing and existing.value == value else "manual"
-            setattr(draft, field, None if value is None else ScoreFact(
-                value=value, source=source, confirmed=True,
-            ))
-
-    return store.edit(draft_id, apply)
-
-
-@app.post("/api/drafts/{draft_id}/scorecard")
-async def scorecard(draft_id: str, request: Request):
-    store.get(draft_id).ensure_editable()
-    content_type = request.headers.get("Content-Type", "").split(";", 1)[0]
-    if content_type not in {"image/jpeg", "image/png", "image/webp", "application/octet-stream", ""}:
-        raise WorkflowError("请选择 JPEG、PNG 或 WebP 成绩单照片。", 415)
-    data = bytearray()
-    async for chunk in request.stream():
-        if len(data) + len(chunk) > MAX_UPLOAD_BYTES:
-            raise WorkflowError("成绩单照片不能超过 8 MB。", 413)
-        data.extend(chunk)
-    if not data:
-        raise WorkflowError("请选择成绩单照片。", 422)
-    values = await asyncio.to_thread(read_scorecard, bytes(data))
-    notes = []
-
-    def apply(draft: Draft) -> None:
-        notes.extend(record_scores(draft, values, "photo"))
-
-    draft = store.edit(draft_id, apply)
-    missing = [label for key, label in (("score", "总分"), ("rank", "位次")) if len(values.get(key, ())) != 1]
-    if missing:
-        notes.append("请手动补充或确认" + "、".join(missing) + "。")
-    return {"draft": draft, "reply": "\n".join(notes) or "照片数据与已确认的成绩一致。"}
-
-
-@app.post("/api/drafts/{draft_id}/chat")
-async def chat(draft_id: str, data: ChatMessage):
-    message = data.message.strip()
-    if not message:
-        raise WorkflowError("请输入想补充的内容。", 422)
-    draft = store.get(draft_id)
-    if data.topic == "jiangsu" or re.search(r"江苏.*(?:推荐|查|筛|数据|本科|志愿|位次|选科)|(?:查|推荐|筛).*江苏|官方数据", message):
-        profile = data.official_profile or ResearchProfile()
-        reply, quick_replies = profile.advance(message)
-        return {
-            "draft": draft, "suggestions": [], "reply": reply,
-            "quick_replies": quick_replies, "jiangsu": profile,
-        }
-    draft.ensure_editable()
-    result = await graph.ainvoke({"action": "chat", "draft": draft, "message": message})
-    return {"draft": result["draft"], "reply": result["reply"], "suggestions": result["suggestions"]}
-
-
-@app.post("/api/drafts/{draft_id}/preview")
-async def preview(draft_id: str, data: Version):
-    draft = store.get(draft_id)
-    draft.ensure_editable()
-    require_revision(draft, data.revision)
-    result = await graph.ainvoke({"action": "preview", "draft": draft})
-    return {"draft": result["draft"], "screenshot": result.get("screenshot")}
-
-
-@app.post("/api/drafts/{draft_id}/approve")
-async def approve(draft_id: str, data: Approval):
-    draft, token = store.claim(draft_id, data.revision, data.review_id)
-    if token is None:
-        return draft
-    try:
-        result = await graph.ainvoke({"action": "submit", "draft": draft, "approval_token": token})
-        return result["draft"]
-    finally:
-        # Also release a claim if execution was canceled before the graph entered its submit node.
-        store.release(draft_id, token, invalidate=True)
-
-
-@app.post("/api/mock/{draft_id}/submit")
-async def mock_submit(draft_id: str, data: MockSubmission):
-    validate_choices(data.choices)
-    return store.accept(draft_id, data.approval, data.choices)
-
-
-@app.get("/api/mock/{draft_id}/receipt")
-async def mock_receipt(draft_id: str):
-    return store.get(draft_id).receipt
-
-
-@app.get("/api/drafts/{draft_id}/events")
-async def events(draft_id: str, request: Request):
-    store.get(draft_id)
-    try:
-        last_id = int(request.headers.get("Last-Event-ID", "0"))
-    except ValueError:
-        last_id = 0
-
-    async def stream():
-        cursor = max(last_id, 0)
-        while not await request.is_disconnected():
-            for event_id, message in store.events_after(draft_id, cursor):
-                cursor = event_id
-                yield f"id: {event_id}\ndata: {json.dumps(message, ensure_ascii=False)}\n\n"
-            yield ": keep-alive\n\n"
-            await asyncio.sleep(0.75)
-
-    return StreamingResponse(stream(), media_type="text/event-stream", headers={
-        "Cache-Control": "no-cache", "X-Accel-Buffering": "no",
-    })
+@app.get("/hebei-mock/{task_id}", include_in_schema=False)
+async def hebei_mock_site(task_id: str):
+    store.get_task(task_id)
+    page = HEBEI_MOCK / "mock.html"
+    if not page.is_file():
+        raise WorkflowError("河北模拟站页面尚未就绪。", 503)
+    return FileResponse(page)
 
 
 if __name__ == "__main__":
