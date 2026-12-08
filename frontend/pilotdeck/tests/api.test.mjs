@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   RequestError, createClient, diffCounts, confirmationNeeded, needsOverwrite,
   chatBody, authorizeBody, taskEventsUrl, exportDownloadUrl, mockPageUrl,
+  providerBody, catalogModels, memoryList, providerTestResults,
 } from "../src/api.js";
 
 // 记录请求并返回预设响应的 mock fetcher。
@@ -180,4 +181,168 @@ test("连接失败抛出 status 0 的 RequestError", async () => {
     assert.equal(error.status, 0);
     return true;
   });
+});
+
+// ---------- 多服务商模型连接 ----------
+
+test("chat 请求体携带 model_id（local 或 provider/model）", async () => {
+  const { calls, fetcher } = recorder([
+    { body: { reply: "ok", memory_trace: { used_memory_ids: ["m1"], response_source: "model" } } },
+    { body: { reply: "ok" } },
+  ]);
+  const client = createClient(fetcher);
+  const result = await client.chat("p1", "plan1", "你好", { batch: "本科批", round: "集中填报" }, "deepseek/deepseek-chat");
+  assert.equal(calls[0].url, "/api/hebei/chat");
+  const body = JSON.parse(calls[0].options.body);
+  assert.equal(body.model_id, "deepseek/deepseek-chat");
+  assert.equal(body.batch, "本科批");
+  assert.deepEqual(result.memory_trace, { used_memory_ids: ["m1"], response_source: "model" });
+  await client.chat("p1", null, "你好", null, "local");
+  assert.equal(JSON.parse(calls[1].options.body).model_id, "local");
+  // 未指定模型时不携带 model_id（兼容旧请求体）。
+  assert.deepEqual(chatBody("p1", null, "hi"), { profile_id: "p1", plan_id: null, message: "hi" });
+  assert.equal(chatBody("p1", null, "hi", null, "local").model_id, "local");
+});
+
+test("providers CRUD 与 discover/test 请求形状", async () => {
+  const { calls, fetcher } = recorder([
+    { body: { providers: [], templates: [], setup_required: true } },
+    { body: { provider: { id: "deepseek", name: "DeepSeek" } } },
+    { body: { provider: { id: "deepseek", enabled: false } } },
+    { body: { models: [{ id: "deepseek-chat", name: "DeepSeek Chat", context_window: 65536 }] } },
+    { body: { results: [{ model_id: "deepseek-chat", ok: true, error: null, elapsed_ms: 120 }] } },
+    { body: { deleted: true } },
+  ]);
+  const client = createClient(fetcher);
+  await client.providers();
+  assert.equal(calls[0].url, "/api/hebei/providers");
+  const input = {
+    name: "DeepSeek", template: "deepseek", protocol: "openai", base_url: "https://api.deepseek.com/v1",
+    api_key: "sk-x", models: [{ id: "deepseek-chat", name: "DeepSeek Chat", context_window: 65536 }], enabled: true,
+  };
+  await client.createProvider(input);
+  assert.equal(calls[1].url, "/api/hebei/providers");
+  assert.equal(calls[1].options.method, "POST");
+  assert.deepEqual(JSON.parse(calls[1].options.body), providerBody(input));
+  await client.updateProvider("deepseek", { ...input, api_key: null, enabled: false });
+  assert.equal(calls[2].url, "/api/hebei/providers/deepseek");
+  assert.equal(calls[2].options.method, "PUT");
+  assert.equal(JSON.parse(calls[2].options.body).api_key, null); // null=复用已存密钥
+  assert.equal(JSON.parse(calls[2].options.body).enabled, false);
+  await client.discoverModels("deepseek");
+  assert.equal(calls[3].url, "/api/hebei/providers/deepseek/discover");
+  assert.equal(calls[3].options.method, "POST");
+  await client.testModels("deepseek", ["deepseek-chat"]);
+  assert.equal(calls[4].url, "/api/hebei/providers/deepseek/test");
+  assert.deepEqual(JSON.parse(calls[4].options.body), { model_ids: ["deepseek-chat"] });
+  await client.deleteProvider("deepseek");
+  assert.equal(calls[5].url, "/api/hebei/providers/deepseek");
+  assert.equal(calls[5].options.method, "DELETE");
+});
+
+test("models catalog 端点与归一化（local 恒置顶）", async () => {
+  const { calls, fetcher } = recorder([{ body: { models: [
+    { id: "deepseek/deepseek-chat", name: "DeepSeek Chat", provider_id: "deepseek", provider_name: "DeepSeek" },
+    { id: "local", name: "本地规则", provider_id: null },
+  ] } }]);
+  const client = createClient(fetcher);
+  const items = catalogModels(await client.models());
+  assert.equal(calls[0].url, "/api/hebei/models");
+  assert.equal(items[0].value, "local");
+  assert.deepEqual(items[1], { value: "deepseek/deepseek-chat", label: "DeepSeek Chat", provider: "DeepSeek", local: false });
+  // catalog 缺失/失败时兜底本地规则。
+  assert.deepEqual(catalogModels(null), [{ value: "local", label: "本地规则", provider: "本地规则", local: true }]);
+});
+
+test("逐模型测活结果归一化保留部分成功与耗时", () => {
+  const results = providerTestResults({ results: [
+    { model_id: "a", ok: true, error: null, elapsed_ms: 120, duration_ms: 120 },
+    { model_id: "b", ok: false, error: "401 Unauthorized", duration_ms: 80 },
+  ] });
+  assert.deepEqual(results, [
+    { model_id: "a", ok: true, error: "", elapsed_ms: 120 },
+    { model_id: "b", ok: false, error: "401 Unauthorized", elapsed_ms: 80 },
+  ]);
+  assert.deepEqual(providerTestResults(null), []);
+});
+
+// ---------- 记忆 ----------
+
+test("memories CRUD、确认/拒绝、审计与设置请求形状", async () => {
+  const { calls, fetcher } = recorder([
+    { body: { memories: [], pending_count: 0 } },
+    { body: { memory: { id: "m1" } } },
+    { body: { memory: { id: "m1", protected: true } } },
+    { body: { memory: { id: "m1", status: "active" } } },
+    { body: { memory: { id: "m2", status: "deleted" } } },
+    { body: { events: [{ id: "e1", event: "created", actor: "用户", reason: null, created_at: "2026-12-08T10:00:00Z" }] } },
+    { body: { deleted: true } },
+    { body: { memory_learning_enabled: true } },
+    { body: { memory_learning_enabled: false } },
+  ]);
+  const client = createClient(fetcher);
+  await client.memories("p1");
+  assert.equal(calls[0].url, "/api/hebei/memories?profile_id=p1");
+  const input = {
+    profile_id: "p1", kind: "fact", memory_key: "fact.score", label: "总分",
+    value: { value: 600, source: "考生确认", confirmed: true },
+    protected: false, source: "考生确认", confirmed: true,
+  };
+  await client.createMemory(input);
+  assert.equal(calls[1].url, "/api/hebei/memories");
+  assert.equal(calls[1].options.method, "POST");
+  assert.deepEqual(JSON.parse(calls[1].options.body), input);
+  await client.updateMemory("m1", { label: "总分", value: { value: 610 }, protected: true });
+  assert.equal(calls[2].url, "/api/hebei/memories/m1");
+  assert.equal(calls[2].options.method, "PUT");
+  assert.deepEqual(JSON.parse(calls[2].options.body), { label: "总分", value: { value: 610 }, protected: true });
+  await client.confirmMemory("m1", "confirm");
+  assert.equal(calls[3].url, "/api/hebei/memories/m1/confirm");
+  assert.deepEqual(JSON.parse(calls[3].options.body), { action: "confirm" });
+  await client.confirmMemory("m2", "reject");
+  assert.equal(calls[4].url, "/api/hebei/memories/m2/confirm");
+  assert.deepEqual(JSON.parse(calls[4].options.body), { action: "reject" });
+  const audit = await client.memoryAudit("m1");
+  assert.equal(calls[5].url, "/api/hebei/memories/m1/audit");
+  assert.equal(audit.events[0].event, "created");
+  await client.deleteMemory("m1");
+  assert.equal(calls[6].url, "/api/hebei/memories/m1");
+  assert.equal(calls[6].options.method, "DELETE");
+  await client.memorySettings();
+  assert.equal(calls[7].url, "/api/hebei/memories/settings");
+  await client.saveMemorySettings({ memory_learning_enabled: false });
+  assert.equal(calls[8].url, "/api/hebei/memories/settings");
+  assert.equal(calls[8].options.method, "PUT");
+  assert.deepEqual(JSON.parse(calls[8].options.body), { memory_learning_enabled: false });
+});
+
+test("记忆列表归一化：value_json 解析与分组兜底", () => {
+  const flat = memoryList({ memories: [
+    { id: "m1", value_json: "{\"value\":600}" },
+    { id: "m2", value: ["计算机", "医学"] },
+  ] });
+  assert.deepEqual(flat[0].value, { value: 600 });
+  assert.deepEqual(flat[1].value, ["计算机", "医学"]);
+  const grouped = memoryList({ groups: { fact: [{ id: "m3", value: 1 }], pending: [{ id: "m4", value: 2 }] } });
+  assert.deepEqual(grouped.map(item => item.id), ["m3", "m4"]);
+  assert.deepEqual(memoryList(null), []);
+});
+
+test("记忆同槽冲突 409 携 needs_confirmation 预览（确认后取代）", async () => {
+  const { calls, fetcher } = recorder([
+    { status: 409, body: { detail: "该槽已有活跃记忆", needs_confirmation: true, summary: "取代 总分 600 → 610", existing_memory_id: "m0" } },
+    { body: { memory: { id: "m9", status: "active" } } },
+  ]);
+  const client = createClient(fetcher);
+  const input = { profile_id: "p1", kind: "fact", memory_key: "fact.score", label: "总分", value: 610 };
+  await assert.rejects(() => client.createMemory(input), error => {
+    assert.ok(error instanceof RequestError);
+    assert.equal(error.status, 409);
+    assert.equal(error.payload.needs_confirmation, true);
+    assert.equal(error.payload.existing_memory_id, "m0");
+    return true;
+  });
+  // 前端二次确认后携 confirm:true 重试，走取代链。
+  await client.createMemory({ ...input, confirm: true });
+  assert.equal(JSON.parse(calls[1].options.body).confirm, true);
 });

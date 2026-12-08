@@ -90,3 +90,7 @@ _tmp_*
 
 backend/data/hebei_research/**/raw/
 
+
+# ===== 参照项目源码（本地分析用） =====
+_slothy_ref/
+

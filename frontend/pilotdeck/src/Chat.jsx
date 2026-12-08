@@ -6,12 +6,13 @@ import { StreamingScrollViewport } from "./upstream/view/StreamingScrollViewport
 import {
   ChangePreviewCard, ExportPreviewCard, TaskReadyCard, CandidatesMiniCard, ReviewMiniCard,
 } from "./Cards.jsx";
+import { ModelPicker } from "./ModelPicker.jsx";
 
 // 胶囊输入条（目标形态）：左 + 菜单（上传成绩单/候选查询），中部自动增高输入框，
-// 右侧批次/轮次与模型两个紧凑下拉 + 圆形发送按钮。浅色主题。
+// 右侧批次/轮次下拉 + ModelPicker 模型选择器 + 圆形发送按钮。浅色主题。
 export function Composer({
   text, setText, onSend, onFile, onCandidates, canUpload, busy, disabled,
-  context, onContext, rules, model, onModelChange, onOpenSettings,
+  context, onContext, rules, models, modelId, onModelIdChange, onOpenSettings,
 }) {
   const picker = useRef(null);
   const area = useRef(null);
@@ -33,9 +34,6 @@ export function Composer({
     本科批: { rounds: ["集中填报", "征集1", "征集2"] },
     专科批: { rounds: ["集中填报", "征集1", "征集2", "征集3"] },
   };
-  const modelReady = Boolean(model?.has_key && model?.base_url && model?.model);
-  const modelValue = model?.enabled && modelReady ? "model" : "local";
-
   return <form className="composer-pill" onSubmit={send}>
     <div className="pill-left">
       <button type="button" className="pill-icon" aria-label="附加操作" aria-haspopup="menu"
@@ -77,15 +75,8 @@ export function Composer({
           info.rounds.map(round =>
             <option key={batch + round} value={batch + "|" + round}>{batch}·{round}</option>))}
       </select>
-      <select className="pill-select" aria-label="模型" disabled={disabled} value={modelValue}
-        onChange={event => {
-          if (event.target.value === "configure") onOpenSettings();
-          else onModelChange(event.target.value === "model");
-        }}>
-        <option value="local">本地规则</option>
-        {modelReady && <option value="model">{model.model}</option>}
-        <option value="configure">配置模型…</option>
-      </select>
+      <ModelPicker models={models} value={modelId} onChange={onModelIdChange}
+        disabled={disabled || busy} onOpenSettings={onOpenSettings} />
       <button className="pill-send" type="submit" aria-label="发送"
         disabled={disabled || busy || !text.trim()}>
         <ArrowUp size={18} aria-hidden="true" />
@@ -171,6 +162,13 @@ function MessageRow({ turn, handlers, busy }) {
     <div className="message-content">
       <p className="sr-only">{turn.role === "assistant" ? "河北志愿助手" : "你"}</p>
       {turn.text && <p className="message-text">{turn.text}</p>}
+      {turn.role === "assistant" && (turn.memoryTrace?.used_memory_ids?.length || 0) > 0 &&
+        <p className="mem-trace-line">
+          <span className="badge mem-trace"
+            title={"回复来源：" + (turn.memoryTrace.response_source || "模型")}>
+            引用记忆 {turn.memoryTrace.used_memory_ids.length}
+          </span>
+        </p>}
       <TurnCards turn={turn} handlers={handlers} busy={busy} />
       {turn.text && <div className="message-actions">
         <button className="icon-button" type="button" aria-label={copied ? "已复制消息" : "复制消息"}

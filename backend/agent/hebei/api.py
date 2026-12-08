@@ -12,14 +12,16 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from backend.agent.hebei import conversation, recommend, review as review_mod
+from backend.agent.hebei import conversation, learning, recommend, review as review_mod
 from backend.agent.hebei.data import HebeiCatalog
+from backend.agent.hebei.memories import MemoryCreate, MemoryService, MemoryUpdate
 from backend.agent.hebei.models import (
     Constraint, Fact, Plan, Preferences, Profile, WorkflowError,
 )
 from backend.agent.hebei.planops import (
     ChangeAction, apply_changes, diff_items, needs_confirmation, restore_version,
 )
+from backend.agent.hebei.providers import ProviderInput, ProviderService
 from backend.agent.hebei.rules import MAX_CHOICES, public_rules
 from backend.agent.hebei.settings import SettingsService
 from backend.agent.hebei.store import HebeiStore
@@ -127,6 +129,22 @@ class ChatMessage(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     batch: Literal["本科批", "专科批"] | None = None
     round: str | None = Field(default=None, max_length=20)
+    model_id: str = Field(
+        default="local", max_length=180,
+        pattern=r"^(local|[a-z][a-z0-9-]{0,47}/[^\s/]{1,128})$",
+    )
+
+
+class ProviderTest(BaseModel):
+    model_ids: list[str] = Field(default_factory=list, max_length=200)
+
+
+class MemorySettingsUpdate(BaseModel):
+    memory_learning_enabled: bool = True
+
+
+class MemoryConfirm(BaseModel):
+    action: Literal["confirm", "reject"] = "confirm"
 
 
 class ImportPublish(BaseModel):
@@ -153,6 +171,8 @@ def _apply_fact(patch: dict, key: str, profile: Profile) -> None:
 def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
                        settings_service: SettingsService, task_service) -> APIRouter:
     router = APIRouter(prefix="/api/hebei")
+    provider_service = ProviderService(store)
+    memory_service = MemoryService(store)
 
     # ---------- 元数据与快照 ----------
 
@@ -267,7 +287,10 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
                 }
             if "preferences" in patch:
                 current.preferences = Preferences.model_validate(patch["preferences"])
-        return store.edit_profile(profile_id, data.version, change).model_dump(mode="json")
+        return store.edit_profile(
+            profile_id, data.version, change,
+            after=memory_service.sync_from_profile,
+        ).model_dump(mode="json")
 
     @router.delete("/profiles/{profile_id}")
     async def delete_profile(profile_id: str, confirm: str = ""):
@@ -344,7 +367,10 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
                 setattr(current, field, Fact(value=value, source="OCR", confirmed=False))
                 notes.append(f"已识别{label} {value}，请核对后确认。")
 
-        profile = store.edit_profile(profile_id, store.get_profile(profile_id).version, change)
+        profile = store.edit_profile(
+            profile_id, store.get_profile(profile_id).version, change,
+            after=memory_service.sync_from_profile,
+        )
         missing = [label for key, label in (("score", "总分"), ("rank", "位次")) if len(values.get(key, ())) != 1]
         if missing:
             notes.append("请手动补充或确认" + "、".join(missing) + "。")
@@ -618,6 +644,80 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
     async def test_model_settings():
         return await settings_service.test()
 
+    # ---------- 服务商连接（记忆与模型管理实施方案 第四节） ----------
+
+    @router.get("/providers")
+    async def list_providers():
+        return provider_service.list_providers()
+
+    @router.post("/providers", status_code=201)
+    async def create_provider(data: ProviderInput):
+        return provider_service.create(data)
+
+    @router.put("/providers/{provider_id}")
+    async def update_provider(provider_id: str, data: ProviderInput):
+        return provider_service.update(provider_id, data)
+
+    @router.delete("/providers/{provider_id}")
+    async def delete_provider(provider_id: str):
+        return provider_service.delete(provider_id)
+
+    @router.post("/providers/{provider_id}/discover")
+    async def discover_models(provider_id: str):
+        return await provider_service.discover(provider_id)
+
+    @router.post("/providers/{provider_id}/test")
+    async def test_provider_models(provider_id: str, data: ProviderTest):
+        return await provider_service.test_models(provider_id, data.model_ids)
+
+    @router.get("/models")
+    async def model_catalog():
+        return {"models": provider_service.catalog()}
+
+    # ---------- 记忆 ----------
+
+    @router.get("/memories/settings")
+    async def get_memory_settings():
+        return memory_service.settings()
+
+    @router.put("/memories/settings")
+    async def put_memory_settings(data: MemorySettingsUpdate):
+        return memory_service.save_settings(data.memory_learning_enabled)
+
+    @router.get("/memories")
+    async def list_memories(profile_id: str | None = None, q: str = ""):
+        return memory_service.list_memories(profile_id=profile_id, q=q)
+
+    @router.post("/memories", status_code=201)
+    async def create_memory(data: MemoryCreate):
+        try:
+            return {"memory": memory_service.create(data)}
+        except WorkflowError as error:
+            if getattr(error, "needs_confirmation", False):
+                return JSONResponse({
+                    "detail": str(error), "needs_confirmation": True,
+                    "summary": error.summary,
+                    "existing_memory_id": error.existing_memory_id,
+                }, status_code=409)
+            raise
+
+    @router.put("/memories/{memory_id}")
+    async def update_memory(memory_id: str, data: MemoryUpdate):
+        return {"memory": memory_service.update(memory_id, data)}
+
+    @router.delete("/memories/{memory_id}")
+    async def delete_memory(memory_id: str):
+        memory_service.delete(memory_id)
+        return {"deleted": True}
+
+    @router.post("/memories/{memory_id}/confirm")
+    async def confirm_memory(memory_id: str, data: MemoryConfirm):
+        return {"memory": memory_service.confirm(memory_id, data.action)}
+
+    @router.get("/memories/{memory_id}/audit")
+    async def memory_audit(memory_id: str):
+        return {"events": memory_service.audit(memory_id)}
+
     # ---------- 对话 ----------
 
     @router.post("/chat")
@@ -625,12 +725,25 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
         message = data.message.strip()
         if not message:
             raise WorkflowError("请输入想补充的内容。", 422)
-        runner = conversation.build_llm_runner(settings_service)
+        runner = conversation.build_llm_runner(
+            settings_service, provider_service=provider_service,
+            model_id=data.model_id, memory_service=memory_service,
+        )
         result = await conversation.handle_chat(
             store, catalog, profile_id=data.profile_id, plan_id=data.plan_id,
             message=message, llm_runner=runner,
             context_batch=data.batch, context_round=data.round,
+            memory_service=memory_service,
         )
+        # 自动学习：模型回复后追加一次提取调用；失败静默，不影响主回复。
+        try:
+            await learning.extract_candidates(
+                store, memory_service, settings_service, provider_service,
+                profile_id=data.profile_id, user_text=message,
+                reply_text=result.reply, model_id=data.model_id,
+            )
+        except Exception:
+            pass
         return result.model_dump(mode="json")
 
     return router

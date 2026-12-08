@@ -1,10 +1,11 @@
-import { BookOpen, ChevronUp, ClipboardList, Compass, GraduationCap, PanelLeft, Plus, Settings, SquarePen, Trash2 } from "lucide-react";
+import { BookOpen, Brain, ChevronUp, ClipboardList, Compass, GraduationCap, PanelLeft, Plus, Settings, SquarePen, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { client, needsOverwrite } from "./api.js";
+import { catalogModels, client, memoryList, needsOverwrite } from "./api.js";
 import { Composer, Conversation, SuggestionRows, TypewriterHeading } from "./Chat.jsx";
 import wordmarkUrl from "./assets/jiyu-wordmark.png";
 import emblemUrl from "./assets/jiyu-emblem.png";
 import { Candidates } from "./Candidates.jsx";
+import { MemoryPage } from "./MemoryPage.jsx";
 import { ModelSettings } from "./ModelSettings.jsx";
 import { PlanPanel } from "./PlanPanel.jsx";
 import { ProfilePanel } from "./ProfilePanel.jsx";
@@ -15,7 +16,11 @@ import { Workbench } from "./Workbench.jsx";
 const profileKey = "hebei-pilotdeck-profile";
 const planKey = "hebei-pilotdeck-plan";
 const conversationKey = "hebei-pilotdeck-chat";
-const keyOf = (role, text, cards) => ({ id: crypto.randomUUID(), role, text, cards: cards || [] });
+const keyOf = (role, text, cards, memoryTrace) => ({ id: crypto.randomUUID(), role, text, cards: cards || [], memoryTrace: memoryTrace || null });
+const modelKeyOf = profileId => "hebei-model:" + profileId;
+function savedModelId(profileId) {
+  try { return sessionStorage.getItem(modelKeyOf(profileId)) || "local"; } catch { return "local"; }
+}
 
 function versionOf(plan) {
   if (!plan) return null;
@@ -31,6 +36,7 @@ function savedConversation(id) {
 const VIEWS = [
   { id: "chat", label: "对话", icon: Compass },
   { id: "profile", label: "考生档案", icon: BookOpen },
+  { id: "memory", label: "记忆", icon: Brain },
   { id: "candidates", label: "候选查询", icon: ClipboardList },
   { id: "plan", label: "方案长表", icon: SquarePen },
   { id: "review", label: "审核清单", icon: ClipboardList },
@@ -108,7 +114,12 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [initError, setInitError] = useState("");
   const [context, setContext] = useState({ batch: "本科批", round: "集中填报" });
-  const [model, setModel] = useState(null);
+  const [models, setModels] = useState(() => catalogModels(null));
+  const [modelsReady, setModelsReady] = useState(false);
+  const [modelId, setModelId] = useState("local");
+  const [memories, setMemories] = useState([]);
+  const [memoriesLoading, setMemoriesLoading] = useState(false);
+  const [memoriesError, setMemoriesError] = useState(null);
   const [widthBand, setWidthBand] = useState(() => bandOf(window.innerWidth));
   const [sideOverride, setSideOverride] = useState(null);
   const [plansLoading, setPlansLoading] = useState(false);
@@ -173,21 +184,39 @@ export function App() {
   const rules = meta?.rules;
 
   function notify(message, error = false) { setNotice({ text: message, error }); }
-  function addTurn(role, value, cards) {
-    if (value || cards?.length) setTurns(current => [...current, keyOf(role, value, cards)].slice(-40));
+  function addTurn(role, value, cards, memoryTrace) {
+    if (value || cards?.length) setTurns(current => [...current, keyOf(role, value, cards, memoryTrace)].slice(-40));
   }
 
   async function reloadMeta() { setMeta(await client.meta()); }
-  async function reloadModel() {
-    try { setModel(await client.modelSettings()); } catch { setModel(null); }
+  // 模型 catalog：local + 启用服务商展开；失败时保留「本地规则」兜底。
+  async function reloadModels() {
+    try { setModels(catalogModels(await client.models())); } catch { setModels(catalogModels(null)); }
+    finally { setModelsReady(true); }
   }
-  useEffect(() => { void reloadModel(); }, []);
-  async function changeModel(enabled) {
-    if (!model) return;
-    try {
-      setModel(await client.saveModelSettings({ ...model, enabled }));
-      notify(enabled ? "已切换到配置的模型。" : "已切换回本地规则解析。", false);
-    } catch (error) { notify(error.message, true); }
+  useEffect(() => { void reloadModels(); }, []);
+  // 已选模型失效（服务商被删/停用）时回退本地规则；catalog 就绪前不误伤会话保存的选择。
+  useEffect(() => {
+    if (modelsReady && modelId !== "local" && !models.some(item => item.value === modelId)) setModelId("local");
+  }, [models, modelId, modelsReady]);
+  // 选择按会话保存（key hebei-model:<profileId>，默认 local）。
+  useEffect(() => {
+    if (!profile) return;
+    try { sessionStorage.setItem(modelKeyOf(profile.id), modelId); } catch { /* 存储不可用时仅内存 */ }
+  }, [profile?.id, modelId]);
+
+  async function reloadMemories(profileId) {
+    if (!profileId) return;
+    setMemoriesLoading(true);
+    setMemoriesError(null);
+    try { setMemories(memoryList(await client.memories(profileId))); }
+    catch (error) { setMemoriesError(error.message); }
+    finally { setMemoriesLoading(false); }
+  }
+  // 档案写入（档案面板/对话/OCR）后同步刷新记忆，保证双入口一致。
+  function applyProfile(updated) {
+    setProfile(updated);
+    if (updated?.id) void reloadMemories(updated.id);
   }
   async function reloadProfiles() { const data = await client.profiles(); setProfiles(data.profiles); return data.profiles; }
   async function reloadPlans(profileId) {
@@ -213,6 +242,8 @@ export function App() {
   async function activateProfile(id, { keepPlan } = {}) {
     const nextProfile = await client.profile(id);
     setProfile(nextProfile);
+    setModelId(savedModelId(id));
+    void reloadMemories(id);
     const list = await reloadPlans(id);
     const savedPlan = keepPlan ? localStorage.getItem(planKey) : null;
     const target = list.find(item => item.id === savedPlan) || list[0];
@@ -346,16 +377,16 @@ export function App() {
     setBusy(true); setNotice(null); setText(""); setQuickReplies([]);
     addTurn("user", content);
     try {
-      const result = await client.chat(profile.id, plan?.id || null, content, context);
+      const result = await client.chat(profile.id, plan?.id || null, content, context, modelId);
       const cards = [];
       if (result.change_preview) cards.push({ type: "change_preview", data: result.change_preview });
       if (result.export_preview) cards.push({ type: "export_preview", data: result.export_preview });
       if (result.task) cards.push({ type: "task", data: result.task });
       if (result.candidates) cards.push({ type: "candidates", data: result.candidates });
       if (result.review) cards.push({ type: "review", data: result.review });
-      addTurn("assistant", result.reply, cards);
+      addTurn("assistant", result.reply, cards, result.memory_trace);
       setQuickReplies(result.pending_questions || []);
-      if (result.profile) setProfile(result.profile);
+      if (result.profile) applyProfile(result.profile);
       if (result.review) setReview(result.review);
       if (result.plan) { onPlanChanged(result.plan); }
       if (result.plan || result.plans) await reloadPlans(profile.id);
@@ -374,7 +405,7 @@ export function App() {
     setBusy(true);
     try {
       const result = await client.scorecard(profile.id, file);
-      setProfile(result.profile);
+      applyProfile(result.profile);
       addTurn("user", "上传成绩单照片");
       addTurn("assistant", result.reply + "\n可在「考生档案」核对并确认。");
       notify(result.reply, false);
@@ -446,13 +477,14 @@ export function App() {
   };
 
   const planCount = versionOf(plan)?.items.length ?? 0;
+  const pendingCount = memories.filter(item => item.status === "pending").length;
   const empty = view === "chat" && !turns.length;
   const composerProps = {
     text, setText, onSend: () => send(), onFile: upload,
     canUpload: Boolean(profile), busy, disabled: !profile,
     onCandidates: () => setView("candidates"),
-    context, onContext: setContext, rules, model,
-    onModelChange: changeModel, onOpenSettings: () => setModelOpen(true),
+    context, onContext: setContext, rules,
+    models, modelId, onModelIdChange: setModelId, onOpenSettings: () => setModelOpen(true),
   };
   const attribution = <a className="attribution" href="https://github.com/OpenBMB/PilotDeck/tree/8492d17be5e497c9dc11b4b57191fa3448eb5984/ui"
     target="_blank" rel="noreferrer">前端基于 PilotDeck · AGPL-3.0</a>;
@@ -491,6 +523,8 @@ export function App() {
             <button key={id} type="button" className="side-row" aria-current={view === id ? "page" : undefined}
               aria-label={label} onClick={() => selectView(id)}>
               <Icon size={17} aria-hidden="true" /><span className="side-label">{label}</span>
+              {id === "memory" && pendingCount > 0 &&
+                <span className="side-count" aria-label={"待核对记忆 " + pendingCount + " 条"}>{pendingCount}</span>}
             </button>)}
           <button ref={workbenchRowRef} type="button" className="side-row" onClick={() => setWorkbenchOpen(true)}
             aria-label={`填报工作台，当前方案 ${planCount} 条有效志愿`}>
@@ -534,7 +568,14 @@ export function App() {
           : <div className="panel-scroll">
             {notice && <div className={notice.error ? "error" : "notice"} role={notice.error ? "alert" : "status"}>{notice.text}</div>}
             {view === "profile" && <ProfilePanel profile={profile} rules={rules} notify={notify}
-              onProfile={setProfile} reloadProfile={async id => { const next = await client.profile(id); setProfile(next); }} />}
+              onProfile={applyProfile} reloadProfile={async id => { const next = await client.profile(id); setProfile(next); void reloadMemories(id); }} />}
+            {view === "memory" && <MemoryPage profile={profile} memories={memories} loading={memoriesLoading}
+              error={memoriesError} onRetry={() => reloadMemories(profile.id)} notify={notify}
+              onChanged={async () => {
+                await reloadMemories(profile.id);
+                // 类型化槽编辑会 bump 档案版本：同步刷新档案，保持双入口一致。
+                try { setProfile(await client.profile(profile.id)); } catch { /* 刷新失败保留当前档案 */ }
+              }} />}
             {view === "candidates" && <Candidates profile={profile} plan={plan} rules={rules} sources={sources}
               onInsert={insertCandidate} notify={notify} />}
             {view === "plan" && <PlanPanel profile={profile} plans={plans} plan={plan} rules={rules} sources={sources}
@@ -550,6 +591,6 @@ export function App() {
     {profile && <Workbench opened={workbenchOpen} onClose={() => { setWorkbenchOpen(false); workbenchRowRef.current?.focus(); }}
       profile={profile} plans={plans} plansLoading={plansLoading} plansError={plansError}
       onRetryPlans={() => reloadPlans(profile.id)} onGoPlans={goPlansFromWorkbench} notify={notify} />}
-    <ModelSettings opened={modelOpen} onClose={() => { setModelOpen(false); void reloadModel(); settingsRowRef.current?.focus(); }} notify={notify} />
+    <ModelSettings opened={modelOpen} onClose={() => { setModelOpen(false); void reloadModels(); settingsRowRef.current?.focus(); }} notify={notify} />
   </div>;
 }

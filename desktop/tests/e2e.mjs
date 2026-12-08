@@ -213,8 +213,65 @@ async function testConflict() {
   } finally { await closeServer(server); }
 }
 
+async function testMemoryPickerProviders() {
+  const origin = await freeOrigin();
+  const { app, page } = await openDesktop(origin, "memory");
+  await page.waitForURL(origin + "/desktop", { timeout: 60000 });
+  await page.getByRole("textbox", { name: "给河北志愿助手发消息" }).waitFor({ timeout: 30000 });
+
+  // 模型选择器：分组弹层 + 本地规则兜底
+  await page.getByRole("button", { name: /选择模型，当前/ }).click();
+  const pop = page.getByRole("group", { name: "选择模型" });
+  await pop.waitFor();
+  await pop.getByRole("button", { name: /本地规则/ }).first().click();
+  await page.getByRole("button", { name: /选择模型，当前：本地规则/ }).waitFor();
+
+  // 记忆页：新建笔记 → 编辑 → 保护 → 审计 → 删除
+  await page.getByRole("button", { name: "记忆", exact: true }).click();
+  const mem = page.locator(".mem-page");
+  await mem.getByRole("button", { name: "新建记忆" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.getByLabel("维度").selectOption("note");
+  await dlg.locator("textarea.mem-note-input").fill("喜欢数学与编程");
+  await dlg.getByRole("button", { name: "保存", exact: true }).click();
+  await mem.getByText("喜欢数学与编程").first().waitFor();
+  await mem.getByRole("button", { name: "编辑" }).first().click();
+  await dlg.locator("textarea.mem-note-input").fill("喜欢数学与编程，倾向计算机");
+  await dlg.getByRole("button", { name: "保存", exact: true }).click();
+  await mem.getByText("倾向计算机").first().waitFor();
+  await mem.getByLabel(/保护记忆/).first().click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.mem-page input[aria-label^="保护记忆"]');
+    return el && el.checked;
+  }, null, { timeout: 15000 });
+  await mem.getByRole("button", { name: "审计" }).first().click();
+  await page.getByRole("dialog").last().waitFor();
+  await page.keyboard.press("Escape");
+  page.once("dialog", dialog => dialog.accept());
+  await mem.getByRole("button", { name: "删除" }).first().click();
+  await mem.getByText("倾向计算机").waitFor({ state: "detached" });
+
+  // 服务商管理：预设新建 → Key 掩码 → 删除清理
+  await page.getByRole("button", { name: "模型设置", exact: true }).click();
+  const settings = page.getByRole("dialog");
+  await settings.getByRole("button", { name: "新建服务商" }).click();
+  await settings.getByLabel("预设").selectOption("deepseek");
+  await settings.locator("label:has-text('名称') input").fill("E2E DeepSeek");
+  await settings.locator("label:has-text('API Key') input").fill("sk-e2e-test-key-123456");
+  await settings.getByRole("button", { name: "保存", exact: true }).click();
+  await settings.getByText("E2E DeepSeek").first().waitFor();
+  await settings.getByText("已配置 Key", { exact: false }).first().waitFor();
+  page.once("dialog", dialog => dialog.accept());
+  await settings.getByLabel("服务商 E2E DeepSeek").getByRole("button", { name: "删除" }).click();
+  await settings.getByText("E2E DeepSeek").waitFor({ state: "detached" });
+  await page.keyboard.press("Escape");
+  await closeDesktop(app);
+  console.log("Memory page, model picker and provider management verified.");
+}
+
 try {
   await testBusiness();
+  await testMemoryPickerProviders();
   await testReuse();
   await testConflict();
 } finally {

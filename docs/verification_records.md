@@ -93,3 +93,12 @@
 - 征集缺额计划为 OCR 转录（以原 PDF 为准），专科征集 1/3 未解析；逐轮缺额数记录在条目 notes。
 - 一分一档表高分端合并档无法逐分拆分（官方未公布），coverage 如实标注。
 - 圆梦志愿与河北正式站自动执行未启用（待验证清单见上）。
+
+## 记忆与模型管理验收（实施文档阶段 1–3，2026-12-08 晚）
+
+- 后端：providers（6 预设+自定义、keyring 每服务商密钥、discover、逐模型测活并发 3）、memories（唯一活跃槽/取代链/protected/审计/FTS5/迁移前备份）、learning（提取+待确认、脱敏、protected 跳过）、chat model_id + memory_trace。
+- 前端：ModelPicker 分组选择器（键盘巡航/焦点恢复/按会话保存）、服务商管理弹窗（预设/发现/测活/掩码）、记忆页（事实/偏好/笔记/待核对四组、新建/编辑/保护/审计/学习开关）、侧栏「记忆」入口与 pending 徽标。
+- 测试：Python **140/140**（同槽并发 409、protected 不覆盖、取代链可追溯、pending 拒绝无残留、provider 删除清理 keyring、discover 401/403、测活部分成功、脱敏抽检、档案版本 bump 失效旧审核、学习候选不自动生效）；Node **23/23**；Electron e2e **4 场景**（业务全链路、记忆/选择器/服务商管理、后端复用、端口冲突）。
+- 实窗截图：[shell-memory.png](shell-memory.png)、[shell-picker.png](shell-picker.png)、[shell-providers.png](shell-providers.png)、[ui-chat-empty.png](ui-chat-empty.png)、[ui-chat-conversation.png](ui-chat-conversation.png)。
+- 安装包终版实测（含记忆/服务商后端）：桌面/开始菜单快捷方式 true、health ui_ready true、快照 2026 四单元、候选 2323、keyring 写入/掩码/清除 true、退出清理 true；`release/JiyuVolunteer-Setup-1.0.0.exe` 约 405.6 MB。
+- 安装包遗留问题根因归档：桌面快捷方式"缺失"系测试脚本查错桌面路径（系统重定向至 D:\Users\Lenovo\Desktop，NSIS $DESKTOP 正确跟随）；启动失败系 DSH 派生 shell 的 ELECTRON_RUN_AS_NODE=1 污染（测试脚本已剔除）；NSIS customInstall 执行追踪日志见 %TEMP%\jiyu-volunteer-install.log。

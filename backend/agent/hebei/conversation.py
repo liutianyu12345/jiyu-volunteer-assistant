@@ -311,6 +311,9 @@ class ChatResult(BaseModel):
     change_preview: dict | None = None
     executed: list[str] = Field(default_factory=list)
     evidence: list[str] = Field(default_factory=list)
+    memory_trace: dict = Field(default_factory=lambda: {
+        "used_memory_ids": [], "response_source": "local",
+    })
 
 
 def _fact(value: Any, source: str = "对话录入") -> Fact:
@@ -323,10 +326,14 @@ def _fact(value: Any, source: str = "对话录入") -> Fact:
 async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: str,
                       plan_id: str | None, message: str,
                       llm_runner=None, context_batch: str | None = None,
-                      context_round: str | None = None) -> ChatResult:
+                      context_round: str | None = None,
+                      memory_service=None) -> ChatResult:
     from backend.agent.hebei import recommend, review as review_mod
+    from backend.agent.hebei.memories import MemoryService
     from backend.agent.hebei.planops import apply_changes, restore_version
 
+    if memory_service is None:
+        memory_service = MemoryService(store)
     text = normalize(message)
     profile = store.get_profile(profile_id)
     plan = store.get_plan(plan_id) if plan_id else None
@@ -334,13 +341,20 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
     notes: list[str] = []
 
     commands, questions = parse_message(text, profile, plan, context_batch)
+    llm_used = False
     if llm_runner is not None:
         try:
             llm_commands = await llm_runner(text, profile, plan)
+            if llm_commands is not None:
+                llm_used = True
             if llm_commands:
                 commands, questions = llm_commands, questions
         except Exception:
             notes.append("模型服务暂不可用，已按本地规则理解你的原话。")
+    result.memory_trace = {
+        "used_memory_ids": list(getattr(llm_runner, "memory_ids", []) or []) if llm_used else [],
+        "response_source": "model" if llm_used else "local",
+    }
 
     if not commands and not questions:
         result.reply = (
@@ -379,7 +393,8 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
                     else:
                         setattr(current, key, value)
 
-            profile = store.edit_profile(profile_id, profile.version, apply_profile)
+            profile = store.edit_profile(profile_id, profile.version, apply_profile,
+                                         after=memory_service.sync_from_profile)
             notes.append("已更新档案（来源：对话录入，可在档案页更正）。")
         elif intent == "set_preferences":
             def apply_prefs(current: Profile) -> None:
@@ -391,7 +406,8 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
                     current.preferences.hard = [Constraint(**item) for item in params["hard"]]
                 if "soft" in params:
                     current.preferences.soft = [Constraint(**item) for item in params["soft"]]
-            profile = store.edit_profile(profile_id, profile.version, apply_prefs)
+            profile = store.edit_profile(profile_id, profile.version, apply_prefs,
+                                         after=memory_service.sync_from_profile)
             labels = [item.get("label", "") for item in params.get("hard", []) + params.get("soft", [])]
             notes.append("已记录偏好：" + "、".join(filter(None, labels)) + "。" if labels else "已记录兴趣方向。")
         elif intent == "generate_plan":
@@ -558,13 +574,33 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
     return result
 
 
-def build_llm_runner(settings_service):
-    """模型可用时返回命令解析协程；否则 None（回退规则解析）。"""
-    settings = settings_service.read()
-    if not settings.enabled or not settings.has_key or not settings.base_url:
-        return None
+def build_llm_runner(settings_service, provider_service=None, model_id: str = "local",
+                     memory_service=None):
+    """模型可用时返回命令解析协程；否则 None（回退规则解析）。
+
+    model_id != "local" 时走指定服务商连接（providers.resolve）；
+    活跃记忆摘要与笔记脱敏后注入上下文，memory_ids 供 memory_trace 使用。
+    """
+    from backend.agent.hebei import providers as providers_mod
+    from backend.agent.hebei.memories import context_summary
     from backend.agent.hebei.settings import _chat_request, load_key
-    key = load_key()
+
+    if model_id != "local":
+        resolved = provider_service.resolve(model_id) if provider_service is not None else None
+        if resolved is None:
+            raise WorkflowError("模型连接不存在或已禁用，请重新选择。", 404)
+        record, key, model = resolved
+        base_url, protocol = record["base_url"], record["protocol"]
+        send_minimal = True
+        use_provider = True
+    else:
+        settings = settings_service.read()
+        if not settings.enabled or not settings.has_key or not settings.base_url:
+            return None
+        key = load_key()
+        base_url, protocol, model = settings.base_url, "openai", settings.model
+        send_minimal = settings.send_minimal_context
+        use_provider = False
 
     async def run(text: str, profile: Profile, plan: Plan | None) -> list[Command] | None:
         import asyncio
@@ -577,8 +613,14 @@ def build_llm_runner(settings_service):
             "当前方案": {"名称": plan.name, "批次": plan.batch, "条数": len(plan.version().items)} if plan else None,
             "可用意图": list(Intent.__args__),
         }
-        if not settings.send_minimal_context:
+        if not send_minimal:
             context["档案"]["偏好"] = profile.preferences.model_dump()
+        memory_ids: list[str] = []
+        if memory_service is not None:
+            summary, memory_ids = context_summary(memory_service.list_active(profile.id))
+            if summary:
+                context["记忆"] = summary
+        run.memory_ids = memory_ids
         messages = [
             {"role": "system", "content": (
                 "你是河北高考志愿助手的命令解析器。把用户原话解析为 JSON 数组，每项 "
@@ -589,7 +631,11 @@ def build_llm_runner(settings_service):
                 {"上下文": context, "用户原话": text}, ensure_ascii=False
             )},
         ]
-        response = await asyncio.to_thread(_chat_request, settings.base_url, settings.model, key, messages)
+        if use_provider:
+            response = await asyncio.to_thread(
+                providers_mod.chat_request, base_url, protocol, model, key, messages)
+        else:
+            response = await asyncio.to_thread(_chat_request, settings.base_url, settings.model, key, messages)
         if not response.get("ok"):
             raise WorkflowError(response.get("error", "模型调用失败"), 502)
         reply = response.get("reply", "")
@@ -602,4 +648,5 @@ def build_llm_runner(settings_service):
         except (json.JSONDecodeError, ValidationError):
             return None
 
+    run.memory_ids = []
     return run

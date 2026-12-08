@@ -2,7 +2,10 @@
 
 增量迁移：删除旧江苏数据表（用户要求），保留旧模拟草稿表不动。
 所有写操作在单个 IMMEDIATE 事务内完成版本校验与提交。
+记忆与模型管理实施方案（参照 slothy，MIT）：新增服务商连接、记忆槽与审计表；
+setup 后一次性把既有档案投影为活跃记忆槽（迁移前备份 SQLite）。
 """
+import json
 import secrets
 import sqlite3
 from collections.abc import Callable, Iterator
@@ -89,9 +92,55 @@ class HebeiStore:
                     slot INTEGER PRIMARY KEY CHECK (slot = 1),
                     digest TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS hebei_providers (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    template TEXT,
+                    protocol TEXT NOT NULL DEFAULT 'openai',
+                    base_url TEXT NOT NULL,
+                    models_json TEXT NOT NULL DEFAULT '[]',
+                    enabled INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS hebei_memories (
+                    id TEXT PRIMARY KEY,
+                    profile_id TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    memory_key TEXT,
+                    label TEXT NOT NULL,
+                    value_json TEXT NOT NULL DEFAULT 'null',
+                    source TEXT NOT NULL,
+                    confirmed INTEGER NOT NULL DEFAULT 0,
+                    protected INTEGER NOT NULL DEFAULT 0,
+                    status TEXT NOT NULL DEFAULT 'active',
+                    superseded_by TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS hebei_memories_by_profile
+                    ON hebei_memories (profile_id, status);
+                CREATE UNIQUE INDEX IF NOT EXISTS hebei_memory_active_slot
+                    ON hebei_memories (profile_id, memory_key)
+                    WHERE status = 'active' AND memory_key IS NOT NULL;
+                CREATE TABLE IF NOT EXISTS hebei_memory_audit (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    profile_id TEXT NOT NULL,
+                    memory_id TEXT NOT NULL,
+                    event TEXT NOT NULL,
+                    actor TEXT NOT NULL,
+                    reason TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS hebei_memory_audit_by_memory
+                    ON hebei_memory_audit (memory_id, id);
                 DROP TABLE IF EXISTS jiangsu_plans;
                 DROP TABLE IF EXISTS jiangsu_dataset;
             """)
+        # 记忆检索（FTS5 可选，失败降级 LIKE）与一次性档案→记忆槽迁移。
+        from backend.agent.hebei import memories as _memories
+        _memories.ensure_fts(self)
+        _memories.migrate_from_profiles(self)
 
     # ---------- 档案 ----------
 
@@ -121,7 +170,9 @@ class HebeiStore:
         return Profile.model_validate_json(row[0])
 
     def edit_profile(self, profile_id: str, expected_version: int,
-                     change: Callable[[Profile], None]) -> Profile:
+                     change: Callable[[Profile], None],
+                     after: Callable[[Profile, sqlite3.Connection], None] | None = None) -> Profile:
+        """在同一写事务内校验版本、提交变更；after 钩子用于记忆投影同步。"""
         with self.connection(write=True) as connection:
             row = connection.execute(
                 "SELECT payload FROM hebei_profiles WHERE id = ?", (profile_id,)
@@ -133,6 +184,8 @@ class HebeiStore:
                 raise WorkflowError("档案已更新，请刷新后再操作。")
             change(profile)
             profile.bump()
+            if after is not None:
+                after(profile, connection)
             connection.execute(
                 "UPDATE hebei_profiles SET payload = ? WHERE id = ?",
                 (profile.model_dump_json(), profile_id),
@@ -149,6 +202,13 @@ class HebeiStore:
             connection.execute("DELETE FROM hebei_profiles WHERE id = ?", (profile_id,))
             connection.execute("DELETE FROM hebei_plans WHERE profile_id = ?", (profile_id,))
             connection.execute("DELETE FROM hebei_tasks WHERE profile_id = ?", (profile_id,))
+            connection.execute("DELETE FROM hebei_memories WHERE profile_id = ?", (profile_id,))
+            connection.execute("DELETE FROM hebei_memory_audit WHERE profile_id = ?", (profile_id,))
+            try:
+                connection.execute(
+                    "DELETE FROM hebei_memory_search WHERE profile_id = ?", (profile_id,))
+            except sqlite3.OperationalError:
+                pass  # FTS5 不可用时无检索表
 
     # ---------- 方案 ----------
 
@@ -391,17 +451,47 @@ class HebeiStore:
             raise WorkflowError("找不到这个导出请求。", 404)
         return ExportRecord.model_validate_json(row[0])
 
+    # hebei_settings 单行文档：{"model": ModelSettings, "memory": 记忆开关}。
+    # 兼容旧版扁平 ModelSettings JSON（无 "model" 键时按旧格式读取）。
+    MEMORY_SETTINGS_DEFAULTS = {"memory_learning_enabled": True, "memory_migrated": False}
+
+    def _settings_document(self, connection: sqlite3.Connection) -> dict:
+        row = connection.execute(
+            "SELECT payload FROM hebei_settings WHERE slot = 1"
+        ).fetchone()
+        defaults = dict(self.MEMORY_SETTINGS_DEFAULTS)
+        if row is None:
+            return {"model": {}, "memory": defaults}
+        data = json.loads(row[0])
+        if isinstance(data.get("model"), dict):
+            return {"model": data["model"], "memory": {**defaults, **data.get("memory", {})}}
+        return {"model": data, "memory": defaults}
+
+    def _write_settings_document(self, connection: sqlite3.Connection, document: dict) -> None:
+        connection.execute(
+            "INSERT OR REPLACE INTO hebei_settings (slot, payload) VALUES (1, ?)",
+            (json.dumps(document, ensure_ascii=False),),
+        )
+
     def get_settings(self) -> ModelSettings:
         with self.connection() as connection:
-            row = connection.execute(
-                "SELECT payload FROM hebei_settings WHERE slot = 1"
-            ).fetchone()
-        return ModelSettings.model_validate_json(row[0]) if row else ModelSettings()
+            document = self._settings_document(connection)
+        return ModelSettings.model_validate(document["model"])
 
     def save_settings(self, settings: ModelSettings) -> ModelSettings:
         with self.connection(write=True) as connection:
-            connection.execute(
-                "INSERT OR REPLACE INTO hebei_settings (slot, payload) VALUES (1, ?)",
-                (settings.model_dump_json(),),
-            )
+            document = self._settings_document(connection)
+            document["model"] = settings.model_dump(mode="json")
+            self._write_settings_document(connection, document)
         return settings
+
+    def get_memory_settings(self) -> dict:
+        with self.connection() as connection:
+            return self._settings_document(connection)["memory"]
+
+    def save_memory_settings(self, patch: dict) -> dict:
+        with self.connection(write=True) as connection:
+            document = self._settings_document(connection)
+            document["memory"].update(patch)
+            self._write_settings_document(connection, document)
+            return document["memory"]

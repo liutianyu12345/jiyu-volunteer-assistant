@@ -39,17 +39,84 @@ export function needsOverwrite(error) {
   return Boolean(error && error.status === 409 && error.needs_overwrite === true);
 }
 
-// 对话请求体。plan_id 可选（null 表示未选定方案）；context 为批次/轮次上下文。
-export function chatBody(profileId, planId, message, context) {
+// 对话请求体。plan_id 可选（null 表示未选定方案）；context 为批次/轮次上下文；
+// modelId 为 "local" 或 "<providerId>/<modelId>"，未指定时不携带 model_id（后端默认本地规则）。
+export function chatBody(profileId, planId, message, context, modelId) {
   const body = { profile_id: profileId, plan_id: planId ?? null, message };
   if (context?.batch) body.batch = context.batch;
   if (context?.round) body.round = context.round;
+  if (modelId) body.model_id = modelId;
   return body;
 }
 
 // 任务授权请求体：绑定方案版本与审核记录。
 export function authorizeBody(task) {
   return { plan_version: task.plan_version, review_id: task.review_id };
+}
+
+// ProviderInput 请求体：api_key 为 null 表示复用已存密钥（绝不回显明文）。
+export function providerBody(input) {
+  return {
+    name: input.name,
+    template: input.template ?? null,
+    protocol: input.protocol || "openai",
+    base_url: input.base_url,
+    api_key: input.api_key ?? null,
+    models: (input.models || []).map(item => ({
+      id: item.id, name: item.name || item.id, context_window: item.context_window ?? null,
+    })),
+    enabled: Boolean(input.enabled),
+  };
+}
+
+// /api/hebei/models catalog → [{value,label,provider,local}]；「本地规则」恒置顶。
+export function catalogModels(data) {
+  const list = Array.isArray(data) ? data : (data?.models || data?.catalog || []);
+  const items = [];
+  for (const entry of list) {
+    if (!entry) continue;
+    const value = String(entry.value ?? entry.id ?? "");
+    if (!value) continue;
+    const local = value === "local";
+    items.push({
+      value,
+      label: entry.name || entry.label || (local ? "本地规则" : value.split("/").pop()),
+      provider: local ? "本地规则" : (entry.provider_name || entry.provider || value.split("/")[0]),
+      local,
+    });
+  }
+  if (!items.some(item => item.local)) {
+    items.unshift({ value: "local", label: "本地规则", provider: "本地规则", local: true });
+  }
+  return [...items.filter(item => item.local), ...items.filter(item => !item.local)];
+}
+
+// /api/hebei/memories → 记忆数组（value 已解析；兼容分组返回）。
+export function memoryList(data) {
+  const normalize = memory => {
+    if (!memory || typeof memory !== "object") return memory;
+    let value = memory.value;
+    if (value === undefined && typeof memory.value_json === "string") {
+      try { value = JSON.parse(memory.value_json); } catch { value = memory.value_json; }
+    }
+    return { ...memory, value };
+  };
+  if (Array.isArray(data)) return data.map(normalize);
+  if (Array.isArray(data?.memories)) return data.memories.map(normalize);
+  const groups = data?.groups;
+  if (groups && typeof groups === "object") return Object.values(groups).flat().filter(Boolean).map(normalize);
+  return [];
+}
+
+// /providers/{id}/test → 逐模型结果（保留部分成功与耗时）。
+export function providerTestResults(data) {
+  const list = Array.isArray(data) ? data : (data?.results || []);
+  return list.filter(Boolean).map(item => ({
+    model_id: item.model_id ?? item.id ?? "",
+    ok: Boolean(item.ok),
+    error: item.error || item.detail || "",
+    elapsed_ms: item.elapsed_ms ?? item.latency_ms ?? item.duration_ms ?? null,
+  }));
 }
 
 const enc = encodeURIComponent;
@@ -104,6 +171,8 @@ export function createClient(fetcher = fetch) {
   const profilePath = id => "/api/hebei/profiles/" + enc(id);
   const planPath = id => "/api/hebei/plans/" + enc(id);
   const taskPath = id => "/api/hebei/tasks/" + enc(id);
+  const providerPath = id => "/api/hebei/providers/" + enc(id);
+  const memoryPath = id => "/api/hebei/memories/" + enc(id);
 
   return {
     // 元数据与快照
@@ -183,9 +252,28 @@ export function createClient(fetcher = fetch) {
     clearModelSettings: () => request("/api/hebei/settings/model", { method: "DELETE" }),
     testModelSettings: () => request("/api/hebei/settings/model/test", { method: "POST" }),
 
-    // 对话
-    chat: (profileId, planId, message, context) =>
-      json("/api/hebei/chat", "POST", chatBody(profileId, planId, message, context)),
+    // 多服务商模型连接（密钥入 OS 凭据库，公开视图仅 has_api_key 与掩码）
+    providers: () => request("/api/hebei/providers"),
+    createProvider: input => json("/api/hebei/providers", "POST", providerBody(input)),
+    updateProvider: (id, input) => json(providerPath(id), "PUT", providerBody(input)),
+    deleteProvider: id => request(providerPath(id), { method: "DELETE" }),
+    discoverModels: id => request(providerPath(id) + "/discover", { method: "POST" }),
+    testModels: (id, modelIds) => json(providerPath(id) + "/test", "POST", { model_ids: modelIds || [] }),
+    models: () => request("/api/hebei/models"),
+
+    // 记忆（类型化槽 + 自由笔记；待核对队列、确认/拒绝与审计）
+    memories: profileId => request("/api/hebei/memories" + query({ profile_id: profileId })),
+    createMemory: input => json("/api/hebei/memories", "POST", input),
+    updateMemory: (id, patch) => json(memoryPath(id), "PUT", patch),
+    deleteMemory: id => request(memoryPath(id), { method: "DELETE" }),
+    confirmMemory: (id, action) => json(memoryPath(id) + "/confirm", "POST", { action }),
+    memoryAudit: id => request(memoryPath(id) + "/audit"),
+    memorySettings: () => request("/api/hebei/memories/settings"),
+    saveMemorySettings: settings => json("/api/hebei/memories/settings", "PUT", settings),
+
+    // 对话（modelId："local" 或 "<providerId>/<modelId>"；响应可携 memory_trace）
+    chat: (profileId, planId, message, context, modelId) =>
+      json("/api/hebei/chat", "POST", chatBody(profileId, planId, message, context, modelId)),
 
     // 页面链接
     mockPage: taskId => mockPageUrl(taskId),
