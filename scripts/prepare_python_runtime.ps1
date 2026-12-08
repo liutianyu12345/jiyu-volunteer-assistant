@@ -13,8 +13,8 @@ if (-not (Test-Path (Join-Path $py "python.exe"))) {
     Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip" -OutFile $zip -UseBasicParsing
   }
   Expand-Archive -LiteralPath $zip -DestinationPath $py -Force
-  # 启用 site-packages：重写 ._pth
-  Set-Content -LiteralPath (Join-Path $py "python311._pth") -Value "python311.zip`n.`nLib\site-packages`nimport site`n" -Encoding ASCII
+  # 启用 site-packages：重写 ._pth；`..` 指向 resources 根（backend 包所在层）
+  Set-Content -LiteralPath (Join-Path $py "python311._pth") -Value "python311.zip`n.`nLib\site-packages`nimport site`n..`n" -Encoding ASCII
   Write-Output "embedded python extracted"
 }
 
@@ -26,6 +26,9 @@ if (-not (Test-Path (Join-Path $site "fastapi"))) {
   # 锁定 playwright 与 .venv 同版本，保证内置 Chromium revision 匹配
   & (Join-Path $root ".venv\Scripts\python.exe") -m pip install --target $site --upgrade "playwright==1.64.1" --no-warn-script-location --disable-pip-version-check
   if ($LASTEXITCODE -ne 0) { throw "playwright pin failed" }
+  # pip --target 不执行 pywin32 安装后脚本：手动运行，修复 .pth 引导与 dll 布局
+  & (Join-Path $py "python.exe") (Join-Path $site "win32\scripts\pywin32_postinstall.py") -install -silent
+  if ($LASTEXITCODE -ne 0) { throw "pywin32 postinstall failed" }
 }
 
 Write-Output "verifying imports..."

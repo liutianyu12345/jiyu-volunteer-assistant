@@ -40,3 +40,4 @@ nsis:
   createStartMenuShortcut: true
   shortcutName: 冀遇志愿助手
   uninstallDisplayName: 冀遇志愿助手
+  include: scripts/nsis-custom.nsh
