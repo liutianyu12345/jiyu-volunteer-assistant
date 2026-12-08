@@ -3,7 +3,7 @@ productName: 冀遇志愿助手
 copyright: Copyright © 2026 冀遇科技教育
 directories:
   output: release
-  buildResources: build-res
+  buildResources: scripts
 files:
   - desktop/**/*
   - "!desktop/tests/**"
@@ -40,4 +40,4 @@ nsis:
   createStartMenuShortcut: true
   shortcutName: 冀遇志愿助手
   uninstallDisplayName: 冀遇志愿助手
-  include: scripts/nsis-custom.nsh
+  include: nsis-custom.nsh
