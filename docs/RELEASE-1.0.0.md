@@ -7,6 +7,7 @@
 
 - 安装包：[JiyuVolunteer-Setup-1.0.0.exe](https://github.com/liutianyu12345/jiyu-volunteer-assistant/releases/download/v1.0.0/JiyuVolunteer-Setup-1.0.0.exe)（425,345,675 字节 / 约 405.6 MB）
 - SHA256：`C572F7E55656EDEB6879CBDF0C07627D9FBA4B86C919899FBEF6D3EA383F7AB2`
+- 仓库内同步：`release/JiyuVolunteer-Setup-1.0.0.exe`（Git LFS 指针，克隆后 `git lfs pull` 获取实体；也可直接从 Release 附件下载）
 
 ## 安装与运行
 
