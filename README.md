@@ -46,6 +46,12 @@
 
 可见 Playwright Chromium 打开内置河北模拟站（96 行代号长表），逐行填写与回读核对，SSE 推送进度，可暂停/接管/恢复/停止；本人确认后应用代提交，回执按方案版本去重。正式站提供逐行人工对照指引，最终提交由考生本人完成。
 
+## 演示
+
+[![演示视频](docs/demo/preview-1.png)](docs/demo/%E5%86%80%E9%81%87%E5%BF%97%E6%84%BF%E5%8A%A9%E6%89%8B-%E6%BC%94%E7%A4%BA.mp4)
+
+无声演示（1280×800，含中文字幕，约 51 秒）：建档补齐事实 → 对话生成方案 → 方案长表 → 独立审核 → 长期记忆 → 模型选择 → 模拟填报闭环 → 数据快照。重新录制：`.venv\Scripts\python.exe scripts\record_demo.py`。
+
 ## 快速开始
 
 **安装包（推荐）**：下载 [JiyuVolunteer-Setup-1.0.0.exe](https://github.com/liutianyu12345/jiyu-volunteer-assistant/releases/download/v1.0.0/JiyuVolunteer-Setup-1.0.0.exe) 双击安装；内含嵌入式 Python 运行时与内置 Chromium，离线可用；数据保存在 `%APPDATA%/冀遇志愿助手` 与 Windows 凭据库。
