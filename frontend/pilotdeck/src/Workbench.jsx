@@ -1,6 +1,7 @@
 // 浏览器工作台（dialog）：内置模拟任务状态机 + SSE 进度 + 回读核对 + 代提交回执；
 // 「圆梦志愿」标签页按 /api/hebei/adapters 显示待实测状态；
 // 「河北正式（人工对照）」标签页仅指引，无自动执行，提交由考生本人完成。
+import { reviewMessage } from "./experienceState.mjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { client } from "./api.js";
@@ -34,7 +35,7 @@ function ReadbackTable({ rows }) {
   </div>;
 }
 
-function MockTaskTab({ profile, plans, plansLoading, plansError, onRetryPlans, onGoPlans, onTaskChange }) {
+function MockTaskTab({ meta,profile, plans, plansLoading, plansError, onRetryPlans, onGoPlans, onTaskChange }) {
   const [tasks, setTasks] = useState([]);
   const [taskId, setTaskId] = useState(null);
   const [task, setTask] = useState(null);
@@ -53,14 +54,9 @@ function MockTaskTab({ profile, plans, plansLoading, plansError, onRetryPlans, o
   const selected = plans.find(item => item.id === selectedId) || null;
   const selectedVersion = selected ? versionOf(selected) : null;
   const selectedCount = selectedVersion?.items.length ?? 0;
-  const reviewStale = Boolean(localReview && selected && (
-    localReview.plan_id !== selected.id ||
-    localReview.plan_version !== selected.current_version ||
-    localReview.profile_version !== profile.version ||
-    (selectedVersion.snapshot_id && localReview.snapshot_id !== selectedVersion.snapshot_id)
-  ));
+  const reviewStale = Boolean(localReview && selected && reviewMessage(localReview,selected,profile,meta));
   const reviewBlocked = Boolean(localReview?.items.some(item => item.severity === "阻断"));
-  const reviewUsable = Boolean(localReview && selected && !reviewStale && !reviewBlocked);
+  const reviewUsable = Boolean(localReview && selectedCount && !reviewStale && !reviewBlocked);
 
   // 换方案 / 换档案 / 版本修订：清理过期审核、勾选与提示。
   useEffect(() => {
@@ -151,6 +147,7 @@ function MockTaskTab({ profile, plans, plansLoading, plansError, onRetryPlans, o
 
   async function createTask() {
     if (!selected || !reviewUsable) return;
+    if(localReview.items.some(i=>i.severity==="待核验")&&!window.confirm("存在待核验志愿，仅用于内置演练。确认继续？"))return;
     setBusy(true);
     setLocalError("");
     try {
@@ -414,7 +411,7 @@ function OfficialTab({ plans, plansLoading, plansError, onRetryPlans, onGoPlans 
   </div>;
 }
 
-export function Workbench({ opened, onClose, profile, plans, plansLoading, plansError, onRetryPlans, onGoPlans }) {
+export function Workbench({ meta,opened, onClose, profile, plans, plansLoading, plansError, onRetryPlans, onGoPlans }) {
   const [tab, setTab] = useState("mock");
   const [taskInfo, setTaskInfo] = useState(null);
   const taskPlan = taskInfo ? plans.find(item => item.id === taskInfo.plan_id) : null;
@@ -431,7 +428,7 @@ export function Workbench({ opened, onClose, profile, plans, plansLoading, plans
       <button type="button" role="tab" aria-selected={tab === "official"} className={"tab" + (tab === "official" ? " active" : "")} onClick={() => setTab("official")}>河北正式（人工对照）</button>
     </div>
     {tab === "mock"
-      ? <MockTaskTab profile={profile} plans={plans} plansLoading={plansLoading} plansError={plansError}
+      ? <MockTaskTab meta={meta} profile={profile} plans={plans} plansLoading={plansLoading} plansError={plansError}
         onRetryPlans={onRetryPlans} onGoPlans={onGoPlans} onTaskChange={setTaskInfo} />
       : tab === "yuanmeng" ? <YuanmengTab />
       : <OfficialTab plans={plans} plansLoading={plansLoading} plansError={plansError}

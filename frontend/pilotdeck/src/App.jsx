@@ -1,3 +1,8 @@
+import {validScope} from "./experienceState.mjs";
+import { Home, Heart, BadgeCheck, Database, MessagesSquare } from "lucide-react";
+import { RowAdvisor,HomePage, PersonalSettings, ExportOptions, flags } from "./Experience.jsx";
+import { Favorites } from "./Favorites.jsx";
+import "./experience.css";
 import { BookOpen, Brain, ChevronUp, ClipboardList, Compass, GraduationCap, PanelLeft, Plus, Settings, SquarePen, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { catalogModels, client, memoryList, needsOverwrite } from "./api.js";
@@ -28,7 +33,7 @@ function versionOf(plan) {
 }
 function savedConversation(id) {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(conversationKey));
+    const saved = JSON.parse(sessionStorage.getItem(conversationKey+":"+id) || sessionStorage.getItem(conversationKey));
     return saved?.id === id && Array.isArray(saved.turns) ? saved : null;
   } catch { return null; }
 }
@@ -42,7 +47,12 @@ const VIEWS = [
   { id: "review", label: "审核清单", icon: ClipboardList },
   { id: "snapshot", label: "数据快照", icon: BookOpen },
 ];
-const BUSINESS_VIEWS = VIEWS.filter(item => item.id !== "chat");
+const BUSINESS_VIEWS = [
+  VIEWS.find(v=>v.id==="profile"), VIEWS.find(v=>v.id==="candidates"),
+  ...(flags.favorites ? [{id:"favorites",label:"我的收藏",icon:Heart}]:[]),
+  VIEWS.find(v=>v.id==="plan"), {...VIEWS.find(v=>v.id==="review"),icon:BadgeCheck}
+];
+const titles={memory:"偏好与记忆",candidates:"院校与专业",plan:"我的志愿表",review:"志愿审核",snapshot:"数据与来源"};
 
 function bandOf(width) {
   return width >= 1024 ? "wide" : width >= 641 ? "mid" : "narrow";
@@ -104,7 +114,25 @@ export function App() {
   const [plans, setPlans] = useState([]);
   const [plan, setPlan] = useState(null);
   const [review, setReview] = useState(null);
-  const [view, setView] = useState("chat");
+  const [view, setView] = useState(flags.home?"home":"chat");
+  const [large,setLarge]=useState(()=>localStorage.getItem("jiyu.font")==="large");
+  const [sharing,setSharing]=useState(false);
+  const [reviewPosition,setReviewPosition]=useState(null);
+  const [advisor,setAdvisor]=useState(null);
+  const [advice,setAdvice]=useState(null);
+  const [favorites,setFavorites]=useState([]);
+  const [favoriteError,setFavoriteError]=useState("");
+  function toggleFont(){
+    localStorage.setItem("jiyu.font",large?"normal":"large");
+    setLarge(!large);
+  }
+  async function refreshFavorites(id){
+    if(!flags.favorites)return;
+    try{
+      const data=await client.favorites(id);
+      if(owner.current===id){setFavorites(data.items);setFavoriteError("")}
+    }catch(e){if(owner.current===id)setFavoriteError(e.message)}
+  }
   const [workbenchOpen, setWorkbenchOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
   const [turns, setTurns] = useState([]);
@@ -113,6 +141,7 @@ export function App() {
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const [initError, setInitError] = useState("");
+  const scopeEpoch=useRef(0);
   const [context, setContext] = useState({ batch: "本科批", round: "集中填报" });
   const [models, setModels] = useState(() => catalogModels(null));
   const [modelsReady, setModelsReady] = useState(false);
@@ -129,6 +158,16 @@ export function App() {
   const workbenchRowRef = useRef(null);
   const settingsRowRef = useRef(null);
   const active = useRef(false);
+  const owner = useRef(null);
+  const rowContext = useRef(null);
+  useEffect(()=>{rowContext.current=advisor;},[advisor]);
+  useEffect(()=>{
+    if(!profile)return;
+    try{
+      sessionStorage.setItem("scope:"+profile.id, JSON.stringify(context));
+      sessionStorage.setItem("compose:"+profile.id, text);
+    }catch{}
+  },[profile?.id,text,context]);
 
   useEffect(() => {
     const wide = matchMedia("(min-width: 1024px)");
@@ -163,7 +202,19 @@ export function App() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [sideOverlay]);
+  const navigation = useRef(null);
+  const queryCache = useRef(new Map());
+  function navigate(fn) {
+    if(busy)return;
+    if (navigation.current) navigation.current(fn);
+    else fn();
+  }
   function selectView(id) {
+    if(busy && view==="profile")return;
+    if(id==="plan" && view!=="review")setJump(null);
+    if(id!=="review"&&id!=="plan")setReviewPosition(null);
+    if(id!=="review" && id!=="plan"){setReviewPosition(null);setJump(null)}
+    if (view !== id && navigation.current) return navigate(() => {setView(id);setSideOverride(null)});
     setView(id);
     if (sideOverlay) setSideOverride(null);
   }
@@ -209,12 +260,13 @@ export function App() {
     if (!profileId) return;
     setMemoriesLoading(true);
     setMemoriesError(null);
-    try { setMemories(memoryList(await client.memories(profileId))); }
+    try { const response=await client.memories(profileId); if(profileId===owner.current)setMemories(memoryList(response)); }
     catch (error) { setMemoriesError(error.message); }
     finally { setMemoriesLoading(false); }
   }
   // 档案写入（档案面板/对话/OCR）后同步刷新记忆，保证双入口一致。
   function applyProfile(updated) {
+    if (owner.current!==updated.id)return;
     setProfile(updated);
     if (updated?.id) void reloadMemories(updated.id);
   }
@@ -224,35 +276,49 @@ export function App() {
     setPlansError(null);
     try {
       const data = await client.plans(profileId);
+      if(owner.current!==profileId)return [];
       setPlans(data.plans);
       return data.plans;
     } catch (error) {
-      setPlansError(error.message);
+      if(owner.current===profileId)setPlansError(error.message);
       return [];
     } finally {
-      setPlansLoading(false);
+      if(owner.current===profileId)setPlansLoading(false);
     }
   }
   async function loadPlan(id) {
-    if (!id) { setPlan(null); return null; }
+    if (!id) { setPlan(null); setReview(null); return null; }
     const next = await client.plan(id);
-    setPlan(next); return next;
+    if(next.profile_id!==owner.current)return null;
+    setPlan(next); setReview(next.latest_review||null); return next;
   }
 
   async function activateProfile(id, { keepPlan } = {}) {
     const nextProfile = await client.profile(id);
+    owner.current=id;
+    const conversation = savedConversation(id);
+    setTurns(conversation?.turns || []); setQuickReplies(conversation?.quickReplies || []);
+    setReview(null);
+    let draftText="";
+    try { draftText=sessionStorage.getItem("compose:"+id)||""; } catch { /* 仅保留内存状态 */ }
+    setText(draftText);
+    let priorScope;
+    try { priorScope=JSON.parse(sessionStorage.getItem("scope:"+id)||"null"); } catch { priorScope=null; }
+    setContext(validScope(priorScope,rules));
+    setJump(null); setNotice(null); setPlan(null); setPlans([]); setMemories([]);
+    setWorkbenchOpen(false);
     setProfile(nextProfile);
+    setFavorites([]);setFavoriteError("");setSharing(false);setReviewPosition(null);setAdvisor(null);setAdvice(null);
+    void refreshFavorites(id);
     setModelId(savedModelId(id));
     void reloadMemories(id);
     const list = await reloadPlans(id);
     const savedPlan = keepPlan ? localStorage.getItem(planKey) : null;
     const target = list.find(item => item.id === savedPlan) || list[0];
     const nextPlan = target ? await loadPlan(target.id) : null;
+    if(owner.current!==id)return;
     setPlan(nextPlan);
-    setReview(null);
-    const conversation = savedConversation(id);
-    setTurns(conversation?.turns || []);
-    setQuickReplies(conversation?.quickReplies || []);
+    setReview(nextPlan?.latest_review || null);
     return { profile: nextProfile, plan: nextPlan };
   }
 
@@ -286,45 +352,56 @@ export function App() {
     try {
       localStorage.setItem(profileKey, profile.id);
       if (plan) localStorage.setItem(planKey, plan.id);
-      sessionStorage.setItem(conversationKey, JSON.stringify({ id: profile.id, turns, quickReplies }));
+      sessionStorage.setItem(conversationKey+":"+profile.id, JSON.stringify({ id: profile.id, turns, quickReplies }));
     } catch { /* 存储不可用时仅在内存中继续 */ }
   }, [profile?.id, plan?.id, turns, quickReplies]);
 
   // ----- 共享数据动作 -----
   function onPlanChanged(updated) {
+    if(updated.profile_id!==owner.current)return;
     setPlan(updated);
-    setPlans(current => current.map(item => item.id === updated.id ? updated : item));
-    if (review && review.plan_version !== updated.current_version) setReview(null);
+    setPlans(current => current.some(item=>item.id===updated.id)?current.map(item => item.id === updated.id ? updated : item):[updated,...current]);
+    if (review && review.plan_id !== updated.id) {setReviewPosition(null);setReview(updated.latest_review||null)}
   }
   async function selectPlan(id) {
-    try { await loadPlan(id); setReview(null); }
+    if(busy)return;
+    setReviewPosition(null);setJump(null);
+    try { const next=await loadPlan(id); setReview(next?.latest_review||null); return next; }
     catch (error) { notify(error.message, true); }
   }
   async function runReview() {
+    if(plan && !versionOf(plan).items.length){notify("请先补充志愿。",true);return null}
     if (!plan) { notify("请先选择方案。", true); return null; }
     setBusy(true);
     try {
       const report = await client.review(plan.id, plan.current_version);
-      setReview(report);
+      if(owner.current!==profile.id)return null;
+      await reloadMeta();
+      if(owner.current!==profile.id)return null;
+      setReviewPosition(null);setJump(null);setReview(report);
       notify(`审核完成：阻断 ${report.items.filter(i => i.severity === "阻断").length} · 待核验 ${report.items.filter(i => i.severity === "待核验").length}。`, false);
       return report;
     } catch (error) { notify(error.message, true); return null; }
     finally { setBusy(false); }
   }
   async function insertCandidate(candidate) {
-    if (!plan) throw new Error("请先生成或选择一份方案。");
+    if (candidate.eligibility === "禁报") throw new Error(candidate.blocked_reasons.join("；"));
+    if (candidate.eligibility === "待核验" && !window.confirm("仅加入讨论稿，需核验："+candidate.pending_reasons.join("；"))) return;
+    if (!plan || plan.first_subject!==profile.first_subject || plan.batch!==context.batch || plan.round!==context.round) throw new Error("请先选择同批次方案。");
     const item = {
       plan_id: candidate.plan.plan_id, college_code: candidate.plan.college_code, major_code: candidate.plan.major_code,
       tier: candidate.tier, reason: (candidate.hit_conditions || []).join("；") || "人工选入合格草稿",
       reference: candidate.reference || null, source_ids: candidate.source_ids || [],
     };
-    const result = await client.changes(plan.id, { expected_version: plan.current_version, actions: [{ op: "insert", item }], confirm: false });
+    const result = await client.changes(plan.id, { expected_version: plan.current_version, actions: [{ op: "insert", item, accept_pending: candidate.eligibility==="待核验" }], confirm: candidate.eligibility==="待核验" });
     onPlanChanged(result.plan);
     notify("已加入方案第 " + versionOf(result.plan).items.length + " 位。", false);
   }
-  function jumpRow(row) {
+  function jumpRow(row,affected=null) {
+    if(view==="review")setReviewPosition({scroll:document.querySelector(".panel-scroll")?.scrollTop||0,
+      open:[...document.querySelectorAll(".ux-review-group[open]")].map(e=>e.dataset.key)});
     setView("plan");
-    setJump({ row, nonce: Date.now() });
+    setJump({ row, affected, nonce: Date.now() });
   }
   function goPlansFromWorkbench() {
     setWorkbenchOpen(false);
@@ -337,12 +414,14 @@ export function App() {
 
   // ----- 档案切换 -----
   async function selectProfile(id) {
+    if(busy)return;
     setBusy(true);
-    try { await activateProfile(id); setView("chat"); }
+    try { await activateProfile(id); setView(flags.home?"home":"chat"); }
     catch (error) { notify(error.message, true); }
     finally { setBusy(false); }
   }
   async function createProfile(label) {
+    if(busy)return;
     setBusy(true);
     try {
       const created = await client.createProfile(label);
@@ -358,6 +437,8 @@ export function App() {
     setBusy(true);
     try {
       await client.deleteProfile(target.id);
+      for(const key of ["compose:", "scope:", conversationKey+":", "editor:"])sessionStorage.removeItem(key+target.id);
+      queryCache.current.delete(target.id);
       const list = await reloadProfiles();
       if (list.length) await activateProfile(list[0].id);
       else {
@@ -372,12 +453,22 @@ export function App() {
   // ----- 对话 -----
   async function send(message = text) {
     const content = message.trim();
-    if (!content || !profile || active.current) return;
+    if(advisor && content){
+      try{
+        const info=await client.explain(advisor.plan_id,{version:advisor.version,row:advisor.row,question:content});
+        if(owner.current===profile.id&&rowContext.current===advisor)setAdvice(info);
+      }catch(e){notify(e.message,true)}
+      return;
+    }
+    if (!content || !profile || active.current || busy) return;
     active.current = true;
     setBusy(true); setNotice(null); setText(""); setQuickReplies([]);
     addTurn("user", content);
     try {
+      const sentScope = scopeEpoch.current;
       const result = await client.chat(profile.id, plan?.id || null, content, context, modelId);
+      if(owner.current!==profile.id)return;
+      if(result.scope && sentScope===scopeEpoch.current)chooseContext(result.scope);
       const cards = [];
       if (result.change_preview) cards.push({ type: "change_preview", data: result.change_preview });
       if (result.export_preview) cards.push({ type: "export_preview", data: result.export_preview });
@@ -391,6 +482,7 @@ export function App() {
       if (result.plan) { onPlanChanged(result.plan); }
       if (result.plan || result.plans) await reloadPlans(profile.id);
     } catch (error) {
+      if(owner.current!==profile.id)return;
       setText(content);
       notify(error.message, true);
     } finally {
@@ -405,6 +497,7 @@ export function App() {
     setBusy(true);
     try {
       const result = await client.scorecard(profile.id, file);
+      if(owner.current!==profile.id)return;
       applyProfile(result.profile);
       addTurn("user", "上传成绩单照片");
       addTurn("assistant", result.reply + "\n可在「考生档案」核对并确认。");
@@ -418,8 +511,8 @@ export function App() {
     setBusy(true);
     try {
       const result = data.restore != null
-        ? await client.restore(data.plan_id, { expected_version: data.expected_version, target_version: data.restore, confirm: true })
-        : await client.changes(data.plan_id, { expected_version: data.expected_version, actions: data.actions || [], confirm: true });
+        ? await client.restore(data.plan_id, { expected_version: data.expected_version, profile_version:data.profile_version, snapshot_id:data.snapshot_id, target_version: data.restore, confirm: true })
+        : await client.changes(data.plan_id, { expected_version: data.expected_version, profile_version:data.profile_version, snapshot_id:data.snapshot_id, actions: data.actions || [], confirm: true });
       onPlanChanged(result.plan);
       await reloadPlans(profile.id);
       addTurn("assistant", "已执行：" + (result.summary || "变更已落库") + "（版本 " + result.plan.current_version + "）。");
@@ -476,20 +569,46 @@ export function App() {
     onOpenReview: () => setView("review"),
   };
 
+  function chooseContext({batch,round}) {
+    scopeEpoch.current++;
+    setContext(validScope({batch,round},rules));
+  }
+  const scopeProps={context,onContext:chooseContext};
+  useEffect(()=>{
+    if (!plan || plan.profile_id!==profile?.id) return;
+    let alive=true;
+    const id=plan.id, version=plan.current_version;
+    client.status(id).then(data=>{
+      if(alive && data.review && data.review.plan_version===version) setReview(prev=>prev?.review_id===data.review.review_id?prev:data.review);
+    }).catch(e=>{if(alive)notify(e.message,true)});
+    return ()=>{alive=false};
+  },[plan?.id,plan?.current_version,profile?.version,meta?.snapshot?.digest]);
   const planCount = versionOf(plan)?.items.length ?? 0;
   const pendingCount = memories.filter(item => item.status === "pending").length;
   const empty = view === "chat" && !turns.length;
+  async function explainChoice(row){
+    try{
+      const current = await client.explain(plan.id,{version:plan.current_version,row});
+      if(owner.current!==profile.id)return;
+      setAdvisor(current);setAdvice(null);
+      setView("chat");
+    }catch(e){notify(e.message,true)}
+  }
+  const collectionProps={profile,context,onContext:chooseContext,sources,plan,plans,notify,favorites,
+    snapshot:meta?.snapshot, refresh:()=>refreshFavorites(profile.id),
+    onPlanChanged:result=>{onPlanChanged(result);void reloadPlans(profile.id)},
+    openPlan:()=>setView("plan"),selectPlan};
   const composerProps = {
     text, setText, onSend: () => send(), onFile: upload,
     canUpload: Boolean(profile), busy, disabled: !profile,
     onCandidates: () => setView("candidates"),
-    context, onContext: setContext, rules,
+    context, onContext: chooseContext, rules,
     models, modelId, onModelIdChange: setModelId, onOpenSettings: () => setModelOpen(true),
   };
   const attribution = <a className="attribution" href="https://github.com/OpenBMB/PilotDeck/tree/8492d17be5e497c9dc11b4b57191fa3448eb5984/ui"
     target="_blank" rel="noreferrer">前端基于 PilotDeck · AGPL-3.0</a>;
 
-  return <div className="app-shell">
+  return <div className={"app-shell"+(large?" ux-large":"")}>
     <div className="shell-titlebar">
       <div className="shell-titlebar-drag" aria-hidden="true" />
       <button ref={toggleRef} type="button" className="shell-toggle" onClick={toggleSide}
@@ -513,38 +632,54 @@ export function App() {
             <img src={emblemUrl} alt="" aria-hidden="true" />
           </span>
         </div>
+        {flags.home&&<button className="side-row" type="button" aria-label="首页" aria-current={view==="home"?"page":undefined} onClick={()=>selectView("home")}>
+          <Home size={17}/><span className="side-label">首页</span></button>}
         <button type="button" className="side-row side-chat" aria-current={view === "chat" ? "page" : undefined}
           aria-label="对话" onClick={() => selectView("chat")}>
-          <Compass size={17} aria-hidden="true" /><span className="side-label">对话</span>
+          <MessagesSquare size={17} aria-hidden="true" /><span className="side-label">AI 志愿顾问</span>
         </button>
-        <div className="side-group" aria-hidden="true">志愿工作区</div>
+        <div className="side-group" aria-hidden="true">志愿规划</div>
         <nav className="side-nav" aria-label="志愿工作区">
           {BUSINESS_VIEWS.map(({ id, label, icon: Icon }) =>
+            <div className="ux-nav" key={id}>
+            {id==="review" && <div className="side-group">填报准备</div>}
             <button key={id} type="button" className="side-row" aria-current={view === id ? "page" : undefined}
-              aria-label={label} onClick={() => selectView(id)}>
-              <Icon size={17} aria-hidden="true" /><span className="side-label">{label}</span>
+              title={titles[id]||label} aria-label={label} onClick={() => selectView(id)}>
+              <Icon size={17} aria-hidden="true" /><span className="side-label">{titles[id]||label}</span>
               {id === "memory" && pendingCount > 0 &&
                 <span className="side-count" aria-label={"待核对记忆 " + pendingCount + " 条"}>{pendingCount}</span>}
-            </button>)}
-          <button ref={workbenchRowRef} type="button" className="side-row" onClick={() => setWorkbenchOpen(true)}
+            </button></div>)}
+          <button ref={workbenchRowRef} type="button" className="side-row" onClick={() => navigate(()=>setWorkbenchOpen(true))}
             aria-label={`填报工作台，当前方案 ${planCount} 条有效志愿`}>
-            <SquarePen size={17} aria-hidden="true" /><span className="side-label">填报工作台</span>
+            <SquarePen size={17} aria-hidden="true" /><span className="side-label">模拟填报</span>
             <span className="side-count" aria-hidden="true">{planCount}</span>
           </button>
         </nav>
         <div className="side-bottom">
-          <button ref={settingsRowRef} type="button" className="side-row" aria-label="模型设置"
-            onClick={() => setModelOpen(true)}>
-            <Settings size={17} aria-hidden="true" /><span className="side-label">模型设置</span>
-          </button>
+          {[["snapshot",Database,"数据快照"],["memory",Brain,"记忆"]].map(([id,Icon,label])=>
+            <button type="button" key={id} title={titles[id]} aria-label={label} className="side-row" aria-current={view===id?"page":undefined} onClick={()=>selectView(id)}>
+              <Icon size={17}/><span className="side-label">{titles[id]}</span>{id==="memory"&&pendingCount>0&&<span className="side-count">{pendingCount}</span>}
+            </button>)}
+          <button className="side-row" aria-label="系统设置" aria-current={view==="settings"?"page":undefined} onClick={()=>selectView("settings")}><Settings size={17}/><span className="side-label">系统设置</span></button>
           <SideProfile profiles={profiles} profile={profile} busy={busy} rail={sideRail}
-            onSelect={selectProfile} onCreate={createProfile} onDelete={deleteProfile} />
+            onSelect={id=>navigate(()=>selectProfile(id))} onCreate={name=>navigate(()=>createProfile(name))} onDelete={target=>navigate(()=>deleteProfile(target))} />
         </div>
       </aside>}
 
       <main className="shell-main view-main">
         {initError ? <div className="error" role="alert">{initError} <button onClick={() => location.reload()}>重试</button></div>
           : !profile ? <p role="status" className="muted">正在连接本地河北志愿助手…</p>
+          : view === "home" ? <div className="panel-scroll">
+            {notice && <div role="status" className={notice.error?"error":"notice"}>{notice.text}</div>}
+            <HomePage key={profile.id} {...scopeProps} {...{profile,plan,review,selectView,selectPlan,plans,meta,rules}}
+              error={plansError} loading={plansLoading} retry={()=>activateProfile(profile.id,{keepPlan:true})}
+              exportPlan={()=>setSharing(true)} composer={<Composer {...composerProps} onSend={()=>{if(text.trim()){setView("chat");void send()}}}/>}/>
+            </div>
+          : view === "chat" && advisor ? <div className="panel-scroll">
+            <RowAdvisor data={advisor} advice={advice} sources={sources} plan={plan} close={()=>{setAdvisor(null);setAdvice(null)}} onPlanChanged={onPlanChanged} notify={notify} back={()=>{setAdvisor(null);setAdvice(null);jumpRow(advisor.row)}}/>
+            {notice&&<p role="alert">{notice.text}</p>}
+            <Composer {...composerProps} canUpload={false} />
+          </div>
           : view === "chat" ? (empty ? <div className="chat-empty">
             <TypewriterHeading sessionKey={profile.id} />
             {notice && <div className={notice.error ? "error" : "notice"} role={notice.error ? "alert" : "status"}>{notice.text}</div>}
@@ -565,9 +700,11 @@ export function App() {
               {attribution}
             </div>
           </div>)
-          : <div className="panel-scroll">
+          : <div className="panel-scroll" key={view}>
             {notice && <div className={notice.error ? "error" : "notice"} role={notice.error ? "alert" : "status"}>{notice.text}</div>}
-            {view === "profile" && <ProfilePanel profile={profile} rules={rules} notify={notify}
+            {view === "settings" && <PersonalSettings {...{profile,selectView,large}} toggle={toggleFont} openModel={()=>setModelOpen(true)} settingsRef={settingsRowRef}/>}
+            {view === "favorites" && <Favorites key={profile.id+context.batch+context.round+profile.version} {...collectionProps} error={favoriteError} goCandidates={()=>setView("candidates")} />}
+            {view === "profile" && <ProfilePanel key={profile.id} navigation={navigation} onNext={()=>setView("candidates")} profile={profile} rules={rules} notify={notify}
               onProfile={applyProfile} reloadProfile={async id => { const next = await client.profile(id); setProfile(next); void reloadMemories(id); }} />}
             {view === "memory" && <MemoryPage profile={profile} memories={memories} loading={memoriesLoading}
               error={memoriesError} onRetry={() => reloadMemories(profile.id)} notify={notify}
@@ -576,19 +713,20 @@ export function App() {
                 // 类型化槽编辑会 bump 档案版本：同步刷新档案，保持双入口一致。
                 try { setProfile(await client.profile(profile.id)); } catch { /* 刷新失败保留当前档案 */ }
               }} />}
-            {view === "candidates" && <Candidates profile={profile} plan={plan} rules={rules} sources={sources}
+            {view === "candidates" && <Candidates collection={collectionProps} key={[profile.id,context.batch,context.round].join("|")} {...scopeProps} cache={queryCache.current} goPlan={()=>setView("plan")} profile={profile} plan={plan} rules={rules} sources={sources}
               onInsert={insertCandidate} notify={notify} />}
-            {view === "plan" && <PlanPanel profile={profile} plans={plans} plan={plan} rules={rules} sources={sources}
+            {view === "plan" && <PlanPanel answer={(item,row)=>explainChoice(row)} share={()=>setSharing(true)} backToReview={()=>{setJump(null);setView("review")}} snapshot={meta?.snapshot} key={profile.id} {...scopeProps} goCandidates={()=>setView("candidates")} profile={profile} plans={plans} plan={plan} rules={rules} sources={sources}
               onSelectPlan={selectPlan} onPlanChanged={onPlanChanged} onPlansChanged={() => reloadPlans(profile.id)}
               onReview={async () => { const report = await runReview(); if (report) setView("review"); }}
               notify={notify} reloadPlan={loadPlan} jump={jump} />}
-            {view === "review" && <ReviewPanel review={review} plan={plan} onJumpRow={jumpRow} onRunReview={runReview} busy={busy} />}
+            {view === "review" && <ReviewPanel back={reviewPosition} key={review?.review_id||"empty"} profile={profile} meta={meta} review={review} plan={plan} onJumpRow={(row,affected)=>planCount?jumpRow(row,affected):setView("plan")} onRunReview={runReview} busy={busy} />}
             {view === "snapshot" && <Snapshot meta={meta} onMetaChanged={reloadMeta} notify={notify} />}
           </div>}
       </main>
     </div>
 
-    {profile && <Workbench opened={workbenchOpen} onClose={() => { setWorkbenchOpen(false); workbenchRowRef.current?.focus(); }}
+    {plan && sharing && <ExportOptions plan={plan} onExport={onExport} notify={notify} opened={sharing} onClose={()=>setSharing(false)}/>}
+    {profile && <Workbench key={profile.id} meta={meta} opened={workbenchOpen} onClose={() => { setWorkbenchOpen(false); workbenchRowRef.current?.focus(); }}
       profile={profile} plans={plans} plansLoading={plansLoading} plansError={plansError}
       onRetryPlans={() => reloadPlans(profile.id)} onGoPlans={goPlansFromWorkbench} notify={notify} />}
     <ModelSettings opened={modelOpen} onClose={() => { setModelOpen(false); void reloadModels(); settingsRowRef.current?.focus(); }} notify={notify} />

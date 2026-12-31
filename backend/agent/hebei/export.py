@@ -38,7 +38,7 @@ FORMATS = ("xlsx", "pdf", "both")
 MAIN_COLUMNS = ["序号", "院校代号", "专业代号", "院校名称", "专业名称", "档位", "入选理由", "锁定"]
 REVIEW_COLUMNS = ["检查项", "志愿序号", "级别", "证据", "建议", "规则来源"]
 SOURCE_COLUMNS = ["来源ID", "发布机构", "标题", "链接", "发布时间", "定位"]
-DRAFT_BANNER = "讨论稿（未审核或含待核验事项）"
+DRAFT_BANNER = "讨论稿（仅供讨论，填报前须核对）"
 PDF_FONT = "STSong-Light"
 
 # CID 字体无需随包携带字体文件即可显示中文。
@@ -53,9 +53,27 @@ def _formats_of(format: str) -> list[str]:
 
 # ---------- 预览与授权 ----------
 
+def export_binding(store, catalog, plan, version):
+    from .review import review_status, RULES_VERSION
+    profile = store.get_profile(plan.profile_id)
+    report = store.latest_review(plan.id, version.version)
+    if not version.items:
+        raise WorkflowError("请先补充志愿，空方案无法导出。", 422)
+    return dict(current_version=plan.current_version, profile_version=profile.version,
+                snapshot_id=catalog.digest, rules_version=RULES_VERSION,
+                review_id=report.review_id if report else None,
+                status=review_status(plan, profile, catalog, report))
+
+
+def validate_preview(store, catalog, record):
+    plan = store.get_plan(record.plan_id)
+    if record.binding != export_binding(store, catalog, plan, plan.version(record.plan_version)):
+        raise WorkflowError("审核或数据已变化，请重新预览导出。", 409)
+
+
 def preview_export(store: HebeiStore, catalog: HebeiCatalog, plan: Plan,
                    version_number: int | None = None, format: str = "both",
-                   anonymized: bool = True) -> dict:
+                   anonymized: bool = True, hide_scores: bool = True, draft: bool = False) -> dict:
     """生成导出请求并保存 ExportRecord（path 为空），返回契约 preview 字段。
 
     discussion_draft：该版本无绑定审核，或审核含「待核验」项。
@@ -64,22 +82,25 @@ def preview_export(store: HebeiStore, catalog: HebeiCatalog, plan: Plan,
     """
     version = plan.version(version_number)
     review = store.latest_review(plan.id, version.version)
-    discussion_draft = review is None or review.pending
+    binding = export_binding(store, catalog, plan, version)
+    discussion_draft = draft or binding["status"] != "已审核"
     formats = _formats_of(format)
     request_id = secrets.token_urlsafe(16)
     for fmt in formats:
         record_id = request_id if len(formats) == 1 else f"{request_id}-{fmt}"
         store.save_export(ExportRecord(
             id=record_id, plan_id=plan.id, plan_version=version.version,
-            format=fmt, anonymized=bool(anonymized), discussion_draft=discussion_draft,
+            binding=binding, hide_scores=hide_scores, format=fmt, anonymized=bool(anonymized), discussion_draft=discussion_draft,
         ))
     return {
         "request_id": request_id,
-        "plan_name": plan.name,
+        "plan_name": "志愿方案" if anonymized else plan.name,
+        "status": binding["status"],
         "version": version.version,
         "formats": formats,
         "discussion_draft": discussion_draft,
         "rows": len(version.items),
+        "hide_scores": hide_scores,
         "anonymized": bool(anonymized),
     }
 
@@ -109,6 +130,11 @@ def _context(store: HebeiStore, catalog: HebeiCatalog, record: ExportRecord) -> 
     profile = store.get_profile(plan.profile_id)
     review = store.latest_review(plan.id, version.version)
     bundle = catalog.require_bundle()
+    student_label = "匿名考生" if record.anonymized else profile.label
+    if not record.hide_scores:
+        facts = [f"{label} {fact.value}" for label, fact in
+                 (("总分", profile.score), ("位次", profile.rank)) if fact and fact.confirmed]
+        student_label = "　".join([student_label, *facts])
     rows = []
     for index, item in enumerate(version.items, 1):
         data = catalog.get_plan(item.plan_id)
@@ -119,9 +145,14 @@ def _context(store: HebeiStore, catalog: HebeiCatalog, record: ExportRecord) -> 
             "college": data.college if data else "",
             "major": data.major if data else "",
             "tier": item.tier or "",
-            "reason": item.reason,
+            "reason": "请查阅审核清单" if record.anonymized or record.hide_scores else item.reason,
             "locked": "是" if item.locked else "否",
         })
+    if (record.anonymized or record.hide_scores) and review:
+        review = review.model_copy(update={"review_id": "匿名", "items": [
+            i.model_copy(update={"evidence": "已隐藏个人信息", "suggestion": "请本人对照原方案核查"})
+            for i in review.items
+        ]})
     if review is None:
         review_status = "未审核"
     elif review.blocked:
@@ -137,13 +168,13 @@ def _context(store: HebeiStore, catalog: HebeiCatalog, record: ExportRecord) -> 
         "bundle": bundle,
         "rows": rows,
         "meta": {
-            "plan_name": plan.name,
+            "plan_name": "志愿方案" if record.anonymized else plan.name,
             "version": version.version,
             "batch_line": f"{plan.batch} · {plan.round} · {plan.year}年 · {plan.first_subject}",
             "digest_short": (catalog.digest or version.snapshot_id)[:8],
-            "review_status": review_status,
+            "review_status": record.binding["status"] if record.binding else review_status,
             "data_time": catalog.last_checked or version.created_at,
-            "student_label": f"考生{profile.id[:4]}" if record.anonymized else profile.label,
+            "student_label": student_label,
             "discussion_draft": record.discussion_draft,
         },
     }
@@ -369,6 +400,8 @@ def write_export(store: HebeiStore, catalog: HebeiCatalog, export_id: str,
     - 授权一次性：记录 path 已非空时拒绝重复写入（409）。
     """
     records = _resolve_records(store, export_id)
+    for record in records:
+        validate_preview(store, catalog, record)
     if any(record.path for record in records):
         raise WorkflowError("该导出授权已使用，不能重复写入；请重新发起导出预览。", 409)
     if not isinstance(path, str) or not path.strip():
@@ -393,9 +426,12 @@ def write_export(store: HebeiStore, catalog: HebeiCatalog, export_id: str,
     contents: dict[str, bytes] = {}
     for record in records:
         context = _context(store, catalog, record)
+        validate_preview(store, catalog, record)
         contents[record.format] = (_build_xlsx(context) if record.format == "xlsx"
                                    else _build_pdf(context))
 
+    for record in records:
+        validate_preview(store, catalog, record)
     paths: list[str] = []
     for record in records:
         file = targets[record.format]

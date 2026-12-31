@@ -98,6 +98,67 @@ class E2EApiTests(unittest.TestCase):
             time.sleep(0.4)
         self.fail(f"任务未在 {timeout}s 内到达 {states}，当前 {last}")
 
+    def test_favorites_manual_plan_and_versions(self):
+        import backend.main as service
+        root = "/api/hebei"
+        _, profile = request("POST", root + "/profiles", {"label": "对比样本"})
+        path = root + "/profiles/" + profile["id"]
+        status, profile = request("PUT", path, {"version": 0, "patch": {
+            "first_subject": "物理", "electives": ["化学", "生物"],
+            "rank": {"value": 10000, "source": "考生确认", "confirmed": True},
+        }})
+        self.assertEqual(status, 200, profile)
+        scope = {"batch": "本科批", "round": "集中填报"}
+        _, candidates = request("POST", root + "/candidates", dict(scope, profile_id=profile["id"]))
+        snapshot = service.catalog.digest
+        selected = [dict(scope, plan_id=c["plan"]["plan_id"], snapshot_id=snapshot)
+                    for c in candidates["items"][:5]]
+        self.assertEqual(len(selected), 5)
+        for entry in selected:
+            self.assertEqual(request("PUT", path + "/favorites", entry)[0], 200)
+        request("PUT", path + "/favorites", dict(selected[0], note="家长意见"))
+        favorites = request("GET", path + "/favorites")[1]["items"]
+        self.assertEqual(len(favorites), 5)
+        self.assertEqual(sum(f["note"] == "家长意见" for f in favorites), 1)
+        for size, expected in ((1, 422), (2, 200), (4, 200), (5, 422)):
+            self.assertEqual(request("POST", path + "/compare", selected[:size])[0], expected)
+        mixed = [selected[0], dict(selected[1], round="征集填报")]
+        self.assertEqual(request("POST", path + "/compare", mixed)[0], 422)
+        rows = [{k: c["plan"][k] for k in ("plan_id", "college_code", "major_code")}
+                for c in candidates["items"][:2]]
+        body = dict(scope, items=rows, snapshot_id=snapshot, profile_id=profile["id"],
+                    profile_version=profile["version"], accept_pending=True)
+        status, result = request("POST", root + "/plans/manual", body)
+        self.assertEqual(status, 201, result)
+        plan_path = root + "/plans/" + result["plan"]["id"]
+        actions = [{"op": "priority", "plan_id": rows[0]["plan_id"], "priority": "优先"}]
+        command = dict(expected_version=1, actions=actions)
+        for stale in ({"profile_version": 0}, {"snapshot_id": "changed"}):
+            self.assertEqual(request("POST", plan_path + "/changes", dict(command, **stale))[0], 409)
+        chosen = {"version": 1, "row": 1, "question": "为什么推荐该专业？"}
+        code, explanation = request("POST", plan_path + "/explain", chosen)
+        self.assertEqual(code, 200, explanation)
+        self.assertEqual(explanation["selected"]["plan"]["plan_id"], rows[0]["plan_id"])
+        self.assertIn("snapshot_id", explanation)
+        self.assertEqual(request("POST", plan_path + "/changes", dict(command, preview_only=True))[0], 200)
+        self.assertEqual(request("GET", plan_path)[1]["current_version"], 1)
+        status, changed = request("POST", plan_path + "/changes", command)
+        self.assertEqual(status, 200, changed)
+        version = changed["plan"]["versions"][-1]
+        self.assertEqual(version["items"][0]["priority"], "优先")
+        self.assertEqual(request("POST", plan_path + "/explain", chosen)[0], 409)
+        # 收藏属于档案，移除收藏后不应触碰方案版本。
+        from urllib.parse import urlencode
+        key = favorites[0]
+        query = urlencode({"scope": key["key"], "plan_id": key["plan_id"]})
+        self.assertEqual(request("DELETE", path + "/favorites?" + query)[0], 200)
+        self.assertEqual(len(request("GET", path + "/favorites")[1]["items"]), 4)
+        self.assertEqual(request("GET", plan_path)[1]["current_version"], 2)
+        self.assertEqual(version["version"], 2)
+        self.assertEqual(request("POST", plan_path + "/changes", command)[0], 409)
+        self.assertEqual(request("POST", plan_path + "/restore",
+                                 {"expected_version": 1, "target_version": 1, "confirm": True})[0], 409)
+
     def _run_batch_loop(self, batch: str):
         """96 条完整闭环：编码、排序、保存、导出、预填与回读。"""
         from openpyxl import load_workbook
@@ -175,6 +236,44 @@ class E2EApiTests(unittest.TestCase):
         data_rows = [row for row in sheet.iter_rows() if isinstance(row[0].value, int)]
         self.assertEqual(len(data_rows), 96)
         workbook.close()
+
+        # 在回执和导出完成后验证长表预览、锁定与撤销，不干扰任务授权版本。
+        plan_path = f"/api/hebei/plans/{plan['id']}"
+        original = plan["versions"][-1]["items"]
+        move = {"op": "move", "plan_id": original[79]["plan_id"], "position": 5}
+        command = {"expected_version": plan["current_version"], "actions": [move]}
+        self.assertEqual(request("POST", plan_path + "/changes", dict(command, preview_only=True))[0], 200)
+        self.assertEqual(request("GET", plan_path)[1]["current_version"], plan["current_version"])
+        status, result = request("POST", plan_path + "/changes", dict(command, confirm=True))
+        self.assertEqual(status, 200, result)
+        changed = result["plan"]
+        self.assertEqual(changed["current_version"], plan["current_version"] + 1)
+        moved = changed["versions"][-1]["items"]
+        self.assertEqual(moved[4], original[79])
+        self.assertEqual([r["plan_id"] for r in moved], [r["plan_id"] for r in
+                         original[:4] + [original[79]] + original[4:79] + original[80:]])
+        status, result = request("POST", plan_path + "/changes", {
+            "expected_version": changed["current_version"],
+            "actions": [{"op": "lock", "plan_id": moved[4]["plan_id"]}],
+        })
+        self.assertEqual(status, 200, result)
+        locked = result["plan"]["current_version"]
+        actions = [{"op": "remove", "plan_id": moved[i]["plan_id"]} for i in (5, 8)]
+        cmd = {"expected_version": locked, "actions": actions, "confirm": True}
+        invalid = [actions[0], {"op": "remove", "plan_id": moved[0]["plan_id"]}]
+        self.assertEqual(request("POST", plan_path + "/changes", dict(cmd, actions=invalid))[0], 422)
+        status, result = request("POST", plan_path + "/changes", cmd)
+        self.assertEqual(status, 200, result)
+        self.assertEqual(len(result["plan"]["versions"][-1]["items"]), 94)
+        for current, target, count in ((locked+1, locked, 96), (locked+2, locked+1, 94)):
+            status, result = request("POST", plan_path + "/restore", {
+                "expected_version": current, "target_version": target, "confirm": True})
+            self.assertEqual(status, 200, result)
+            version = result["plan"]["versions"][-1]
+            self.assertEqual(version["version"], current+1)
+            self.assertEqual(len(version["items"]), count)
+            self.assertEqual(version["items"][4]["plan_id"], original[79]["plan_id"])
+            self.assertTrue(version["items"][4]["locked"])
 
     def test_96_both_batches(self):
         # 重新装载含本科/专科各 120 条候选的快照（档位配额均衡）。
@@ -292,6 +391,12 @@ class E2EApiTests(unittest.TestCase):
         })
         self.assertEqual(status, 200)
         self.assertIn("移到第 3 位", chat["reply"])
+        preview = chat["change_preview"]
+        self.assertEqual(preview["expected_version"],1)
+        status, change = request("POST", f"/api/hebei/plans/{plan['id']}/changes", {
+            "expected_version": preview["expected_version"],"actions":preview["actions"],"confirm":True})
+        self.assertEqual(status,200,change)
+        self.assertEqual(change["plan"]["current_version"],2)
         status, stale = request("POST", f"/api/hebei/plans/{plan['id']}/changes", {
             "expected_version": 1, "actions": [],
         })

@@ -56,14 +56,14 @@ def student_rank(catalog: HebeiCatalog, profile: Profile) -> tuple[int | None, s
     """考生位次：已确认位次优先；只有分数时用当年同科类分段表靠后端保守试算。"""
     if profile.rank is not None and profile.rank.confirmed:
         return int(profile.rank.value), "本人已确认位次"
-    if profile.score is not None and profile.first_subject:
+    if profile.score is not None and profile.score.confirmed and profile.first_subject:
         derived = catalog.conservative_rank(
             profile.year, profile.first_subject, int(profile.score.value)
         )
         if derived is not None:
             return derived, "按当年分段表同分区间靠后端保守试算，可在档案中更正"
     if profile.rank is not None:
-        return int(profile.rank.value), "位次待本人确认"
+        return None, "位次待本人确认"
     return None, "缺少位次或可换算的分数"
 
 
@@ -361,14 +361,21 @@ def generate_plan(catalog: HebeiCatalog, store: HebeiStore, profile: Profile, *,
                   batch: str, round_name: str = "集中填报", name: str = "",
                   target_count: int = 96, mix: dict[str, float] | None = None,
                   locked: list[PlanItem] | None = None,
-                  include_pending: bool = False) -> tuple[Plan, dict]:
+                  include_pending: bool = False, preview: bool = False) -> tuple[Plan, dict]:
     import secrets
     check_scope(batch, round_name)
     if not 1 <= target_count <= MAX_CHOICES:
         raise WorkflowError(f"目标条数须在 1–{MAX_CHOICES} 之间。", 422)
     if profile.first_subject is None:
         raise WorkflowError("请先在档案中确认首选科目。", 422)
-    mix = mix or dict(profile.preferences.risk_mix or DEFAULT_MIX)
+    from .models import Preferences
+    if mix is not None:
+        try:
+            mix = Preferences(risk_mix=mix).risk_mix
+        except ValueError as exc:
+            raise WorkflowError("冲、稳、保、垫比例须完整、非负且合计为 100%。", 422) from exc
+    else:
+        mix = dict(profile.preferences.risk_mix or DEFAULT_MIX)
     candidates = build_candidates(catalog, profile, batch, round_name)
     picked, shortage = _allocate(candidates, target_count, mix, include_pending)
     locked = locked or []
@@ -413,8 +420,8 @@ def generate_plan(catalog: HebeiCatalog, store: HebeiStore, profile: Profile, *,
     if shortage:
         summary += "；缺额：" + "、".join(f"{tier}缺{count}条" for tier, count in shortage.items())
     plan.append_version(items, summary, profile.version, snapshot_id, RULES_VERSION)
-    store.save_new_plan(plan)
     report = {
+        "profile_version": profile.version,
         "target": target_count, "generated": len(items), "shortage": shortage,
         "mix": mix, "include_pending": include_pending,
         "tier_counts": {tier: sum(1 for item in items if item.tier == tier) for tier in TIERS},
@@ -426,6 +433,11 @@ def generate_plan(catalog: HebeiCatalog, store: HebeiStore, profile: Profile, *,
         "main_limits": _main_limits(candidates, shortage),
         "snapshot_id": snapshot_id, "rules_version": RULES_VERSION,
     }
+    if not preview:
+        if not items:
+            limits = "；".join(report["main_limits"]) or "参考资料不足或筛选条件过严"
+            raise WorkflowError(f"暂无可推荐志愿。{limits}。请查看候选或预览含待核验条目的讨论稿。", 422)
+        store.save_new_plan(plan)
     return plan, report
 
 

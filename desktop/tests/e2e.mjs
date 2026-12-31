@@ -100,6 +100,15 @@ async function testBusiness() {
   await page.locator("label:has-text('首选科目') select").selectOption("物理");
   await page.locator(".electives label:has-text('化学') input").check();
   await page.locator(".electives label:has-text('生物') input").check();
+  await page.locator(".fact-row label:has-text('总分') input").fill("570");
+  await click(page, "对话");
+  await click(page, "保留草稿");
+  await page.locator(".profile-body").waitFor({state:"detached"});
+  await page.reload();
+  await page.getByRole("button", {name:"考生档案",exact:true}).waitFor({timeout:30000});
+  await click(page,"考生档案");
+  await click(page,"恢复草稿");
+  assert.equal(await page.locator(".fact-row label:has-text('总分') input").inputValue(),"570");
   await page.locator(".fact-row label:has-text('总分') input").fill("600");
   await page.locator(".fact-row label:has-text('位次') input").fill("10000");
   await click(page, "保存档案");
@@ -129,7 +138,10 @@ async function testBusiness() {
   await click(page, "创建任务");
   await desk.getByRole("button", { name: "授权开始" }).waitFor({ timeout: 15000 });
   await click(page, "授权开始");
-  await desk.getByText("待本人提交", { exact: false }).first().waitFor({ timeout: 90000 });
+  const completion = await Promise.race([
+    desk.locator(".confirmation").waitFor({timeout:90000}).then(()=>"ready"),
+    desk.locator("[role=alert]").first().waitFor({timeout:90000}).then(()=>"error")]);
+  assert.equal(completion,"ready",(await desk.innerText()).slice(-700));
   assert.ok(await desk.getByRole("button", { name: "确认并提交" }).isDisabled());
   await desk.locator(".confirmation input[type=checkbox]").check();
   await click(page, "确认并提交");
@@ -147,6 +159,8 @@ async function testBusiness() {
   await click(page, "对话");
   await send(page, "把第 1 条移到第 3 位");
   await lastReply(page, "移到第 3 位");
+  await click(page,"确认执行");
+  await lastReply(page,"版本 3");
   await page.getByRole("button", { name: /填报工作台/ }).click();
   await desk.waitFor();
   await desk.getByLabel("选择方案").selectOption({ index: 1 });
@@ -219,6 +233,7 @@ async function testMemoryPickerProviders() {
   await page.waitForURL(origin + "/desktop", { timeout: 60000 });
   await page.getByRole("textbox", { name: "给河北志愿助手发消息" }).waitFor({ timeout: 30000 });
 
+  await click(page, "对话");
   // 模型选择器：分组弹层 + 本地规则兜底
   await page.getByRole("button", { name: /选择模型，当前/ }).click();
   const pop = page.getByRole("group", { name: "选择模型" });
@@ -252,7 +267,8 @@ async function testMemoryPickerProviders() {
   await mem.getByText("倾向计算机").waitFor({ state: "detached" });
 
   // 服务商管理：预设新建 → Key 掩码 → 删除清理
-  await page.getByRole("button", { name: "模型设置", exact: true }).click();
+  await click(page,"系统设置");
+  await click(page,"管理模型与连接");
   const settings = page.getByRole("dialog");
   await settings.getByRole("button", { name: "新建服务商" }).click();
   await settings.getByLabel("预设").selectOption("deepseek");

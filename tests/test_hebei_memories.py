@@ -624,7 +624,7 @@ class ChatModelTests(MemoryCase):
             return {"ok": True, "reply": "[]"}
         with mock.patch.object(prov_mod, "chat_request", side_effect=fake_chat):
             response = self.client.post("/api/hebei/chat", json={
-                "profile_id": self.profile.id, "message": "你好",
+                "profile_id": self.profile.id, "message": "你好，手机13812345678",
                 "model_id": "deepseek/deepseek-chat"})
         self.assertEqual(response.status_code, 200)
         body = response.json()
@@ -632,6 +632,9 @@ class ChatModelTests(MemoryCase):
         self.assertTrue(body["memory_trace"]["used_memory_ids"])
         self.assertEqual(captured[0]["model"], "deepseek-chat")
         context = json.dumps(captured[0]["messages"], ensure_ascii=False)
+        self.assertNotIn("13812345678", context)
+        self.assertNotIn("fact.rank", context)
+        self.assertNotIn("fact.score", context)
         self.assertIn("记忆", context)  # 活跃记忆摘要注入
 
     def test_chat_memory_context_redacted(self):

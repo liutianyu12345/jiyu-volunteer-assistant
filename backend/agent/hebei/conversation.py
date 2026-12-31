@@ -17,7 +17,7 @@ from backend.agent.hebei.models import (
     Constraint, Fact, Plan, PlanItem, Preferences, Profile, WorkflowError,
 )
 from backend.agent.hebei.planops import ChangeAction, diff_items, needs_confirmation
-from backend.agent.hebei.rules import ELECTIVES, MAX_CHOICES, TIERS, elective_satisfied
+from backend.agent.hebei.rules import ELECTIVES, MAX_CHOICES, TIERS, elective_satisfied, rounds_of
 from backend.agent.hebei.store import HebeiStore
 
 Intent = Literal[
@@ -91,6 +91,17 @@ def _round_in(text: str) -> str:
         index = {"一": 1, "二": 2, "三": 3}.get(match[1], match[1])
         return f"征集{index}"
     return "集中填报"
+
+
+def _selected_round(text: str, batch: str, provided: str | None, previous: str | None) -> str:
+    if "征集" in text:
+        return _round_in(text)
+    if "集中填报" in text:
+        return "集中填报"
+    if provided:
+        return provided
+    rounds = rounds_of(batch)
+    return previous if previous in rounds else rounds[0]
 
 
 def _count_in(text: str) -> int | None:
@@ -242,10 +253,10 @@ def parse_message(text: str, profile: Profile, plan: Plan | None,
             batch = _batch_in(text)
             if batch:
                 batches = [batch]
-            elif plan:
-                batches = [plan.batch]
             elif context_batch:
                 batches = [context_batch]
+            elif plan:
+                batches = [plan.batch]
             else:
                 questions.append("要生成哪个批次的方案？本科批还是专科批？")
         count = _count_in(text)
@@ -307,6 +318,7 @@ class ChatResult(BaseModel):
     task: dict | None = None
     export_preview: dict | None = None
     candidates: dict | None = None
+    scope: dict[str, str] | None = None
     pending_questions: list[str] = Field(default_factory=list)
     change_preview: dict | None = None
     executed: list[str] = Field(default_factory=list)
@@ -317,10 +329,8 @@ class ChatResult(BaseModel):
 
 
 def _fact(value: Any, source: str = "对话录入") -> Fact:
-    if isinstance(value, dict):
-        return Fact(value=value["value"], source=value.get("source", source),
-                    confirmed=value.get("confirmed", True))
-    return Fact(value=value, source=source, confirmed=True)
+    return Fact(value=value["value"] if isinstance(value, dict) else value,
+                source=source, confirmed=False)
 
 
 async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: str,
@@ -330,7 +340,7 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
                       memory_service=None) -> ChatResult:
     from backend.agent.hebei import recommend, review as review_mod
     from backend.agent.hebei.memories import MemoryService
-    from backend.agent.hebei.planops import apply_changes, restore_version
+    from backend.agent.hebei.planops import apply_changes, checked_changes, restore_version
 
     if memory_service is None:
         memory_service = MemoryService(store)
@@ -395,7 +405,7 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
 
             profile = store.edit_profile(profile_id, profile.version, apply_profile,
                                          after=memory_service.sync_from_profile)
-            notes.append("已更新档案（来源：对话录入，可在档案页更正）。")
+            notes.append("已记录对话信息，请到考生档案核对并确认成绩和位次。")
         elif intent == "set_preferences":
             def apply_prefs(current: Profile) -> None:
                 if "interests" in params:
@@ -415,13 +425,18 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
             if not batch:
                 questions.append("要生成哪个批次的方案？")
                 continue
-            new_plan, report = recommend.generate_plan(
-                catalog, store, profile, batch=batch,
-                round_name=params.get("round") or context_round or "集中填报",
-                name=params.get("name", ""), target_count=params.get("target_count", 96),
-                mix=params.get("mix"), include_pending=params.get("include_pending", False),
-            )
+            try:
+                new_plan, report = recommend.generate_plan(
+                    catalog, store, profile, batch=batch,
+                    round_name=_selected_round(text, batch, params.get("round"), context_round),
+                    name=params.get("name", ""), target_count=params.get("target_count", 96),
+                    mix=params.get("mix") if re.search(r"比例|%|％", text) else None, include_pending=bool(re.search(r"含待核验|待核验条目|连同待核验", text)),
+                )
+            except WorkflowError as exc:
+                notes.append(str(exc))
+                continue
             plan = new_plan
+            result.scope = {"batch": new_plan.batch, "round": new_plan.round}
             result.plan = new_plan.model_dump(mode="json")
             summary = f"已生成「{new_plan.name}」版本 1，共 {report['generated']} 条。"
             if report["shortage"]:
@@ -452,10 +467,11 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
             if not actions:
                 continue
             version = plan.version()
-            new_items, summary = apply_changes(catalog, version.items, actions)
-            if needs_confirmation(actions):
+            new_items, summary = checked_changes(catalog, profile, plan, actions)
+            if any(a.op in ("remove","move","insert","sort","filter_remove") for a in actions) or needs_confirmation(actions):
                 result.change_preview = {
                     "plan_id": plan.id, "expected_version": plan.current_version,
+                    "profile_version": profile.version, "snapshot_id": catalog.digest,
                     "actions": [action.model_dump() for action in actions],
                     "diff": diff_items(version.items, new_items), "summary": summary,
                 }
@@ -526,6 +542,7 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
             items, summary = restore_version(plan, target)
             result.change_preview = {
                 "plan_id": plan.id, "expected_version": plan.current_version,
+                "profile_version": profile.version, "snapshot_id": catalog.digest,
                 "restore": target,
                 "diff": diff_items(plan.version().items, items), "summary": summary,
             }
@@ -556,9 +573,9 @@ async def handle_chat(store: HebeiStore, catalog: HebeiCatalog, *, profile_id: s
                 notes.append("审核无阻断。请在浏览器工作台授权后开始模拟填报；正式站由考生本人提交。")
         elif intent == "query_candidates":
             batch = params.get("batch") or context_batch or (plan.batch if plan else "本科批")
-            candidates = recommend.build_candidates(
-                catalog, profile, batch, context_round or "集中填报"
-            )
+            round_name = _selected_round(text, batch, params.get("round"), context_round)
+            candidates = recommend.build_candidates(catalog, profile, batch, round_name)
+            result.scope = {"batch": batch, "round": round_name}
             result.candidates = {
                 "total": len(candidates),
                 "items": [candidate.model_dump(mode="json") for candidate in candidates[:8]],
@@ -582,7 +599,7 @@ def build_llm_runner(settings_service, provider_service=None, model_id: str = "l
     活跃记忆摘要与笔记脱敏后注入上下文，memory_ids 供 memory_trace 使用。
     """
     from backend.agent.hebei import providers as providers_mod
-    from backend.agent.hebei.memories import context_summary
+    from backend.agent.hebei.memories import context_summary, redact_sensitive
     from backend.agent.hebei.settings import _chat_request, load_key
 
     if model_id != "local":
@@ -610,14 +627,20 @@ def build_llm_runner(settings_service, provider_service=None, model_id: str = "l
                 "总分": profile.score.value if profile.score else None,
                 "位次": profile.rank.value if profile.rank else None,
             },
-            "当前方案": {"名称": plan.name, "批次": plan.batch, "条数": len(plan.version().items)} if plan else None,
+            "当前方案": {"批次": plan.batch, "轮次": plan.round, "条数": len(plan.version().items)} if plan else None,
             "可用意图": list(Intent.__args__),
         }
-        if not send_minimal:
+        if send_minimal:
+            context["档案"].pop("总分")
+            context["档案"].pop("位次")
+        else:
             context["档案"]["偏好"] = profile.preferences.model_dump()
         memory_ids: list[str] = []
         if memory_service is not None:
-            summary, memory_ids = context_summary(memory_service.list_active(profile.id))
+            memories = memory_service.list_active(profile.id)
+            if send_minimal:
+                memories = [m for m in memories if m.get("memory_key") not in ("fact.score", "fact.rank")]
+            summary, memory_ids = context_summary(memories)
             if summary:
                 context["记忆"] = summary
         run.memory_ids = memory_ids
@@ -628,7 +651,7 @@ def build_llm_runner(settings_service, provider_service=None, model_id: str = "l
                 "无法确定时输出 []。只输出 JSON，不要解释。不得编造院校代号。"
             )},
             {"role": "user", "content": json.dumps(
-                {"上下文": context, "用户原话": text}, ensure_ascii=False
+                {"上下文": context, "用户原话": redact_sensitive(text)}, ensure_ascii=False
             )},
         ]
         if use_provider:

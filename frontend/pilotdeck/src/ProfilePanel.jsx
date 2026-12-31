@@ -1,7 +1,7 @@
 // 考生档案面板：三组（选科与成绩 / 资格限制 / 偏好），统一 shell-card 边界与来源/确认徽标。
 // 选科、成绩事实（来源/确认）、单科/语种/体检/资格、成绩单上传、偏好与风险比例。
 // 保存/上传/识别/确认的失败与成功反馈在对应表单区内联（.shell-retry / 成功行），失败不清空已录数据。
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { client } from "./api.js";
 import { Empty } from "./shared.jsx";
 import "./panels.css";
@@ -34,7 +34,7 @@ function blankDraft(profile) {
 }
 
 // 成绩事实字段：值来源 + 确认状态徽标；OCR/对话录入待核字段保留可见「确认」按钮。
-function FactField({ label, fact, min, max, onChange, onConfirm, disabled, numeric = true }) {
+function FactField({ changed, label, fact, min, max, onChange, onConfirm, disabled, numeric = true }) {
   const value = fact?.value ?? "";
   return <div className="fact-field shell-field">
     <label>{label}
@@ -42,12 +42,12 @@ function FactField({ label, fact, min, max, onChange, onConfirm, disabled, numer
         placeholder="待补充"
         onChange={event => {
           const raw = event.target.value;
-          onChange(raw === "" ? null : { value: numeric ? Number(raw) : raw, source: "考生确认", confirmed: true });
+          onChange(raw === "" ? null : { value: numeric ? Number(raw) : raw, source: fact && !fact.confirmed ? fact.source : "考生确认", confirmed: !fact || fact.confirmed });
         }} />
     </label>
     <div className="fact-meta">
       {fact ? <span className={"badge src src-" + (fact.confirmed ? "ok" : "pending")}>
-        {sourceLabel[fact.source] || fact.source}{fact.confirmed ? " · 已确认" : " · 待核对"}
+        {sourceLabel[fact.source] || fact.source}{fact.confirmed ? (changed ? " · 尚未保存" : " · 已确认") : " · 待本人核对"}
       </span> : <span className="muted">待补充</span>}
       {fact && !fact.confirmed && <button type="button" disabled={disabled} onClick={onConfirm}>确认</button>}
     </div>
@@ -62,7 +62,7 @@ function InlineFeedback({ msg }) {
     : <p className="panel-inline-ok" role="status">{msg.text}</p>;
 }
 
-export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile }) {
+export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile, navigation, onNext }) {
   const [draft, setDraft] = useState(() => blankDraft(profile));
   const [saving, setSaving] = useState(false);
   const [subject, setSubject] = useState("语文");
@@ -73,7 +73,114 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
   const [uploadMsg, setUploadMsg] = useState(null);
   const [factMsg, setFactMsg] = useState(null);
 
-  useEffect(() => { setDraft(blankDraft(profile)); }, [profile.id, profile.version]);
+  const [base, setBase] = useState(profile);
+  const [loading, setLoading] = useState(true);
+  const [pending, setPending] = useState(null);
+  const [conflicts, setConflicts] = useState({});
+  const [leave, setLeave] = useState(null);
+  const dialog = useRef(null);
+  const revision = useRef(null);
+  const queue = useRef(Promise.resolve());
+  const baseline = blankDraft(base);
+  const fields = Object.fromEntries(Object.entries(draft).filter(([k,v]) =>
+    JSON.stringify(v) !== JSON.stringify(baseline[k])));
+  const dirty = Object.keys(fields).length > 0;
+  const changed = JSON.stringify(fields);
+  const blocked = saving || loading || !!pending;
+  const current = useRef();
+  const persisted = useRef("");
+  const [draftError, setDraftError] = useState("");
+  const [reload, retry] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    client.draft(profile.id).then(({draft: value}) => {
+      if (!alive) return;
+      revision.current = value?.revision;
+      setPending(value);
+      setLoading(false);
+    }).catch(e => { if (alive) setDraftError(e.message); });
+    return () => { alive = false; };
+  }, [profile.id, reload]);
+
+  function diff(value, latest) {
+    const fresh = blankDraft(latest);
+    const result = {};
+    for (const [key, v] of Object.entries(value.fields)) {
+      if (JSON.stringify(fresh[key]) !== JSON.stringify(value.base[key])
+          && JSON.stringify(fresh[key]) !== JSON.stringify(v)) result[key] = fresh[key];
+    }
+    setConflicts(result);
+    setBase(latest);
+    setDraft({...fresh, ...value.fields});
+  }
+
+  useEffect(() => {
+    if (base.version === profile.version || loading || pending) return;
+    diff({ fields, base: baseline }, profile);
+  }, [profile.version, loading, pending]);
+
+  async function discard() {
+    try {
+      if (revision.current) await client.discardDraft(profile.id, revision.current);
+      revision.current = null; persisted.current = "";
+      setBase(profile); setDraft(blankDraft(profile)); setPending(null); setConflicts({});
+      setDraftError(""); setSaveMsg(null);
+    } catch (e) { setDraftError(e.message); }
+  }
+
+  function flush() {
+    const value = current.current;
+    if (!value || value === persisted.current) return queue.current;
+    queue.current = queue.current.catch(() => {}).then(async () => {
+      if (value === persisted.current) return;
+      const data = JSON.parse(value);
+      if (Object.keys(data.fields).length) {
+        const saved = await client.saveDraft(profile.id, {...data, revision: revision.current});
+        revision.current = saved.revision;
+      } else if (revision.current) {
+        await client.discardDraft(profile.id, revision.current);
+        revision.current = null;
+      }
+      persisted.current = value;
+      setDraftError("");
+    });
+    return queue.current;
+  }
+
+  useLayoutEffect(() => {
+    current.current = blocked || Object.keys(conflicts).length || (!dirty && !revision.current) ? "" :
+      JSON.stringify({version: base.version, fields, base: Object.fromEntries(Object.keys(fields).map(k => [k, baseline[k]]))});
+    if (dirty) setSaveMsg(null);
+    const timer = setTimeout(() => flush().catch(e => setDraftError(e.message)), 500);
+    const closing = e => {
+      if (saving || current.current && current.current !== persisted.current) {
+        e.preventDefault(); e.returnValue = true;
+        flush().catch(e => setDraftError(e.message));
+      }
+    };
+    window.addEventListener("beforeunload", closing);
+    return () => { clearTimeout(timer); window.removeEventListener("beforeunload", closing); };
+  }, [changed, base.version, blocked, conflicts]);
+
+  useLayoutEffect(() => {
+    navigation.current = proceed => {
+      if (saving) return;
+      if (Object.keys(conflicts).length) { setSaveMsg({text:"请先逐项核对冲突。",error:true});return; }
+      if (!dirty) return proceed();
+      setLeave(() => proceed);
+      dialog.current.showModal();
+    };
+    return () => { navigation.current = null; };
+  });
+  async function exit(commit) {
+    try {
+      if (commit) { if (!await save()) { dialog.current.close(); return; } }
+      else await flush();
+      dialog.current.close();
+      leave();
+    } catch (e) { setDraftError(e.message); dialog.current.close(); }
+  }
 
   const set = (key, value) => setDraft(current => ({ ...current, [key]: value }));
   const setPref = (key, value) => setDraft(current => ({ ...current, preferences: { ...current.preferences, [key]: value } }));
@@ -108,9 +215,16 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
   }
 
   async function save() {
+    if (blocked || Object.keys(conflicts).length) return false;
+    const invalid = document.querySelector(".profile-body :invalid");
+    if(invalid){invalid.closest("details")?.setAttribute("open","");invalid.reportValidity();return false}
+    if (!draft.first_subject) { setSaveMsg({text: "请选择首选科目", error:true}); return false; }
     if (mixTotal !== 100) {
       const text = `风险比例合计须为 100%（当前 ${mixTotal}%）。`;
       setSaveMsg({ text, error: true }); notify(text, true); return;
+    }
+    if (!draft.label.trim() || draft.score && (draft.score.value<0 || draft.score.value>750) || draft.rank && draft.rank.value<1) {
+      setSaveMsg({text:"请核对昵称、总分（0 至 750）及位次（正整数）。",error:true});return false;
     }
     if (draft.electives.length !== 2) {
       const text = "请选择两门再选科目。";
@@ -118,13 +232,16 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
     }
     setSaving(true); setSaveMsg(null);
     try {
-      const updated = await client.updateProfile(profile.id, profile.version, buildPatch());
+      await flush();
+      const updated = await client.updateProfile(profile.id, base.version, buildPatch(), revision.current);
+      persisted.current = ""; current.current = ""; revision.current = null;
+      setBase(updated); setDraft(blankDraft(updated)); setConflicts({});
       onProfile(updated);
       const text = "档案已保存（版本 " + updated.version + "）。";
-      setSaveMsg({ text, error: false }); notify(text, false);
+      setSaveMsg({ text, error: false }); notify(text, false); return true;
     } catch (error) {
       if (error.status === 409) {
-        const text = "档案版本冲突，已为你刷新最新档案，请重新编辑。";
+        const text = "档案已变化，请核对差异后重试。";
         setSaveMsg({ text, error: true }); notify(text, true);
         await reloadProfile(profile.id);
       } else { setSaveMsg({ text: error.message, error: true }); notify(error.message, true); }
@@ -134,30 +251,20 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
   async function confirmFact(key) {
     const fact = draft[key];
     if (!fact) return;
-    const next = { ...fact, confirmed: true, source: "考生确认" };
-    setSaving(true); setFactMsg(null);
-    try {
-      const updated = await client.updateProfile(profile.id, profile.version, { [key]: next });
-      onProfile(updated);
-      setDraft(current => ({ ...current, [key]: { ...next } }));
-      const text = "已确认" + (key === "score" ? "总分" : key === "rank" ? "位次" : "外语语种") + "。";
-      setFactMsg({ text, error: false }); notify(text, false);
-    } catch (error) {
-      if (error.status === 409) {
-        const text = "版本冲突，请刷新后重试。";
-        setFactMsg({ text, error: true }); notify(text, true); await reloadProfile(profile.id);
-      } else { setFactMsg({ text: error.message, error: true }); notify(error.message, true); }
-    } finally { setSaving(false); }
+    set(key, { ...fact, confirmed: true, source: "考生确认" });
+    setFactMsg({text:"本人已核对，请保存档案。"});
   }
 
   async function upload(file) {
     if (!file) return;
+    if (dirty) {setUploadMsg({error:true,text:"请先保存本次修改再识别，避免覆盖手填值。"});return;}
     if (file.size > 8 * 1024 * 1024) {
       const text = "成绩单照片不能超过 8 MB。";
       setUploadMsg({ text, error: true }); notify(text, true); return;
     }
     setSaving(true); setUploadMsg(null);
     try {
+      await flush();
       const result = await client.scorecard(profile.id, file);
       onProfile(result.profile);
       const text = result.reply || "成绩单已识别，请核对后确认。";
@@ -190,7 +297,7 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
 
   function addSubjectScore() {
     if (subjectScore === "") return;
-    set("subject_scores", { ...draft.subject_scores, [subject]: { value: Number(subjectScore), source: "考生确认", confirmed: true } });
+    set("subject_scores", { ...draft.subject_scores, [subject]: { value: Number(subjectScore), source:"考生确认",confirmed:true } });
     setSubjectScore("");
   }
   function addList(key, text, reset) {
@@ -208,12 +315,32 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
     return `${item.label || item.field} · ${item.op} · ${value}`;
   };
 
+  if (loading) return <div role="status">{draftError || "正在读取草稿…"}
+    {draftError && <button onClick={() => retry(x=>x+1)}>重试</button>}</div>;
+  const labels = {label:"昵称",first_subject:"首选科目",electives:"再选科目",rank:"位次",score:"总分",preferences:"偏好",language:"外语",health:"体检",qualifications:"资格",subject_scores:"单科"};
   return <div className="panel-view profile-view" aria-label="考生档案">
     <header className="panel-header profile-head">
       <div><h3>考生档案</h3>
         <p className="muted">考季 {profile.year} · 河北生源 · 版本 {profile.version}</p></div>
       <span className="pill">河北 · {profile.year}</span>
     </header>
+    <dialog ref={dialog} className="ux-dialog" aria-label="离开考生档案">
+      <h3>还有修改尚未保存</h3>
+      <button className="primary" disabled={saving || !!Object.keys(conflicts).length} onClick={()=>exit(true)}>保存后离开</button>
+      <button disabled={saving} onClick={()=>exit(false)}>保留草稿</button>
+      <button disabled={saving} onClick={()=>dialog.current.close()}>取消</button>
+    </dialog>
+    {pending && <section className="shell-card"><h3>发现第 {pending.version} 版的草稿</h3>
+      {Object.keys(pending.fields).map(k=><p key={k}>{labels[k]}　当前 {JSON.stringify(blankDraft(profile)[k])}　草稿 {JSON.stringify(pending.fields[k])}</p>)}
+      <button className="primary" onClick={()=>{diff(pending,profile);setPending(null)}}>恢复草稿</button>
+      <button onClick={discard}>丢弃草稿</button></section>}
+    {Object.entries(conflicts).map(([key,value])=><section className="shell-card" key={key}>
+      <strong>{labels[key]}有冲突</strong><p>当前 {JSON.stringify(value)}</p><p>草稿 {JSON.stringify(draft[key])}</p>
+      {["使用当前值","保留我的修改"].map((label,i)=><button key={label} onClick={()=>{
+        if (!i) set(key,value);
+        const next={...conflicts}; delete next[key]; setConflicts(next);
+      }}>{label}</button>)}</section>)}
+    <fieldset className="profile-body" disabled={blocked}>
     <label className="shell-field inline-label">档案昵称
       <input value={draft.label} maxLength={40} disabled={saving} onChange={event => set("label", event.target.value)} />
     </label>
@@ -221,13 +348,13 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
     <h4 className="shell-group-title">选科与成绩</h4>
     <section className="shell-card" aria-label="选科与成绩">
       <div className="profile-grid">
-        <label className="shell-field">首选科目
+        <label className="shell-field">首选科目{!draft.first_subject && "（必选）"}
           <select value={draft.first_subject} disabled={saving} onChange={event => set("first_subject", event.target.value)}>
             <option value="">选择物理或历史</option>
             {(rules?.first_subjects || ["物理", "历史"]).map(item => <option key={item}>{item}</option>)}
           </select>
         </label>
-        <fieldset><legend>再选两门</legend>
+        <fieldset><legend>再选两门{draft.electives.length!==2 && "（还需选 "+(2-draft.electives.length)+" 门）"}</legend>
           <div className="electives">
             {(rules?.electives || ["思想政治", "地理", "化学", "生物"]).map(name =>
               <label className="check-label" key={name}>
@@ -238,11 +365,11 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
         </fieldset>
       </div>
       <div className="fact-row">
-        <FactField label="总分" fact={draft.score} min={0} max={750} disabled={saving}
+        <FactField label="总分" changed={"score" in fields} fact={draft.score} min={0} max={750} disabled={saving}
           onChange={value => set("score", value)} onConfirm={() => confirmFact("score")} />
-        <FactField label="位次" fact={draft.rank} min={1} max={9999999} disabled={saving}
+        <FactField label="位次" changed={"rank" in fields} fact={draft.rank} min={1} max={9999999} disabled={saving}
           onChange={value => set("rank", value)} onConfirm={() => confirmFact("rank")} />
-        <FactField label="外语语种" fact={draft.language} disabled={saving} numeric={false}
+        <FactField label="外语语种" changed={"language" in fields} fact={draft.language} disabled={saving} numeric={false}
           onChange={value => set("language", value)} onConfirm={() => confirmFact("language")} />
       </div>
       <InlineFeedback msg={factMsg} />
@@ -252,7 +379,7 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
           onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void upload(file); }} />
       </label>
       <InlineFeedback msg={uploadMsg} />
-      <h4 className="panel-sub-title">单科成绩</h4>
+      <details><summary>单科成绩</summary>
       <div className="add-row">
         <select value={subject} onChange={event => setSubject(event.target.value)} aria-label="单科科目">
           {SUBJECTS.map(item => <option key={item}>{item}</option>)}
@@ -267,9 +394,9 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
             onClick={() => { const next = { ...draft.subject_scores }; delete next[name]; set("subject_scores", next); }}>✕</button>
         </li>)}
       </ul> : <Empty>暂无单科成绩，章程单科要求会据此核验。</Empty>}
-    </section>
+    </details></section>
 
-    <h4 className="shell-group-title">资格限制</h4>
+    <details><summary>资格限制与体检</summary>
     <section className="shell-card" aria-label="资格限制">
       <h4 className="panel-sub-title">体检结论</h4>
       <div className="add-row">
@@ -289,7 +416,7 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
         <button type="button" aria-label={"删除资格" + item} onClick={() => set("qualifications", draft.qualifications.filter((_, i) => i !== index))}>✕</button></li>)}</ul>
     </section>
 
-    <h4 className="shell-group-title">偏好</h4>
+    </details><details><summary>偏好与风险比例</summary>
     <section className="shell-card" aria-label="偏好">
       <div className="pref-grid">
         <label className="shell-field">学费上限（元）
@@ -333,17 +460,31 @@ export function ProfilePanel({ profile, rules, onProfile, notify, reloadProfile 
           </ul> : <Empty>暂无软偏好。</Empty>}
         </div>
       </div>
+      <label className="shell-field">意向城市（用顿号分隔）
+        <input key={JSON.stringify(base.preferences.soft)+String(!!pending)} defaultValue={draft.preferences.soft.filter(c=>c.field==="city"&&c.op==="in").flatMap(c=>c.value).join("、")}
+          onChange={e=>{const cities=e.target.value.split(/[、，,]/).map(v=>v.trim()).filter(Boolean);
+            const others=draft.preferences.soft.filter(c=>c.field!=="city"||c.op!=="in");
+            setPref("soft",cities.length?[...others,{field:"city",op:"in",value:cities,label:"意向城市"}]:others)}}/></label>
+      <label className="shell-field">意向专业（用顿号分隔）
+        <input key={JSON.stringify(base.preferences.interests)+String(!!pending)} defaultValue={draft.preferences.interests.join("、")}
+          onChange={e=>setPref("interests",[...new Set(e.target.value.split(/[、，,]/).map(v=>v.trim()).filter(Boolean))])}/></label>
       {draft.preferences.interests.length > 0 && <ul className="chip-list">
         {draft.preferences.interests.map((item, index) => <li key={index} className="chip">{item}
           <button type="button" aria-label={"删除兴趣" + item} onClick={() => setPref("interests", draft.preferences.interests.filter((_, i) => i !== index))}>✕</button></li>)}
       </ul>}
     </section>
 
+    </details></fieldset>
     <div className="view-footer">
-      <button className="primary" type="button" disabled={saving} onClick={save}>{saving ? "保存中…" : "保存档案"}</button>
-      <button type="button" disabled={saving} onClick={backup}>备份档案</button>
+      {!draft.first_subject && <span>请选择首选科目</span>}
+      {draft.electives.length!==2 && <span>再选科目还需 {2-draft.electives.length} 门</span>}
+      <strong role="status">{saving?"正在保存…":dirty?"有修改，尚未保存":"已保存"}</strong>
+      {draftError && <span role="alert">{draftError}<button onClick={()=>flush().catch(e=>setDraftError(e.message))}>重试</button></span>}
+      <button disabled={blocked} onClick={async()=>{if(await save())onNext()}}>保存并查院校</button>
+      <button className="primary" type="button" disabled={blocked} onClick={save}>{saving ? "保存中…" : "保存档案"}</button>
+      <button type="button" disabled={blocked} onClick={backup}>备份档案</button>
       {saving && <span className="profile-busy" role="status">正在处理，请稍候…</span>}
-      <span className="muted">保存使用乐观版本号；冲突时自动刷新。备份含档案、全部方案版本与最近审核。</span>
+      <span className="muted">备份包含正式档案、收藏、方案与最近审核。</span>
       <InlineFeedback msg={saveMsg} />
     </div>
   </div>;

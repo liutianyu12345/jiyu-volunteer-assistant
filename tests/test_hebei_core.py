@@ -1,3 +1,4 @@
+from backend.agent.hebei.models import PlanItem, WorkflowError
 # -*- coding: utf-8 -*-
 """河北核心引擎测试：规则、快照、推荐分档、审核、方案编辑与对话解析。"""
 import tempfile
@@ -328,6 +329,102 @@ class PlanOpsTests(CoreCase):
         self.assertIn("恢复版本 1", summary)
 
 
+class ExperienceTests(CoreCase):
+    def test_draft_isolation_and_revision(self):
+        other = self.store.create_profile("临时考生")
+        draft = self.store.draft(other.id, dict(version=0, fields={"score":570}, base={"score":None}))
+        self.assertIsNone(self.store.draft(self.profile.id))
+        self.assertIsNone(self.store.get_profile(other.id).score)
+        self.assertEqual(self.store.get_profile(other.id).version, 0)
+        with self.assertRaises(WorkflowError):
+            self.store.draft(other.id, {"revision":"old"})
+        self.assertEqual(self.store.draft(other.id),draft)
+        self.store.delete_profile(other.id)
+        with self.store.connection() as conn:
+            self.assertEqual(conn.execute("select count(*) from hebei_drafts").fetchone()[0],0)
+
+    def test_migrate_backup_and_reopen(self):
+        import sqlite3
+        from pathlib import Path
+        from contextlib import closing
+        from backend.agent.hebei.store import HebeiStore
+
+        profile = self.store.create_profile("迁移副本")
+        with self.store.connection(write=True) as db:
+            for table in ("hebei_ux_migrations", "hebei_drafts", "hebei_favorites"):
+                db.execute(f"DROP TABLE {table}")
+        backup = str(Path(self.store.path).with_suffix(".before.sqlite"))
+        with self.store.connection() as db, closing(sqlite3.connect(backup)) as copy:
+            db.backup(copy)
+        self.store.setup()
+        self.store.setup()
+        self.store.draft(profile.id, {"version": 0, "fields": {"score": 570}, "base": {}})
+        self.store.favorites(profile.id, ("scope", "row"), {"note": "备选"})
+        reopened = HebeiStore(self.store.path)
+        self.assertEqual(reopened.get_profile(profile.id), profile)
+        self.assertEqual(reopened.draft(profile.id)["fields"]["score"], 570)
+        self.assertEqual(reopened.favorites(profile.id)[0]["note"], "备选")
+        with closing(sqlite3.connect(backup)) as copy, self.store.connection() as db:
+            copy.backup(db)
+            self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='hebei_drafts'").fetchone())
+            self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+        self.assertEqual(self.store.get_profile(profile.id), profile)
+
+    def test_no_rows_no_write(self):
+        kwargs = dict(batch="专科批")
+        _, report = recommend.generate_plan(self.catalog,self.store,self.profile,preview=True,**kwargs)
+        self.assertEqual(report["generated"],0)
+        with self.assertRaises(WorkflowError):
+            recommend.generate_plan(self.catalog,self.store,self.profile,**kwargs)
+        self.assertEqual(self.store.list_plans(self.profile.id), [])
+
+    def test_pending_requires_consent_and_canonical_codes(self):
+        self.bundle.plans[0].quota = None
+        plan, _ = recommend.generate_plan(self.catalog,self.store,self.profile,batch="本科批")
+        p = self.bundle.plans[0]
+        item = PlanItem(plan_id=p.plan_id,college_code=p.college_code,major_code=p.major_code)
+        act = planops.ChangeAction(op="insert",item=item)
+        with self.assertRaises(WorkflowError):
+            planops.checked_changes(self.catalog,self.profile,plan,[act],True)
+        act.accept_pending = True
+        new,_ = planops.checked_changes(self.catalog,self.profile,plan,[act],True)
+        self.assertIn("待核验",new[-1].reason)
+        p.status = "withdrawn"
+        with self.assertRaises(WorkflowError):
+            planops.checked_changes(self.catalog,self.profile,plan,[act],True)
+        self.assertEqual(plan.current_version,1)
+        good = plan.version().items[0]
+        with self.assertRaises(WorkflowError):
+            planops.checked_items(self.catalog, self.profile, plan.batch, plan.round, [good, item], True)
+        with self.assertRaises(WorkflowError):
+            planops.checked_items(self.catalog, self.profile, plan.batch, "征集1", [good], True)
+        wrong_codes = good.model_copy(update={"college_code":"9999"})
+        with self.assertRaises(WorkflowError):
+            planops.checked_items(self.catalog, self.profile, plan.batch, plan.round, [wrong_codes], True)
+
+    def test_old_and_empty_review(self):
+        plan,_ = recommend.generate_plan(self.catalog,self.store,self.profile,batch="本科批")
+        report = review.review_plan(self.catalog,self.store,self.profile,plan)
+        revised = self.profile.model_copy(update={"version":self.profile.version+1})
+        self.assertIn("档案",review.review_status(plan,revised,self.catalog,report))
+        for change, message in [({"snapshot_id": "outdated"}, "快照"),
+                                ({"rules_version": "previous"}, "规则"),
+                                ({"plan_id": "other"}, "方案"),
+                                ({"plan_version": report.plan_version+1}, "方案")]:
+            old = report.model_copy(update=change)
+            self.assertIn(message, review.review_status(plan, self.profile, self.catalog, old))
+        plan.append_version([],"删除完毕",revised.version,self.catalog.digest,report.rules_version)
+        with self.assertRaises(WorkflowError):
+            review.review_plan(self.catalog,self.store,revised,plan)
+
+    def test_pending_reason_codes(self):
+        plan,_ = recommend.generate_plan(self.catalog,self.store,self.profile,batch="本科批")
+        self.bundle.plans[0].status="pending"
+        self.bundle.plans[0].quota=None
+        report=review.review_plan(self.catalog,self.store,self.profile,plan)
+        self.assertEqual({"plan_fields","quota_missing"},{i.reason_code for i in report.items if i.severity=="待核验"})
+
+
 class ConversationTests(CoreCase):
     def chat(self, message, plan_id=None):
         import asyncio
@@ -336,12 +433,22 @@ class ConversationTests(CoreCase):
             plan_id=plan_id, message=message,
         ))
 
+    def test_chat_returns_selected_batch_and_valid_round(self):
+        import asyncio
+        result = asyncio.run(conversation.handle_chat(
+            self.store, self.catalog, profile_id=self.profile.id, plan_id=None,
+            message="查询专科批候选", context_batch="本科批", context_round="集中填报",
+        ))
+        self.assertEqual(result.scope, {"batch": "专科批", "round": "集中填报"})
+        self.assertEqual(conversation._selected_round("", "本科批", None, "征集3"), "集中填报")
+
     def test_score_and_rank_recorded(self):
         result = self.chat("我考了628，位次12345")
         profile = self.store.get_profile(self.profile.id)
         self.assertEqual(profile.score.value, 628)
         self.assertEqual(profile.rank.value, 12345)
-        self.assertTrue(profile.score.confirmed)
+        self.assertFalse(profile.score.confirmed)
+        self.assertFalse(profile.rank.confirmed)
 
     def test_hard_vs_soft_hebei(self):
         self.chat("只要河北的学校")
@@ -361,7 +468,10 @@ class ConversationTests(CoreCase):
     def test_generate_both_batches(self):
         result = self.chat("分别生成本科和专科两份方案，各96条")
         plans = self.store.list_plans(self.profile.id)
-        self.assertEqual({plan.batch for plan in plans}, {"本科批", "专科批"})
+        self.assertEqual({plan.batch for plan in plans}, {"本科批"})
+        self.assertTrue(all(item.batch=="本科批" for item in self.bundle.plans))
+        self.assertIn("暂无", result.reply)
+        self.assertTrue(all(p.version().items for p in plans))
 
     def test_review_and_fill_flow(self):
         self.chat("生成本科批方案 6 条")

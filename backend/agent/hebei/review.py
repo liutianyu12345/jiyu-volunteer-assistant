@@ -14,6 +14,39 @@ from backend.agent.hebei.rules import MAX_CHOICES, RULES_VERSION, TIERS, check_s
 from backend.agent.hebei.store import HebeiStore
 
 
+def reason_code(check, evidence):
+    if check == "关键条件缺证据":
+        if evidence.startswith("计划关键字段待核验"):
+            return "plan_fields"
+        if evidence.startswith("计划数缺失"):
+            return "quota_missing"
+        return None
+    if check in ("单年大幅变动", "跨年波动", "专业类分流", "历史参考不足"):
+        return {"单年大幅变动": "annual_change", "跨年波动": "volatility",
+                "专业类分流": "major_split", "历史参考不足": "history_missing"}[check]
+    return None
+
+
+def review_status(plan, profile, catalog, report):
+    if not plan.version().items:
+        return "空方案"
+    if report is None:
+        return "未审核"
+    if report.plan_id != plan.id or report.plan_version != plan.current_version:
+        return "方案或版本已变化"
+    if report.profile_version != profile.version:
+        return f"档案已从第 {report.profile_version} 版更新到第 {profile.version} 版"
+    if report.snapshot_id != catalog.digest:
+        return "数据快照已变化"
+    if report.rules_version != RULES_VERSION:
+        return "规则版本已变化"
+    if report.blocked:
+        return "含阻断"
+    if report.pending:
+        return "待核验"
+    return "已审核"
+
+
 def review_plan(catalog: HebeiCatalog, store: HebeiStore, profile: Profile,
                 plan: Plan, version_number: int | None = None) -> ReviewReport:
     version = plan.version(version_number)
@@ -22,10 +55,14 @@ def review_plan(catalog: HebeiCatalog, store: HebeiStore, profile: Profile,
     def add(check: str, severity: str, evidence: str, suggestion: str = "",
             row: int | None = None, rule_source: str = "") -> None:
         items.append(ReviewItem(
+            reason_code=reason_code(check, evidence),
             check=check, row=row, severity=severity, evidence=evidence,
             suggestion=suggestion, rule_source=rule_source or RULES_VERSION,
         ))
 
+    if not version.items:
+        from .models import WorkflowError
+        raise WorkflowError("方案没有志愿，请先补充条目再审核。", 422)
     # 1. 批次、代码与序号
     try:
         check_scope(plan.batch, plan.round)
@@ -69,7 +106,7 @@ def review_plan(catalog: HebeiCatalog, store: HebeiStore, profile: Profile,
             add("硬规则冲突", "阻断", reason, "移除该条或补齐资格后重新审核。", row=index,
                 rule_source="、".join(candidate.source_ids))
         for reason in candidate.pending_reasons:
-            add("关键条件缺证据", "待核验", reason, "补齐证据并重新审核后可进入正式代填。",
+            add("关键条件缺证据", "待核验", reason, "请核对招生来源并重新审核，正式填报由本人完成。",
                 row=index, rule_source="、".join(candidate.source_ids))
         reference = compute_reference(catalog, record, plan.round, rank)
         if candidate.eligibility == "可填" and not reference.sufficient:

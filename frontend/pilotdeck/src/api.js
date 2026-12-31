@@ -189,7 +189,10 @@ export function createClient(fetcher = fetch) {
     profiles: () => request("/api/hebei/profiles"),
     createProfile: label => json("/api/hebei/profiles", "POST", { label }),
     profile: id => request(profilePath(id)),
-    updateProfile: (id, version, patch) => json(profilePath(id), "PUT", { version, patch }),
+    draft: id => request(profilePath(id) + "/draft"),
+    saveDraft: (id, data) => json(profilePath(id) + "/draft", "PUT", data),
+    discardDraft: (id, revision) => request(profilePath(id) + "/draft" + query({ revision }), { method: "DELETE" }),
+    updateProfile: (id, version, patch, draft_revision) => json(profilePath(id), "PUT", { version, patch, draft_revision }),
     deleteProfile: id => request(profilePath(id) + "?confirm=yes", { method: "DELETE" }),
     scorecard: (id, file) => request(profilePath(id) + "/scorecard", { method: "POST", body: file }),
     backupProfile: (id, path) => json(profilePath(id) + "/backup", "POST", { path }),
@@ -202,18 +205,29 @@ export function createClient(fetcher = fetch) {
     }),
 
     // 方案
+    previewPlan: params => json("/api/hebei/plans/preview","POST",params),
     createPlan: params => json("/api/hebei/plans", "POST", {
       profile_id: params.profile_id, batch: params.batch, round: params.round || "集中填报",
       name: params.name || "", target_count: params.target_count ?? 96, mix: params.mix ?? null,
+      include_pending: params.include_pending, profile_version: params.profile_version, snapshot_id: params.snapshot_id,
     }),
+    explain:(id,params)=>json(planPath(id)+"/explain","POST",params),
+    status: id => request(planPath(id)+"/status"),
+    resolveItems: (id,version)=>json(planPath(id)+"/items/resolve","POST",{version}),
+    compareCandidates: (id,items)=>json(profilePath(id)+"/compare","POST",items),
+    favorites: id => request(profilePath(id)+"/favorites"),
+    favorite: (id,value)=>json(profilePath(id)+"/favorites","PUT",value),
+    unfavorite:(id,scope,plan_id)=>request(profilePath(id)+"/favorites"+query({scope,plan_id}),{method:"DELETE"}),
+    manualPlan: body=>json("/api/hebei/plans/manual","POST",body),
     plans: profileId => request("/api/hebei/plans" + query({ profile_id: profileId })),
     plan: id => request(planPath(id)),
     deletePlan: id => request(planPath(id), { method: "DELETE" }),
     changes: (id, body) => json(planPath(id) + "/changes", "POST", {
-      expected_version: body.expected_version, actions: body.actions || [], confirm: Boolean(body.confirm),
+      expected_version: body.expected_version, actions: body.actions || [], confirm: Boolean(body.confirm), preview_only:body.preview_only, profile_version:body.profile_version,snapshot_id:body.snapshot_id,
     }),
     restore: (id, body) => json(planPath(id) + "/restore", "POST", {
       expected_version: body.expected_version, target_version: body.target_version, confirm: Boolean(body.confirm),
+      profile_version: body.profile_version, snapshot_id: body.snapshot_id,
     }),
     compare: (a, b) => json("/api/hebei/plans/compare", "POST", { a, b }),
     copyPlan: (id, name, sortBy) => json(planPath(id) + "/copy", "POST", { name: name || "", sort_by: sortBy ?? null }),
@@ -239,7 +253,7 @@ export function createClient(fetcher = fetch) {
     // 导出
     exportPreview: params => json("/api/hebei/exports/preview", "POST", {
       plan_id: params.plan_id, version: params.version ?? null,
-      format: params.format || "both", anonymized: params.anonymized ?? true,
+      format: params.format || "both", anonymized: params.anonymized ?? true, hide_scores:params.hide_scores, draft:params.draft,
     }),
     exportWrite: (requestId, path, overwrite) => json("/api/hebei/exports", "POST", {
       request_id: requestId, path, overwrite: Boolean(overwrite),

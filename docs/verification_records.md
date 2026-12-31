@@ -102,3 +102,70 @@
 - 实窗截图：[shell-memory.png](shell-memory.png)、[shell-picker.png](shell-picker.png)、[shell-providers.png](shell-providers.png)、[ui-chat-empty.png](ui-chat-empty.png)、[ui-chat-conversation.png](ui-chat-conversation.png)。
 - 安装包终版实测（含记忆/服务商后端）：桌面/开始菜单快捷方式 true、health ui_ready true、快照 2026 四单元、候选 2323、keyring 写入/掩码/清除 true、退出清理 true；`release/JiyuVolunteer-Setup-1.0.0.exe` 约 405.6 MB。
 - 安装包遗留问题根因归档：桌面快捷方式"缺失"系测试脚本查错桌面路径（系统重定向至 D:\Users\Lenovo\Desktop，NSIS $DESKTOP 正确跟随）；启动失败系 DSH 派生 shell 的 ELECTRON_RUN_AS_NODE=1 污染（测试脚本已剔除）；NSIS customInstall 执行追踪日志见 %TEMP%\jiyu-volunteer-install.log。
+
+<a id="ux-20261231"></a>
+## 桌面体验改版实测 · 2026-12-31
+
+[实施方案](冀遇志愿助手项目优化实施方案.md) · [接口增量](hebei_api_contract.md#ux-api) · [桌面交互脚本](../desktop/tests/experience.py)
+
+**环境**　Windows，源码基线 5f845f8 加本次工作区改动。内置回放 SHA-256 为 `4392d35c72bf9796b8934eaf21c3ff30d16a472cab8d09766a117153035b94be`。采用临时应用目录、临时 SQLite、本地浏览器与合成样本。全流程在内置模拟站执行。2026 年河北物理、化学、生物，总分 570、位次 30000，本科批集中填报，目标 96 条。
+
+**复现结果**　默认自动推荐 0 条。主动纳入待核验项后，预览生成 75 条，冲 19、稳 15、保 27、垫 14，稳缺 19、保缺 2。审核出现 150 项待核验，其中关键字段和招生人数各 75 项，去重后影响 75 条。另有 12 个风险提醒涉及 11 条。两项基础检查通过不能证明任一专业具备正式填报资格。
+
+### 按实施方案核对
+
+表内仅记录已执行的检查。「部分」表示仍有独立操作或环境待验，不计作整项签收。
+
+| 编号 | 本轮结果 | 可复查的操作与证据 |
+| --- | --- | --- |
+| T01 | 通过 | 保留草稿后重载应用，恢复总分 570。档案仍为第 0 版。正常保存后草稿清除。桌面端另测重载后恢复与正式保存。 |
+| T02 | 部分 | 第二入口录入 580 分待确认值，原入口写入得到 409。选择保留 570 分，再注入 503，输入保留且回车重试成功。照片识别接口的保护与待核对路径有测试。真实考生成绩单全流程待人工验证。 |
+| T03 | 通过所测流程 | 对话查询专科批，页面沿用批次，查询“计算机”切页后恢复。第二档案无前一档案的草稿、收藏及未发送文字。设置 10/35/35/20 后在生成窗口读取相同比例。未模拟远端超长延迟。 |
+| T04 | 部分 | 规则测试覆盖禁报、待核验确认、代号替换、批量回滚与跨轮次拒绝。接口和手选共用校验。各类异常尚未逐一通过模型入口重放。 |
+| T05 | 通过所测流程 | 专科零候选预览未写入，创建失败后列表为空。旧空表无法审核。导出与任务单独检查空表。 |
+| T06 | 通过 | 回放从 0 条预览切到 75 条讨论稿。另建的 2 条自选表仍保留。默认预览、讨论稿预览与保存分开。 |
+| T07 | 通过 | 方案 ID、版本、档案、数据快照或规则变更使原报告失效。恢复创建新版本，返回审核时需重新校验。 |
+| T08 | 通过所测流程 | 过期授权、重复导出、拒绝覆盖与前导零有独立测试。Excel、PDF 均验证讨论稿路径。旧授权不能覆盖原文件。 |
+| T09 | 通过内置模拟 | 旧授权、暂停、恢复、二次提交确认、逐条回读和同版回执去重。桌面验证端口冲突、后端复用和导出授权。正式站为人工指引。 |
+| T10 | 部分 | 新档案、首页、草稿恢复、已有志愿、过期审核已走查。首页网络中断后的逐区重试待复核。 |
+| T11 | 通过 | 收藏重复写入更新备注，重载页面与重开存储后可读，切换考生后不可见，移除收藏不改方案版本。 |
+| T12 | 通过所测流程 | 1、5 项与跨轮次拒绝，2、4 项通过。回放比较两项并从所选创建 2 条方案，缺项保持未知。 |
+| T13 | 通过 | 本科和专科各 96 条，拒绝第 97 条。第 80 条预览后移到第 5 位，锁定后拒绝会挪动锁定位的批量删除。有效批删 96→94，恢复和重做分别回到 96、94，每次增加一版。 |
+| T14 | 通过 | 从分组筛选 75 条，再定位第 20 行并断言焦点，返回原组仍展开。 |
+| T15 | 通过所测流程 | 本地查看推荐依据、执行删除预览后取消，版本未改变。旧版解释、过期变更与服务故障回退另有测试。模型异常使用模拟响应。 |
+| T16 | 部分 | 大字号长表 9 组等效视口，无整页或面板横向溢出。键盘保存、Esc 关闭抽屉、焦点返回和行跳转通过。待真实 Windows 缩放、系统标题栏与全键盘排序复测。 |
+| T17 | 通过所测流程 | 匿名稿预览、切换档案、独立偏好与大字号已验证。读取导出的 Excel 全工作簿检查匿名与成绩开关，确认开启隐藏后无样本总分和位次。 |
+
+### 实测截图
+
+| [进度首页](ux-implementation/verified/home.png) | [收藏对比](ux-implementation/verified/compare.png) | [75 条长表](ux-implementation/verified/plan.png) |
+| --- | --- | --- |
+| [按原因审核](ux-implementation/verified/report.png) | [定位第 20 行](ux-implementation/verified/row20.png) | [匿名讨论稿预览](ux-implementation/verified/share.png) |
+
+大字号模式下用可用宽高除以缩放倍数，取整后构造 Chromium CSS 视口。各图来自同一条长表，记录的是网页内容区。此方法无法覆盖系统窗口边框、显示器像素密度和实际 DPI 切换。
+
+| 参考窗口 | 100% | 125% | 150% |
+| --- | --- | --- | --- |
+| 1280 × 800 | [1280](ux-implementation/verified/plan1280-1.png) | [1024](ux-implementation/verified/plan1280-1.25.png) | [853](ux-implementation/verified/plan1280-1.5.png) |
+| 900 × 700 | [900](ux-implementation/verified/plan900-1.png) | [720](ux-implementation/verified/plan900-1.25.png) | [600](ux-implementation/verified/plan900-1.5.png) |
+| 440 × 590 | [440](ux-implementation/verified/plan440-1.png) | [352](ux-implementation/verified/plan440-1.25.png) | [293](ux-implementation/verified/plan440-1.5.png) |
+
+### 复测与回退
+
+在仓库根目录按下列顺序执行。Python 桌面脚本使用仓库内置 Chromium 或 Playwright 已安装的浏览器，截图输出至 `tmp/ux-tests`。脚本主动制造一次 409 和一次 503，验证冲突和失败重试。测试快照独立于正式考生数据。
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+pnpm run test:desktop
+pnpm run build:desktop
+.\.venv\Scripts\python.exe desktop/tests/experience.py
+pnpm run test:desktop-e2e
+```
+
+本轮使用项目脚本对应的 Node、Vite 和 Electron 入口。前端构建通过，Python 150/150、Node 26/26。Electron 四场景涵盖桌面业务全链路、记忆与模型管理、已有后端复用及端口冲突。打包缓存只有完整 Chromium，桌面无头测试在临时目录映射到 Playwright 期望的位置。Python 在 Windows 用户凭据可用的会话执行。首轮因缺少无头浏览器启动文件暂停，另一次桌面重载抢在草稿落盘前触发离开提示。复测使用项目内置 Chromium 并等档案表单卸载后重载。
+
+迁移演练在数据库副本进行。先备份含既有档案的库，执行两次初始化，写入草稿和收藏，再重新连接核对档案与新增内容。恢复备份后执行 SQLite integrity_check，返回 ok。迁移记录表 hebei_ux_migrations 版本 1。草稿和收藏由 hebei_drafts、hebei_favorites 单独存储。
+
+上线前停止写入并保存完整数据库副本。出现交互异常时在系统设置关闭对应新增入口并重启，保留资格校验和审核绑定。若需回退数据库，先另存当前库，核对新增档案、方案版本和回执，在独立副本恢复并核验后再切换。档案 JSON 备份包含私人备注，不能作为匿名分享件。
+
+**发布状态**　开发回归。真实考生、家长的独立完成率、操作时间、误点和对讨论稿或回执的理解仍待观察。第三方演练、真实站点提交以及新版安装包未列入本轮通过范围。数据丢失、跨档案泄漏、资格绕过、过期授权或误导性通过结论均阻止发布。

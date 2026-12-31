@@ -221,7 +221,7 @@ class Preferences(BaseModel):
     def check_mix(cls, value):
         if set(value) != set(TIERS):
             raise ValueError("风险档位必须为 冲/稳/保/垫")
-        if any(v < 0 for v in value.values()) or abs(sum(value.values()) - 1) > 0.001:
+        if any(not 0 <= v <= 1 for v in value.values()) or abs(sum(value.values()) - 1) > 0.001:
             raise ValueError("风险比例必须非负且合计为 1")
         return value
 
@@ -265,6 +265,7 @@ class PlanItem(BaseModel):
     college_code: str = Field(pattern=r"^\d{4}$")
     major_code: str = Field(pattern=r"^[0-9A-Z]{2}$")
     locked: bool = False
+    priority: Literal["优先", "普通", "备选"] = "普通"
     tier: str | None = None
     reason: str = Field(default="", max_length=600)
     reference: dict[str, Any] | None = None
@@ -326,6 +327,7 @@ Severity = Literal["阻断", "待核验", "风险", "通过"]
 class ReviewItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    reason_code: str | None = None
     check: str = Field(max_length=80)
     row: int | None = None
     severity: Severity
@@ -430,6 +432,8 @@ class ExportRecord(BaseModel):
     format: Literal["xlsx", "pdf"]
     anonymized: bool = True
     discussion_draft: bool = False
+    binding: dict[str, Any] | None = None
+    hide_scores: bool = True
     path: str = ""
     created_at: str = Field(default_factory=now_iso)
 

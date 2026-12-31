@@ -70,6 +70,8 @@ class TaskService:
         """审核绑定校验：方案版本 / 档案版本 / 快照 / 规则版本任一变化即失效。"""
         version = plan.version(version_number)
         report = self.store.get_review(review_id)
+        if not version.items or version.version != plan.current_version:
+            raise WorkflowError("请补充志愿并审核当前版本。", 409)
         if report.plan_id != plan.id or report.plan_version != version.version:
             raise WorkflowError("审核记录与所选方案版本不匹配，请重新审核。")
         profile = self.store.get_profile(plan.profile_id)
@@ -406,6 +408,7 @@ class TaskService:
             raise WorkflowError("正式任务不支持应用内代提交。", 409)
         if task.state not in ("待本人提交", "结果待核实"):
             raise WorkflowError(f"任务当前状态为「{task.state}」，请先完成填写与回读。")
+        self._validate_binding(self.store.get_plan(task.plan_id), task.plan_version, task.review_id)
         token = self._tokens.get(task_id)
         if not token:
             raise WorkflowError("授权令牌已失效，请重新授权后再提交。", 409)
@@ -470,6 +473,7 @@ class TaskService:
             if plan_row is None:
                 raise WorkflowError("找不到这份方案。", 404)
             plan = Plan.model_validate_json(plan_row[0])
+            self._validate_binding(plan, current_version, task.review_id)
             version = plan.version(current_version)
             expected = [(item.college_code, item.major_code) for item in version.items]
             try:

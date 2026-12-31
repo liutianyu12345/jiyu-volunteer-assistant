@@ -10,16 +10,16 @@ from typing import Literal
 
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from backend.agent.hebei import conversation, learning, recommend, review as review_mod
 from backend.agent.hebei.data import HebeiCatalog
 from backend.agent.hebei.memories import MemoryCreate, MemoryService, MemoryUpdate
 from backend.agent.hebei.models import (
-    Constraint, Fact, Plan, Preferences, Profile, WorkflowError,
+    Constraint, Fact, PlanItem, Plan, Preferences, Profile, WorkflowError,
 )
 from backend.agent.hebei.planops import (
-    ChangeAction, apply_changes, diff_items, needs_confirmation, restore_version,
+    ChangeAction, checked_changes, apply_changes, diff_items, needs_confirmation, restore_version,
 )
 from backend.agent.hebei.providers import ProviderInput, ProviderService
 from backend.agent.hebei.rules import MAX_CHOICES, public_rules
@@ -32,6 +32,14 @@ FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 class ProfilePatch(BaseModel):
     version: int = Field(ge=0)
     patch: dict = Field(default_factory=dict)
+    draft_revision: str | None = None
+
+
+class DraftInput(BaseModel):
+    version: int = Field(ge=0)
+    revision: str | None = None
+    fields: dict
+    base: dict
 
 
 class ProfileCreate(BaseModel):
@@ -48,6 +56,25 @@ class CandidateQuery(BaseModel):
     eligibility: Literal["可填", "禁报", "待核验"] | None = None
 
 
+class FavoriteInput(BaseModel):
+    plan_id: str = Field(min_length=1, max_length=64)
+    batch: Literal["本科批", "专科批"]
+    round: str
+    snapshot_id: str
+    tag: Literal["优先考虑", "可以接受", "备选", "不考虑"] = "备选"
+    note: str = Field(default="", max_length=500)
+
+
+class ManualPlan(BaseModel):
+    profile_id: str
+    batch: Literal["本科批", "专科批"]
+    round: str
+    items: list[PlanItem] = Field(min_length=1, max_length=MAX_CHOICES)
+    accept_pending: bool = False
+    snapshot_id: str
+    profile_version: int
+
+
 class PlanCreate(BaseModel):
     profile_id: str
     batch: Literal["本科批", "专科批"]
@@ -56,15 +83,22 @@ class PlanCreate(BaseModel):
     target_count: int = Field(default=96, ge=1, le=MAX_CHOICES)
     mix: dict[str, float] | None = None
     include_pending: bool = False
+    profile_version: int | None = None
+    snapshot_id: str | None = None
 
 
 class PlanChanges(BaseModel):
     expected_version: int = Field(ge=1)
     actions: list[ChangeAction] = Field(default_factory=list)
     confirm: bool = False
+    preview_only: bool = False
+    profile_version: int | None = None
+    snapshot_id: str | None = None
 
 
 class PlanRestore(BaseModel):
+    profile_version: int | None = None
+    snapshot_id: str | None = None
     expected_version: int = Field(ge=1)
     target_version: int = Field(ge=1)
     confirm: bool = False
@@ -78,6 +112,12 @@ class PlanCompare(BaseModel):
 class PlanCopy(BaseModel):
     name: str = Field(default="", max_length=60)
     sort_by: Literal["tier", "city", "tuition", "reference"] | None = None
+
+
+class ExplainRequest(BaseModel):
+    version: int = Field(ge=1)
+    row: int = Field(ge=1, le=MAX_CHOICES)
+    question: str = Field(default="", max_length=2000)
 
 
 class ReviewRequest(BaseModel):
@@ -106,6 +146,8 @@ class ExportPreview(BaseModel):
     version: int | None = None
     format: Literal["xlsx", "pdf", "both"] = "both"
     anonymized: bool = True
+    hide_scores: bool = True
+    draft: bool = False
 
 
 class ExportWrite(BaseModel):
@@ -270,6 +312,23 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
     async def get_profile(profile_id: str):
         return store.get_profile(profile_id).model_dump(mode="json")
 
+    @router.get("/profiles/{profile_id}/draft")
+    async def get_draft(profile_id: str):
+        return {"draft": store.draft(profile_id)}
+
+    @router.put("/profiles/{profile_id}/draft")
+    async def put_draft(profile_id: str, data: DraftInput):
+        allowed = set(Profile.model_fields) - {"id", "created_at", "version", "province", "year"}
+        if (data.fields.keys() != data.base.keys() or not data.fields.keys() <= allowed
+                or len(data.model_dump_json()) > 64000):
+            raise WorkflowError("草稿字段或长度不合法。", 422)
+        return store.draft(profile_id, data.model_dump())
+
+    @router.delete("/profiles/{profile_id}/draft")
+    async def discard_draft(profile_id: str, revision: str):
+        store.draft(profile_id, {"revision": revision}, discard=True)
+        return {"deleted": True}
+
     @router.put("/profiles/{profile_id}")
     async def update_profile(profile_id: str, data: ProfilePatch):
         def change(current: Profile) -> None:
@@ -287,10 +346,20 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
                 }
             if "preferences" in patch:
                 current.preferences = Preferences.model_validate(patch["preferences"])
-        return store.edit_profile(
-            profile_id, data.version, change,
-            after=memory_service.sync_from_profile,
-        ).model_dump(mode="json")
+        def after_save(profile, conn):
+            if data.draft_revision:
+                deleted = conn.execute("DELETE FROM hebei_drafts WHERE profile_id=? AND revision=?",
+                                       (profile_id, data.draft_revision))
+                if not deleted.rowcount:
+                    raise WorkflowError("草稿已变化，请重新核对。", 409)
+            memory_service.sync_from_profile(profile, conn)
+        try:
+            return store.edit_profile(
+                profile_id, data.version, change,
+                after=after_save,
+            ).model_dump(mode="json")
+        except ValidationError as error:
+            raise WorkflowError("请核对档案字段格式、数值和来源后重试。", 422) from error
 
     @router.delete("/profiles/{profile_id}")
     async def delete_profile(profile_id: str, confirm: str = ""):
@@ -312,6 +381,7 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
         profile = store.get_profile(profile_id)
         plans = store.list_plans(profile_id)
         payload = {
+            "format_version": 2, "favorites":store.favorites(profile_id),
             "backup_at": now_iso(),
             "profile": profile.model_dump(mode="json"),
             "plans": [plan.model_dump(mode="json") for plan in plans],
@@ -402,9 +472,82 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
 
     # ---------- 方案 ----------
 
+    @router.get("/profiles/{profile_id}/favorites")
+    async def favorites(profile_id: str):
+        return {"items": store.favorites(profile_id)}
+
+    @router.put("/profiles/{profile_id}/favorites")
+    async def favorite(profile_id: str, data: FavoriteInput):
+        from .models import now_iso
+        profile = store.get_profile(profile_id)
+        if catalog.digest != data.snapshot_id:
+            raise WorkflowError("快照变化，请重新查询候选。", 409)
+        scope = [profile.year, profile.first_subject, data.batch, data.round, catalog.digest]
+        match = next((c for c in recommend.build_candidates(catalog, profile, data.batch, data.round)
+                      if c.plan.plan_id == data.plan_id), None)
+        if not match:
+            raise WorkflowError("此计划不在当前查询范围。", 422)
+        key = json.dumps(scope, ensure_ascii=False, separators=(",", ":"))
+        entry = dict(**data.model_dump(), key=key, updated_at=now_iso(), year=profile.year,
+                     first_subject=profile.first_subject, candidate=match.model_dump(mode="json"),
+                     profile_version=profile.version)
+        return store.favorites(profile_id, (key, data.plan_id), entry)
+
+    @router.delete("/profiles/{profile_id}/favorites")
+    async def remove_favorite(profile_id: str, scope: str, plan_id: str):
+        store.favorites(profile_id, (scope, plan_id), delete=True)
+        return {"deleted": True}
+
+    @router.post("/plans/manual", status_code=201)
+    async def manual_plan(data: ManualPlan):
+        import secrets
+        from .planops import checked_items
+        from .rules import RULES_VERSION
+        profile = store.get_profile(data.profile_id)
+        if data.profile_version != profile.version or data.snapshot_id != catalog.digest:
+            raise WorkflowError("档案或快照已变更，请重选候选。", 409)
+        items = checked_items(catalog, profile, data.batch, data.round, data.items, data.accept_pending)
+        if len({i.plan_id for i in items}) != len(items):
+            raise WorkflowError("候选重复，请移除重复项。",422)
+        plan = Plan(id=secrets.token_urlsafe(16),profile_id=profile.id,batch=data.batch,
+                    round=data.round, year=profile.year, first_subject=profile.first_subject,
+                    name=f"{data.batch}{data.round}自选方案")
+        plan.append_version(items, "手动选择", profile.version,catalog.digest,RULES_VERSION)
+        store.save_new_plan(plan)
+        return {"plan":plan.model_dump(mode="json")}
+
+    @router.post("/profiles/{profile_id}/compare")
+    async def compare_candidates(profile_id: str, selected: list[FavoriteInput]):
+        if not 2 <= len(selected) <= 4 or len({x.plan_id for x in selected})!=len(selected):
+            raise WorkflowError("请选择 2 至 4 个不同的专业。", 422)
+        first = selected[0]
+        if any((x.batch,x.round,x.snapshot_id)!=(first.batch,first.round,catalog.digest) for x in selected):
+            raise WorkflowError("请选择同批次、轮次及当前快照的候选。", 422)
+        profile = store.get_profile(profile_id)
+        wanted = {x.plan_id for x in selected}
+        choices = {c.plan.plan_id:c.model_dump(mode="json")
+                   for c in recommend.build_candidates(catalog,profile,first.batch,first.round)
+                   if c.plan.plan_id in wanted}
+        if len(wanted)!=len(choices):
+            raise WorkflowError("部分专业与当前科类或档案不符，请重新查询。", 409)
+        return {"items":[choices[s.plan_id] for s in selected]}
+
+    @router.post("/plans/preview")
+    async def preview_plan(data: PlanCreate):
+        profile = store.get_profile(data.profile_id)
+        _, report = recommend.generate_plan(
+            catalog, store, profile, batch=data.batch, round_name=data.round,
+            name=data.name, target_count=data.target_count, mix=data.mix,
+            include_pending=data.include_pending, preview=True,
+        )
+        return {"report": report}
+
     @router.post("/plans", status_code=201)
     async def create_plan(data: PlanCreate):
         profile = store.get_profile(data.profile_id)
+        if ((data.profile_version is not None and data.profile_version != profile.version)
+                or (data.snapshot_id is not None and data.snapshot_id != catalog.digest)):
+            raise WorkflowError("档案或数据快照已变化，请重新预览。", 409)
         plan, report = recommend.generate_plan(
             catalog, store, profile, batch=data.batch, round_name=data.round,
             name=data.name, target_count=data.target_count, mix=data.mix,
@@ -416,9 +559,53 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
     async def list_plans(profile_id: str | None = None):
         return {"plans": [p.model_dump(mode="json") for p in store.list_plans(profile_id)]}
 
+    @router.post("/plans/{plan_id}/explain")
+    async def explain_item(plan_id: str, data: ExplainRequest):
+        plan = store.get_plan(plan_id)
+        profile = store.get_profile(plan.profile_id)
+        if data.version != plan.current_version or data.row>len(plan.version().items):
+            raise WorkflowError("方案已变化，请重新选择志愿并预览。",409)
+        row = plan.version().items[data.row-1]
+        candidates = recommend.build_candidates(catalog,profile,plan.batch,plan.round)
+        selected = next((item for item in candidates if item.plan.plan_id==row.plan_id), None)
+        if selected is None:
+            raise WorkflowError("当前数据无法匹配该条，请先复核代号及档案。",422)
+        existing = {i.plan_id for i in plan.version().items}
+        peers = [c for c in candidates if c.plan.plan_id not in existing and c.eligibility!="禁报"]
+        peers.sort(key=lambda c: (c.plan.major!=selected.plan.major, c.tier!=row.tier,
+                                 c.plan.city!=selected.plan.city))
+        return {"plan_id":plan.id, "version":plan.current_version, "row":data.row,
+                "profile_version":profile.version,"snapshot_id":catalog.digest,
+                "selected":selected.model_dump(mode="json"),"locked":row.locked,
+                "alternatives":[c.model_dump(mode="json") for c in peers[:4]],
+                "focus":"替换" if any(word in data.question for word in ("替换","相近","类似")) else "依据"}
+
+    @router.get("/plans/{plan_id}/status")
+    async def plan_status(plan_id: str):
+        plan = store.get_plan(plan_id)
+        report = store.latest_review(plan.id, plan.current_version)
+        return {"status": review_mod.review_status(plan,store.get_profile(plan.profile_id),catalog,report),
+                "review": report.model_dump(mode="json") if report else None}
+
     @router.get("/plans/{plan_id}")
     async def get_plan(plan_id: str):
-        return store.get_plan(plan_id).model_dump(mode="json")
+        plan = store.get_plan(plan_id)
+        report = store.latest_review(plan.id, plan.current_version)
+        return {**plan.model_dump(mode="json"),
+                "latest_review": report.model_dump(mode="json") if report else None,
+                "review_status": review_mod.review_status(plan, store.get_profile(plan.profile_id), catalog, report)}
+
+    @router.post("/plans/{plan_id}/items/resolve")
+    async def resolve_items(plan_id: str, data: ReviewRequest):
+        plan = store.get_plan(plan_id)
+        items = plan.version(data.version).items
+        wanted = {i.plan_id for i in items}
+        records = {r.plan_id: r for r in catalog.require_bundle().plans if r.plan_id in wanted}
+        return {"items": [
+            dict(plan_id=i.plan_id, college_code=i.college_code, major_code=i.major_code, missing=r is None,
+                 college=r.college if r else "", major=r.major if r else "")
+            for i in items for r in [records.get(i.plan_id)]
+        ]}
 
     @router.delete("/plans/{plan_id}")
     async def delete_plan(plan_id: str):
@@ -430,9 +617,14 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
         plan = store.get_plan(plan_id)
         profile = store.get_profile(plan.profile_id)
         version = plan.version()
-        new_items, summary = apply_changes(catalog, version.items, data.actions)
+        if ((data.profile_version is not None and data.profile_version!=profile.version) or
+                (data.snapshot_id is not None and data.snapshot_id!=catalog.digest)):
+            raise WorkflowError("档案或快照已变化，请重新预览。",409)
+        if data.expected_version != plan.current_version:
+            raise WorkflowError("方案已更新，请刷新后重新预览。", 409)
+        new_items, summary = checked_changes(catalog, profile, plan, data.actions, data.confirm)
         diff = diff_items(version.items, new_items)
-        if needs_confirmation(data.actions) and not data.confirm:
+        if data.preview_only or (needs_confirmation(data.actions) and not data.confirm):
             return {"needs_confirmation": True, "preview": diff, "summary": summary}
 
         def change(current: Plan) -> None:
@@ -445,8 +637,23 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
     async def plan_restore(plan_id: str, data: PlanRestore):
         plan = store.get_plan(plan_id)
         profile = store.get_profile(plan.profile_id)
+        if (data.expected_version != plan.current_version
+                or data.profile_version is not None and data.profile_version != profile.version
+                or data.snapshot_id is not None and data.snapshot_id != catalog.digest):
+            raise WorkflowError("档案、方案或快照已更新，请重新预览。", 409)
         items, summary = restore_version(plan, data.target_version)
+        existing = {item.plan_id for item in plan.version().items}
+        added = [item for item in items if item.plan_id not in existing]
+        if added:
+            from .planops import checked_items
+            if profile.year != plan.year or profile.first_subject != plan.first_subject:
+                raise WorkflowError("档案与目标方案的年份或科类不符。", 422)
+            checked_items(catalog, profile, plan.batch, plan.round, added, accept_pending=True)
+            summary += " 恢复的待核验项目仅用于讨论，请重新审核。"
         diff = diff_items(plan.version().items, items)
+        for pos, old in enumerate(plan.version().items):
+            if old.locked and (pos >= len(items) or items[pos].plan_id != old.plan_id or not items[pos].locked):
+                raise WorkflowError(f"第 {pos+1} 位已锁定，请先解锁。", 422)
         if not data.confirm:
             return {"needs_confirmation": True, "preview": diff, "summary": summary}
 
@@ -593,11 +800,11 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
         plan = store.get_plan(data.plan_id)
         if data.format == "both":
             previews = [
-                export_mod.preview_export(store, catalog, plan, data.version, fmt, data.anonymized)
+                export_mod.preview_export(store, catalog, plan, data.version, fmt, data.anonymized, data.hide_scores, data.draft)
                 for fmt in ("xlsx", "pdf")
             ]
             return {"previews": previews}
-        return export_mod.preview_export(store, catalog, plan, data.version, data.format, data.anonymized)
+        return export_mod.preview_export(store, catalog, plan, data.version, data.format, data.anonymized, data.hide_scores, data.draft)
 
     @router.post("/exports")
     async def export_write(data: ExportWrite):
@@ -614,6 +821,7 @@ def build_hebei_router(store: HebeiStore, catalog: HebeiCatalog,
     async def export_download(request_id: str):
         from backend.agent.hebei import export as export_mod
         record = store.get_export(request_id)
+        export_mod.validate_preview(store, catalog, record)
         if record.path and Path(record.path).is_file():
             return FileResponse(record.path, filename=Path(record.path).name)
         directory = tempfile.mkdtemp(prefix="hebei-export-")

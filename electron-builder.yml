@@ -30,6 +30,7 @@ extraResources:
   - from: desktop/preload.cjs
     to: desktop/preload.cjs
 win:
+  icon: scripts/icon.ico
   target: nsis
   artifactName: JiyuVolunteer-Setup-${version}.${ext}
 nsis:

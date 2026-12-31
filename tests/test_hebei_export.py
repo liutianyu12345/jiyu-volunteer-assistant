@@ -120,9 +120,21 @@ class HebeiExportTests(unittest.TestCase):
 
     # ---------- 预览 ----------
 
+    def test_stale_preview_does_not_overwrite(self):
+        self.save_review(["通过"])
+        request_id = self.preview(format="xlsx")["request_id"]
+        path=self.out / "保留.xlsx"
+        path.write_bytes(b"original")
+        self.store.edit_profile(self.profile.id,self.profile.version,lambda p:setattr(p,"label","另一个昵称"))
+        with self.assertRaises(WorkflowError) as failure:
+            self.write(request_id,path.name,overwrite=True)
+        self.assertEqual(failure.exception.status_code,409)
+        self.assertEqual(path.read_bytes(),b"original")
+        self.assertTrue(self.preview()["discussion_draft"])
+
     def test_preview_without_review_is_discussion_draft(self):
         result = self.preview()
-        self.assertEqual(result["plan_name"], "导出测试方案")
+        self.assertEqual(result["plan_name"], "志愿方案")
         self.assertEqual(result["version"], 1)
         self.assertEqual(result["formats"], ["xlsx", "pdf"])
         self.assertEqual(result["rows"], 4)
@@ -184,11 +196,25 @@ class HebeiExportTests(unittest.TestCase):
         sheet = load_workbook(self.out / "匿名.xlsx")["志愿主表"]
         self.assertEqual(sheet.cell(row=1, column=1).value, export.DRAFT_BANNER)
         values = [cell.value for row in sheet.iter_rows() for cell in row if cell.value]
-        self.assertIn("考生" + self.profile.id[:4], values)
+        self.assertIn("匿名考生", values)
         self.assertNotIn("张同学", values)
         self.assertIn("未审核", values)
         self.assertTrue(any(isinstance(value, str) and self.catalog.digest[:8] in value
                             for value in values))
+
+    def test_family_export_opt_in_confirmed_values(self):
+        for hide in [True, False]:
+            result = export.preview_export(self.store, self.catalog, self.plan,
+                                           format="xlsx", anonymized=True, hide_scores=hide)
+            name = f"sample-{hide}.xlsx"
+            self.write(result["request_id"], name)
+            book = load_workbook(self.out / name)
+            content = " ".join(str(c.value) for sheet in book for row in sheet for c in row)
+            self.assertNotIn(self.profile.label, content)
+            self.assertNotIn(self.plan.name, content)
+            self.assertEqual("总分 600" in content, not hide)
+            self.assertEqual("位次 20000" in content, not hide)
+            book.close()
 
     def test_xlsx_non_anonymized_uses_profile_label(self):
         request_id = self.preview(format="xlsx", anonymized=False)["request_id"]
@@ -206,8 +232,8 @@ class HebeiExportTests(unittest.TestCase):
         texts = [cell.value for row in detail.iter_rows() for cell in row if cell.value]
         self.assertIn("检查2", texts)
         self.assertIn("待核验", texts)
-        self.assertIn("证据2", texts)
-        self.assertIn("建议2", texts)
+        self.assertNotIn("证据2", texts)
+        self.assertNotIn("建议2", texts)
         sources = workbook["资料来源"]
         source_texts = [cell.value for row in sources.iter_rows() for cell in row if cell.value]
         self.assertIn("河北省教育考试院", source_texts)

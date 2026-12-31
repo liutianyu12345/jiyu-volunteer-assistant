@@ -1,7 +1,7 @@
 {
   "name": "admissions-assistant",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "冀遇志愿助手 · 河北高考志愿本地桌面版",
   "author": "冀遇科技教育",
   "main": "desktop/main.mjs",

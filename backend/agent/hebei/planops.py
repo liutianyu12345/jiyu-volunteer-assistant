@@ -12,7 +12,9 @@ from backend.agent.hebei.rules import MAX_CHOICES, TIERS
 
 
 class ChangeAction(BaseModel):
-    op: Literal["move", "remove", "insert", "lock", "unlock", "sort", "filter_remove"]
+    priority: Literal["优先", "普通", "备选"] | None = None
+    accept_pending: bool = False
+    op: Literal["move", "remove", "insert", "lock", "unlock", "priority", "sort", "filter_remove"]
     plan_id: str | None = None
     position: int | None = Field(default=None, ge=1)          # move 目标位 / insert 插入位
     item: PlanItem | None = None                               # insert 内容
@@ -29,7 +31,7 @@ def needs_confirmation(actions: list[ChangeAction]) -> bool:
     if any(action.op in DESTRUCTIVE for action in actions):
         return True
     removes = sum(1 for action in actions if action.op == "remove")
-    return removes >= 3
+    return removes >= 2 or any(a.op=="insert" for a in actions) and removes>0
 
 
 def _find(items: list[PlanItem], plan_id: str) -> int:
@@ -37,6 +39,54 @@ def _find(items: list[PlanItem], plan_id: str) -> int:
         if item.plan_id == plan_id:
             return index
     raise WorkflowError(f"方案中没有 {plan_id} 对应的条目。", 422)
+
+
+def checked_items(catalog, profile, batch, round_name, items, accept_pending=False):
+    """手选和对话写入均用当前快照重建条目，拒绝整批中的任一无效行。"""
+    from .recommend import build_candidates
+    pool = {c.plan.plan_id: c for c in build_candidates(catalog, profile, batch, round_name)}
+    result, errors = [], []
+    for index, item in enumerate(items, 1):
+        candidate = pool.get(item.plan_id)
+        cause = ""
+        if candidate is None:
+            cause = "请核对计划、科类、批次、轮次及档案硬条件"
+        elif (candidate.plan.college_code, candidate.plan.major_code) != (item.college_code, item.major_code):
+            cause = "代号不匹配，请刷新候选"
+        elif candidate.eligibility == "禁报":
+            cause = "；".join(candidate.blocked_reasons).replace("资格能力未启用", "暂无法核验资格")
+        elif candidate.eligibility == "待核验" and not (accept_pending[index-1] if isinstance(accept_pending,list) else accept_pending):
+            cause = "请先明确同意加入讨论稿：" + "；".join(candidate.pending_reasons)
+        if cause:
+            errors.append(f"第 {index} 项：{cause}")
+            continue
+        result.append(PlanItem(
+            plan_id=item.plan_id, college_code=item.college_code, major_code=item.major_code,
+            tier=candidate.tier, reason="；".join(candidate.pending_reasons + candidate.hit_conditions)[:600],
+            reference=candidate.reference.model_dump() if candidate.reference else None,
+            source_ids=candidate.source_ids,
+        ))
+    if errors:
+        raise WorkflowError("、".join(errors), 422)
+    return result
+
+
+def checked_changes(catalog, profile, plan, actions, accept_pending=False):
+    if profile.id != plan.profile_id:
+        raise WorkflowError("请选择当前考生的方案。", 422)
+    if len(plan.version().items)+sum(a.op=="insert" for a in actions)-sum(a.op=="remove" for a in actions)>MAX_CHOICES:
+        raise WorkflowError(f"最多 {MAX_CHOICES} 条，请先腾出位置。", 422)
+    if any(a.op=="insert" for a in actions) and (plan.year!=profile.year or plan.first_subject!=profile.first_subject):
+        raise WorkflowError("目标方案科类或年份不匹配，请另选同范围方案。",422)
+    inserts = [a for a in actions if a.op == "insert"]
+    if inserts:
+        if any(a.item is None for a in inserts):
+            raise WorkflowError("请指定招生计划。", 422)
+        checked = checked_items(catalog, profile, plan.batch, plan.round, [a.item for a in inserts],
+                                [accept_pending and a.accept_pending for a in inserts])
+        for action, item in zip(inserts, checked):
+            action.item = item
+    return apply_changes(catalog, plan.version().items, actions)
 
 
 def apply_changes(catalog: HebeiCatalog, items: list[PlanItem],
@@ -62,7 +112,7 @@ def apply_changes(catalog: HebeiCatalog, items: list[PlanItem],
             if action.item is None:
                 raise WorkflowError("插入条目需要 item。", 422)
             if any(item.plan_id == action.item.plan_id for item in result):
-                raise WorkflowError("该条目已在方案中。", 422)
+                raise WorkflowError(f"该条目已在第 {_find(result, action.item.plan_id) + 1} 位。", 422)
             record = catalog.get_plan(action.item.plan_id)
             if record is None:
                 raise WorkflowError("插入的计划不在当前快照中。", 422)
@@ -75,6 +125,12 @@ def apply_changes(catalog: HebeiCatalog, items: list[PlanItem],
             index = _find(result, action.plan_id)
             result[index].locked = action.op == "lock"
             notes.append(("锁定" if action.op == "lock" else "解锁") + f"第 {index + 1} 位")
+        elif action.op == "priority":
+            if not action.plan_id or not action.priority:
+                raise WorkflowError("请指定志愿和个人优先级。", 422)
+            index = _find(result, action.plan_id)
+            result[index].priority = action.priority
+            notes.append(f"第 {index + 1} 位个人优先级改为{action.priority}")
         elif action.op == "sort":
             locked_positions = {
                 index: item for index, item in enumerate(result) if item.locked
@@ -90,7 +146,7 @@ def apply_changes(catalog: HebeiCatalog, items: list[PlanItem],
                 ))
             elif action.by == "tuition":
                 unlocked.sort(key=lambda item: (
-                    (catalog.get_plan(item.plan_id).tuition or 0) if catalog.get_plan(item.plan_id) else 0,
+                    (record.tuition if (record := catalog.get_plan(item.plan_id)) and record.tuition is not None else float("inf")),
                     item.plan_id,
                 ))
             elif action.by == "reference":
@@ -133,6 +189,9 @@ def apply_changes(catalog: HebeiCatalog, items: list[PlanItem],
             raise WorkflowError(f"未知操作 {action.op}。", 422)
     if len(result) > MAX_CHOICES:
         raise WorkflowError(f"变更后超过 {MAX_CHOICES} 条上限。", 422)
+    for pos, old in enumerate(items):
+        if old.locked and (pos >= len(result) or result[pos].plan_id != old.plan_id):
+            raise WorkflowError(f"第 {pos + 1} 位已锁定，请先解锁。", 422)
     return result, "；".join(notes) or "无变更"
 
 

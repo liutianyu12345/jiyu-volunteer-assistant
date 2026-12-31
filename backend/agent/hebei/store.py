@@ -31,6 +31,16 @@ class HebeiStore:
     def setup(self) -> None:
         with self.connection(write=True) as connection:
             connection.executescript("""
+                BEGIN IMMEDIATE;
+                CREATE TABLE IF NOT EXISTS hebei_ux_migrations(version INTEGER PRIMARY KEY);
+                CREATE TABLE IF NOT EXISTS hebei_drafts(
+                    profile_id TEXT PRIMARY KEY, revision TEXT NOT NULL, payload TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS hebei_favorites(
+                    profile_id TEXT NOT NULL, scope TEXT NOT NULL, plan_id TEXT NOT NULL,
+                    payload TEXT NOT NULL, PRIMARY KEY(profile_id, scope, plan_id)
+                );
+                INSERT OR IGNORE INTO hebei_ux_migrations VALUES(1);
                 CREATE TABLE IF NOT EXISTS hebei_profiles (
                     id TEXT PRIMARY KEY,
                     payload TEXT NOT NULL
@@ -192,6 +202,43 @@ class HebeiStore:
             )
             return profile
 
+    def favorites(self, profile_id, key=None, value=None, *, delete=False):
+        """同一招生范围的收藏用唯一键更新，不触碰档案版本与审核。"""
+        with self.connection(write=key is not None) as conn:
+            if not conn.execute("SELECT 1 FROM hebei_profiles WHERE id=?", (profile_id,)).fetchone():
+                raise WorkflowError("考生档案不存在。", 404)
+            if key is None:
+                return [json.loads(r[0]) for r in conn.execute(
+                    "SELECT payload FROM hebei_favorites WHERE profile_id=? ORDER BY rowid DESC", (profile_id,))]
+            scope, record_id = key
+            args = (profile_id, scope, record_id)
+            if delete:
+                conn.execute("DELETE FROM hebei_favorites WHERE profile_id=? AND scope=? AND plan_id=?", args)
+                return None
+            conn.execute("INSERT OR REPLACE INTO hebei_favorites VALUES(?,?,?,?)",
+                         (*args, json.dumps(value, ensure_ascii=False)))
+            return value
+
+    def draft(self, profile_id, value=None, *, discard=False):
+        with self.connection(write=value is not None or discard) as conn:
+            row = conn.execute("SELECT payload FROM hebei_profiles WHERE id=?", (profile_id,)).fetchone()
+            if not row:
+                raise WorkflowError("找不到该考生。", 404)
+            previous = conn.execute("SELECT revision,payload FROM hebei_drafts WHERE profile_id=?",
+                                    (profile_id,)).fetchone()
+            if value is None and not discard:
+                return json.loads(previous[1]) if previous else None
+            if (previous[0] if previous else None) != value.get("revision"):
+                raise WorkflowError("其他窗口已更新草稿，请重新加载并核对。", 409)
+            if discard:
+                conn.execute("DELETE FROM hebei_drafts WHERE profile_id=?", (profile_id,))
+                return None
+            from .models import now_iso
+            value.update(revision=secrets.token_hex(12), updated_at=now_iso())
+            conn.execute("INSERT OR REPLACE INTO hebei_drafts VALUES(?,?,?)",
+                         (profile_id, value["revision"], json.dumps(value, ensure_ascii=False)))
+            return value
+
     def delete_profile(self, profile_id: str) -> None:
         with self.connection(write=True) as connection:
             row = connection.execute(
@@ -199,6 +246,8 @@ class HebeiStore:
             ).fetchone()
             if row is None:
                 raise WorkflowError("找不到这个考生档案。", 404)
+            connection.execute("DELETE FROM hebei_drafts WHERE profile_id=?", (profile_id,))
+            connection.execute("DELETE FROM hebei_favorites WHERE profile_id=?", (profile_id,))
             connection.execute("DELETE FROM hebei_profiles WHERE id = ?", (profile_id,))
             connection.execute("DELETE FROM hebei_plans WHERE profile_id = ?", (profile_id,))
             connection.execute("DELETE FROM hebei_tasks WHERE profile_id = ?", (profile_id,))

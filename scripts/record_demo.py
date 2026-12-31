@@ -110,7 +110,8 @@ def step(page, name, fn, hold=800):
 
 try:
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        chrome = next((ROOT / "build-res/ms-playwright").glob("chromium-*/chrome-win64/chrome.exe"), None)
+        browser = pw.chromium.launch(headless=True, executable_path=str(chrome) if chrome else None)
         context = browser.new_context(
             viewport={"width": 1280, "height": 800},
             record_video_dir=str(WORK / "video"),
@@ -119,10 +120,11 @@ try:
         page = context.new_page()
         video = page.video
         page.goto(ORIGIN + "/desktop", wait_until="domcontentloaded")
+        page.get_by_role("button",name="对话",exact=True).click()
         page.get_by_role("textbox", name="给河北志愿助手发消息").wait_for(timeout=30000)
         page.evaluate(SUBTITLE_JS)
         set_caption(page, "冀遇志愿助手 · 河北高考志愿本地桌面助手")
-        page.wait_for_timeout(3200)
+        page.wait_for_timeout(2400)
 
         step(page, "建档补齐事实", lambda: (
             set_caption(page, "① 建档补齐事实：选科、总分与位次（本地保存，本人确认）"),
@@ -139,7 +141,7 @@ try:
         ), hold=1400)
 
         def chat_step():
-            set_caption(page, "② 对话生成方案：一句话得到 96 条上限内的有序志愿长表")
+            set_caption(page, "② 对话生成 6 条讨论稿，待核验信息需逐项补齐")
             page.get_by_role("button", name="对话", exact=True).click()
             page.wait_for_timeout(800)
             composer = page.get_by_role("textbox", name="给河北志愿助手发消息")
@@ -153,7 +155,11 @@ try:
         def plan_step():
             set_caption(page, "③ 方案长表：正式序号 + 院校/专业代号，冲稳保垫分档")
             page.get_by_role("button", name="方案长表", exact=True).click()
+            page.locator(".long-table .ux-title").first.click()
+            page.wait_for_timeout(2000)
             page.wait_for_timeout(1200)
+            page.locator(".long-table .ux-title").first.click()
+            page.wait_for_timeout(1650)
             page.mouse.wheel(0, 320)
             page.wait_for_timeout(1200)
             page.mouse.wheel(0, -320)
@@ -164,10 +170,31 @@ try:
             set_caption(page, "④ 独立审核：阻断 / 待核验 / 风险 / 通过，绑定版本与快照")
             page.get_by_role("button", name="审核", exact=True).click()
             page.get_by_text("阻断", exact=False).first.wait_for(timeout=20000)
+            page.locator(".ux-review-group > summary").first.click()
+            page.wait_for_timeout(1700)
+            page.locator(".row-jump:visible").first.click()
+            page.wait_for_timeout(1800)
+            page.get_by_role("button", name="返回审核清单", exact=True).click()
         step(page, "独立审核", review_step, hold=2400)
 
+        def favorites_step():
+            set_caption(page, "⑤ 先收藏院校专业，再对比选科、学费和历史位次")
+            page.get_by_role("button", name="候选查询",exact=True).click()
+            rows=page.locator(".candidate")
+            rows.first.wait_for(timeout=30000)
+            for i in range(2):
+                rows.nth(i).get_by_role("button",name="收藏",exact=True).click()
+                rows.nth(i).get_by_role("button", name="已收藏",exact=True).wait_for()
+            page.get_by_role("button", name="我的收藏",exact=True).click()
+            for i in range(2):
+                page.locator(".ux-save input[type=checkbox]").nth(i).check()
+            page.get_by_role("button",name="对比（2/4）",exact=True).first.click()
+            page.locator(".ux-compare").wait_for()
+            page.wait_for_timeout(2200)
+        step(page,"专业对比",favorites_step,hold=800)
+
         def memory_step():
-            set_caption(page, "⑤ 长期记忆：事实/偏好/笔记可编辑，保护槽不被自动覆盖")
+            set_caption(page, "⑥ 长期记忆：事实/偏好/笔记可编辑，保护槽不被自动覆盖")
             page.get_by_role("button", name="记忆", exact=True).click()
             page.wait_for_timeout(900)
             page.get_by_role("button", name="新建记忆").click()
@@ -187,7 +214,7 @@ try:
         step(page, "长期记忆", memory_step, hold=1600)
 
         def picker_step():
-            set_caption(page, "⑥ 多服务商模型：本地规则兜底，按会话切换")
+            set_caption(page, "⑦ 多服务商模型：本地规则兜底，按会话切换")
             page.get_by_role("button", name="对话", exact=True).click()
             page.wait_for_timeout(700)
             page.locator(".mp-trigger").click()
@@ -198,7 +225,7 @@ try:
         step(page, "模型选择器", picker_step, hold=800)
 
         def workbench_step():
-            set_caption(page, "⑦ 模拟填报闭环：授权 → 可见浏览器逐行填写/回读 → 确认代提交 → 回执")
+            set_caption(page, "⑧ 内置模拟演练：授权、回读、本人确认和回执，仅供练习")
             page.on("response", lambda r: print("[net]", r.request.method, r.url.split("/api")[-1], r.status)
                     if "/api/hebei/" in r.url and ("/review" in r.url or "/tasks" in r.url) else None)
             page.get_by_role("button", name="填报工作台").first.click()
@@ -216,11 +243,13 @@ try:
             print("create card:", desk.inner_text()[:1200])
             desk.get_by_role("button", name="创建任务").wait_for(timeout=30000)
             page.wait_for_timeout(600)
+            # 临时演示库只授权内置模拟站的待核验讨论稿。
+            page.once("dialog", lambda d: d.accept() if "内置演练" in d.message else d.dismiss())
             page.get_by_role("button", name="创建任务", exact=True).click()
             desk.get_by_role("button", name="授权开始").wait_for(timeout=20000)
             page.wait_for_timeout(600)
             page.get_by_role("button", name="授权开始", exact=True).click()
-            desk.get_by_text("待本人提交", exact=False).first.wait_for(timeout=240000)
+            desk.locator(".confirmation").wait_for(timeout=80000)
             page.wait_for_timeout(1200)
             desk.locator(".confirmation input[type=checkbox]").check()
             page.wait_for_timeout(700)
@@ -232,7 +261,7 @@ try:
         step(page, "模拟填报闭环", workbench_step, hold=1200)
 
         def snapshot_step():
-            set_caption(page, "⑧ 数据快照：官方来源可回查，覆盖与缺项如实列明")
+            set_caption(page, "⑨ 数据快照：官方来源可回查，覆盖与缺项如实列明")
             page.get_by_role("button", name="数据快照", exact=True).click()
             page.wait_for_timeout(1500)
         step(page, "数据快照", snapshot_step, hold=2600)

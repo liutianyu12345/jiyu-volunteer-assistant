@@ -1,0 +1,222 @@
+/* 桌面志愿规划，沿用客户端的品牌蓝和标题栏。 */
+.app-shell { --ux-ink:#102f51; --ux-soft:#506781; --ux-line:#d7e4f1; --ux-surface:#f5f8fd; --ux-brand:#053f81; --ux-accent:#d7901c; --ux-body:14px; }
+.shell-main .panel-scroll {background:var(--ux-surface);scrollbar-gutter:stable;min-width:0;overflow:auto;scroll-padding:20px 0 96px;}
+.app-shell :where(.panel-view,.panel-view *,.drawer-body) {min-width:0;overflow-wrap:anywhere}
+.shell-main .panel-view {width:100%;max-width:1450px;display:flex;flex-direction:column;gap:16px;margin:0 auto;color:var(--ux-ink);font-size:var(--ux-body)}
+.app-shell .panel-view h3,.app-shell .panel-view h2 {font-family:"Microsoft YaHei UI",sans-serif;line-height:1.45}
+.app-shell .panel-view h2{font-size:1.55em}
+.app-shell .panel-view h3{font-size:1.27em}
+.panel-view>.shell-card{background:white;border:1px solid var(--ux-line);border-radius:14px;padding:18px;box-shadow:0 2px 4px #15376304}
+.panel-view>.shell-card+.shell-card {margin-top:0}
+.ux-heading,.ux-actions,.ux-metrics,.ux-target,.ux-verdict,.ux-pages,.scope,.profile-view .view-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ux-heading,.ux-pages{justify-content:space-between}
+.ux-stack{display:grid;gap:16px}
+.ux-stack .shell-card>h3,.ux-stack .shell-card>p{margin-bottom:12px}
+.ux-actions{margin:10px 0}
+.ux-actions button[aria-pressed=true],.candidate button[aria-pressed=true] {background:#e1edff;color:#053f81;border-color:#3978bc;font-weight:600}
+.ux-metrics {font-size:.95em;color:var(--ux-soft);gap:10px 20px}
+.app-shell :focus-visible{outline:2px solid #1167cb;outline-offset:2px}
+.app-shell button {min-height:32px}
+.app-shell :is(button,input,select,textarea){max-width:100%}
+.app-shell .ux-nav .side-row {width:100%}
+.shell-side .side-bottom{gap:3px}
+.shell-side button.side-row{min-height:36px;white-space:nowrap}
+.app-shell .side-bottom .settings-legacy {display:none}
+.shell-side .side-nav {overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin}
+.shell-side.rail .side-group {display:none}
+.shell-side.rail .side-row{justify-content:center}
+.shell-side.rail .ux-nav{width:100%}
+.shell-side.rail .side-count{right:0}
+.shell-side .side-group{font-size:12px;color:var(--ux-soft);font-weight:600}
+.shell-side .side-row[aria-current=page]{background:#d8e8fb;color:var(--ux-brand);font-weight:650}
+.app-shell .ux-home {max-width:960px;margin:clamp(6px,2vw,28px) auto;padding:0 0 30px;gap:24px}
+.ux-home .ux-heading p {margin:6px 0 0}
+.scope,.ux-target{font-size:14px;color:var(--ux-soft)}
+.scope select,.ux-target select{margin-left:8px;width:auto;max-width:100%}
+.ux-home .ux-hero {background:linear-gradient(113deg,#fff 20%,#ebf3ff);padding:clamp(20px,3vw,38px);border-radius:18px;}
+.ux-hero p {color:#435f80;line-height:1.75}
+.ux-home .ux-hero h2 {font-size:1.85em;margin:10px 0}
+.ux-hero p.ux-kicker{font-weight:600;font-size:.96em;color:var(--ux-brand)}
+.ux-hero .ux-actions {margin:22px 0 0}
+.ux-hero button.primary{padding:11px 19px;gap:14px;border-radius:9px;display:inline-flex;align-items:center}
+.ux-home h3{margin-bottom:10px}
+.home-input{width:100%;max-width:100%}
+.home-input form{max-width:100%;width:100%;margin:0}
+.ux-home .ux-recent {width:100%;display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap;padding:15px;text-align:left;background:white}
+.ux-recent strong{flex:1;min-width:140px}
+.ux-recent span{color:var(--ux-soft);font-weight:400}
+.ux-recent svg:first-child {color:var(--ux-brand)}
+.ux-home button.ux-recent:hover{background:#edf5ff}
+.app-shell .profile-view .view-footer{position:sticky;bottom:-30px;background:#fff;border:1px solid var(--ux-line);border-radius:12px;box-shadow:0 -5px 18px #1635570b;padding:12px;z-index:3}
+.profile-body,.ux-fields{border:0;min-inline-size:0;padding:0;margin:0;display:grid;gap:14px}
+.profile-body details,.profile-body summary{min-width:0}
+.profile-body summary,.ux-review-group>summary{font-weight:600;padding:12px 0;color:var(--ux-brand)}
+.profile-body label,.profile-body legend{font-size:var(--ux-body)}
+.profile-view .view-footer .muted{font-size:.9em}
+.profile-view .view-footer strong{margin-right:auto;font-size:.96em}
+.ux-dialog {color:#153452;background:white;padding:24px;max-width:min(440px,92vw);border:1px solid #ccdcec;border-radius:14px}
+.ux-dialog::backdrop{background:#0b26444d}
+.ux-dialog button {margin:15px 5px 0 0}
+.ux-fields .risk-inputs {display:flex;flex-wrap:wrap}
+.ux-stack .ux-save{display:grid;gap:9px}
+.ux-save input.ux-note{flex:1;min-width:min(180px,100%)}
+.ux-save .ux-actions{margin:0}
+.ux-compare{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}
+.ux-compare th,.ux-compare td{padding:12px 9px;border-bottom:1px solid var(--ux-line);vertical-align:top;overflow-wrap:anywhere}
+.ux-compare th:first-child{width:18%}
+.ux-compare td+td{border-left:1px solid var(--ux-line)}
+.ux-compare th select{width:100%;margin-bottom:6px}
+.compare-compact{display:none}
+.ux-verdict{background:#e5effb;border:1px solid #c1d8f1;border-radius:12px;padding:16px;justify-content:space-between}
+.ux-verdict strong {font-size:1.2em}
+.ux-review-group{border-bottom:1px solid var(--ux-line)}
+.ux-review-group .review-item{margin-bottom:6px}
+.ux-review-group[open]>summary{position:sticky;top:-16px;background:white;z-index:1;}
+.ux-review-group summary:hover{color:#002f6e}
+.app-shell .review-view .review-items{display:block}
+.app-shell .review-view .review-item{border:0;background:#f6f9fd;}
+.app-shell .plan-view.ux-full{position:fixed;inset:42px 0 0;z-index:15;overflow:auto;width:100%;max-width:none;background:var(--ux-surface);padding:14px}
+.ux-versionbar {margin:0}
+.plan-view .long-table-panel{position:relative}
+.app-shell .plan-toolbar{background:white;position:sticky;top:-16px;z-index:2;padding:7px 0}
+.plan-toolbar .ux-actions{margin:0}
+.plan-view .long-table{font-size:var(--ux-body)}
+.app-shell .plan-table-wrap{max-height:65vh;overflow:auto;scroll-padding-top:45px}
+.plan-view .ux-full .plan-table-wrap,.ux-full .long-table-panel .plan-table-wrap{max-height:75vh}
+.app-shell .long-table th{position:sticky;top:0;background:#eaf3fe;z-index:1}
+.app-shell .long-table .name-cell{white-space:normal;overflow-wrap:anywhere}
+.app-shell .long-table .row-actions button{min-height:28px;width:auto;padding:3px 6px;font-family:inherit}
+.ux-inspect{padding:14px;margin:10px 0;background:#edf5ff}
+.ux-inspect input{width:76px}
+.long-table tr:focus,.long-table tr:hover {background:#edf5ff}
+.app-shell .ux-title{background:none;border:0;text-align:left;color:#103f77;padding:0;font-weight:600}
+.ux-title span{display:block;font-weight:400}
+.ux-large,.ux-large dialog {--ux-body:18px}
+.ux-large :is(.panel-view,.side-label,.message-text,.panel-view label,.panel-view input,.panel-view select,.panel-view button,.panel-view p,.panel-view span,.panel-view td,.panel-view th,.drawer-body p,.drawer-body button,.drawer-body label,.drawer-body input,.drawer-body select,.drawer-body span,.composer-pill textarea){font-size:17px;line-height:1.6}
+.ux-large .shell-side .side-row{height:auto;min-height:44px}
+.ux-large .shell-side .side-label{white-space:normal}
+.ux-large :is(.view-footer,.shell-toolbar,.header-actions,.card-actions){flex-wrap:wrap}
+.ux-large .long-table .reason-cell {white-space:normal;overflow-wrap:anywhere}
+.ux-large .shell-field input,.ux-large .shell-field select{height:auto}
+.ux-large .shell-table-wrap{max-width:100%;overflow:auto}
+.ux-large .side-nav .side-row{padding:6px}
+.app-shell [role=alert] {overflow-wrap:anywhere}
+@media(max-height:720px){
+ .shell-side .shell-brand{height:41px}
+ .side-bottom .side-row{min-height:32px}
+ .side-group{margin-block:3px}
+ .shell-side .side-nav{gap:1px}
+}
+@media(max-width:820px){
+  .app-shell .plan-toolbar{position:static}
+  .ux-heading {align-items:flex-start}
+  .ux-compare th:not(:first-child):not(.show-here),.ux-compare td:not(.show-here){display:none}
+  .ux-compare th:first-child{width:33%}
+  .compare-compact{display:grid;gap:6px}
+  .app-shell .plan-table-wrap{max-height:none}
+  .app-shell .plan-view .long-table,.app-shell .plan-view .long-table :is(tbody,tr,td){display:block;width:auto;min-width:0;max-width:none;white-space:normal;overflow:visible}
+  .app-shell .long-table thead,.app-shell .long-table .col-college-code,.app-shell .long-table .col-major-code{display:none}
+  .app-shell .plan-view .long-table tr{padding:8px;border-bottom:1px solid var(--ux-line);display:grid;grid-template-columns:minmax(50px,auto) 1fr auto;align-items:center}
+  .app-shell .plan-view .long-table .name-cell{grid-column:2;min-width:0}
+  .app-shell .long-table .merged-codes{display:block}
+  .app-shell .plan-view .long-table .reason-cell{display:none}
+  .app-shell .plan-view .long-table .row-actions{grid-column:2/-1;display:flex;flex-wrap:wrap;position:static}
+  .app-shell .long-table tr td:nth-child(6){grid-row:2;grid-column:1}
+  .app-shell .profile-view .view-footer{bottom:-12px}
+  .profile-body input[type=file]{min-width:0}
+  .ux-home .ux-hero{padding:16px}
+  .ux-home{gap:16px}
+}
+@media(max-width:580px),(max-height:520px){
+ .app-shell .profile-view .view-footer{bottom:-12px;gap:5px;padding:8px}
+ .profile-view .view-footer .muted,.profile-view .view-footer .profile-busy{display:none}
+ .app-shell .profile-view .view-footer>strong{width:100%;font-size:13px}
+ .app-shell .profile-view .view-footer button{font-size:14px;padding:6px;min-height:32px}
+ .app-shell .profile-view .view-footer{max-height:37vh;overflow:auto}
+ .app-shell .panel-scroll{padding:10px}
+ .ux-save .ux-actions,.ux-save .ux-note,.ux-heading select,.ux-note,.profile-view select{width:100%}
+ .ux-home .ux-heading h2{font-size:1.3em}
+ .ux-home .ux-hero h2{font-size:1.5em}
+}
+@media(prefers-reduced-motion:reduce){.app-shell *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.ux-current {color:var(--ux-soft);margin:6px 0}
+.ux-nav{min-width:0}
+.ux-inspect label{display:inline-flex;align-items:center;gap:6px}
+.ux-compare th select,.ux-compare td select {min-width:0;max-width:100%}
+.ux-compare small {display:block}
+.app-shell .plan-view :is(.header-actions,.card-actions,.ux-actions,.shell-toolbar,.shell-card-header,.segment-jump){display:flex;flex-wrap:wrap;gap:7px;max-width:100%;min-width:0;white-space:normal}
+.app-shell .plan-view .shell-card-header>div {min-width:0}
+.app-shell .plan-view .ux-versionbar {padding:0 3px}
+.candidate-head .candidate-name{flex:1}
+.candidate .card-actions {margin:6px 0 0}
+.ux-stack select{max-width:100%;min-width:0}
+.ux-actions :is(input,select){min-width:0;max-width:100%}
+.app-shell .side-bottom {flex-shrink:0}
+.app-shell .side-nav {overflow:auto;min-height:0}
+.app-shell .panel-scroll>* {min-width:0;max-width:100%}
+.app-shell .ux-home .ux-hero {background:linear-gradient(115deg,#fff,#eaf3ff);border:1px solid #c4d9f4;}
+.ux-large .side-label{font-weight:500}
+.ux-home .ux-heading{gap:12px}
+@media(max-width:760px){
+ .app-shell .plan-view .shell-card-header,.app-shell .candidates-view .shell-card-header,.app-shell .shell-card .ux-heading{align-items:flex-start;flex-direction:column;flex-wrap:wrap}
+ .app-shell .plan-view .header-actions{margin:0;justify-content:flex-start;width:100%}
+ .app-shell .panel-view .shell-card,.app-shell .panel-view .shell-toolbar,.app-shell .panel-view .slot-entry{min-width:0;padding:12px}
+ .app-shell .ux-compare :is(td,th){padding:6px}
+ .app-shell .long-table .name-cell,.app-shell .long-table .tier,.app-shell .long-table .reason-cell{min-width:0;max-width:100%}
+ .app-shell .ux-nav{width:100%}
+ .app-shell .shell-main .panel-view,.app-shell .shell-main .view-footer {max-width:100%;min-width:0}
+ .app-shell .shell-main .panel-view :is(.subject-grid,.fact-row,.profile-grid,.pref-grid,.binding-info,.inline-label,.shell-card-header,.fact-field,.generate-form,.view-footer,.history-row,.shell-toolbar,.candidate-head,.candidate-name){min-width:0;max-width:100%;flex-wrap:wrap}
+ .app-shell .shell-main .panel-view :is(.inline-label,.fact-row,.profile-grid,.pref-grid){display:grid;grid-template-columns:minmax(0,1fr)}
+ .app-shell .shell-main .panel-view .plan-toolbar input{min-width:0;width:100%}
+ .app-shell .shell-main .panel-view .ux-versionbar span{display:none}
+ .app-shell .panel-view .shell-card-header :is(h2,h3,.muted,.pill){overflow-wrap:anywhere;white-space:normal}
+ .app-shell .shell-main .view-footer {position:sticky}
+ .app-shell .long-table td{white-space:normal}
+ .app-shell .shell-main .long-table {table-layout:auto}
+ .app-shell .plan-table-wrap{min-width:0}
+ .app-shell .candidate-name strong{white-space:normal}
+ .app-shell .panel-view .shell-field input,.app-shell .profile-view .shell-field select{min-width:0}
+ .app-shell .profile-view fieldset{min-inline-size:0}
+ .app-shell .shell-main .ux-current{margin-top:6px}
+}
+
+.app-shell .ux-inspect label{display:inline-flex;flex-flow:row wrap;align-items:center;gap:6px}
+.app-shell .ux-inspect input[type=number]{width:75px;flex:none}
+.app-shell .ux-versionbar{background:var(--ux-surface);margin:0}
+.app-shell .plan-view>.shell-card:first-child .header-actions{flex-wrap:wrap;justify-content:flex-start}
+.app-shell .ux-compare th>select{width:100%;max-width:100%;min-width:0;display:block}
+.app-shell .ux-compare th>button{padding:4px 8px}
+.app-shell .ux-stack>.shell-card :is(h2,h3){margin-bottom:8px}
+.app-shell .ux-compare .source-list a {overflow-wrap:anywhere;}
+.ux-home .ux-heading .scope label{display:inline-flex;align-items:center}
+@media(max-width:760px){
+ .app-shell .shell-main .panel-view.plan-view>.shell-card>.shell-card-header{display:flex;flex-direction:column;align-items:flex-start;}
+ .app-shell .shell-main .panel-view.plan-view .header-actions{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:6px;max-width:100%}
+ .app-shell .shell-main .panel-view.plan-view .header-actions button{white-space:normal;max-width:100%}
+ .app-shell .shell-main .panel-view.plan-view :is(.segment-jump,.ux-actions,.view-footer,.plan-toolbar){display:flex;flex-wrap:wrap;min-width:0;max-width:100%}
+ .app-shell .panel-view.plan-view .plan-table-wrap {max-width:100%;overflow:visible}
+ .app-shell .shell-main .plan-view .long-table :is(.name-cell,.row-actions,.reason-cell){min-width:0;padding:4px}
+ .app-shell .shell-main .panel-view .long-table .row-actions {display:flex;flex-wrap:wrap;gap:5px;grid-column:1/-1}
+ .app-shell .shell-main .panel-view .long-table .name-cell{grid-column:2;min-width:0;display:block}
+ .app-shell .shell-main .panel-view .long-table tr {grid-template-columns: minmax(42px,auto) minmax(0,1fr) auto}
+ .app-shell .shell-main .panel-view .long-table td:nth-child(6){grid-column:1;grid-row:2}
+ .app-shell .shell-main .panel-view .long-table td:nth-child(5){grid-column:3;grid-row:1}
+ .app-shell .shell-main .panel-view .long-table tr td:first-child {padding:4px}
+ .app-shell .shell-main .plan-view .long-table td.name-cell button{white-space:normal;overflow-wrap:anywhere}
+ .app-shell .shell-main .panel-view :is(.segment-jump,.plan-toolbar,.shell-header,.shell-toolbar,.search-fields,.history-list li,.ux-actions,.inline-actions,.quick-add,.candidate-list,.card-actions,.pending-conflict,.choice-grid,.plan-list,.shell-card-header){max-width:100%;min-width:0;flex-wrap:wrap}
+ .app-shell .panel-view :is(.generate-form,.electives,.fact-row,.view-footer,.add-row,.header-actions,.plan-toolbar,.candidate-head,.ux-metrics,.candidate-name,.candidate-results,.ux-panel,.shell-card){overflow-wrap:anywhere;min-width:0}
+ .app-shell .panel-view input[type=search]{min-width:0}
+ .app-shell .ux-compare th>select{min-width:0;max-width:100%}
+ .app-shell .shell-side.overlay .side-row{font-size:14px;min-height:36px}
+ .app-shell .shell-side.overlay .side-label{font-size:14px}
+ .app-shell .panel-scroll .panel-view .shell-table-wrap:not(.plan-table-wrap){overflow:auto}
+}
+
+.app-shell .long-table tbody tr:focus{outline:3px solid var(--ux-brand);outline-offset:-3px;background:#e5f0ff}
+.app-shell .ux-review-group>button{margin:8px 0}
+@media(min-width:1160px){
+ .app-shell .long-table-panel:has(.ux-inspect){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,29%);gap:12px;align-items:start}
+ .app-shell .long-table-panel:has(.ux-inspect)>:not(.ux-inspect){grid-column:1}
+ .app-shell .long-table-panel .ux-inspect{grid-column:2;grid-row:1/span 3;position:sticky;top:8px;max-height:65vh;overflow:auto;margin:0}
+}
